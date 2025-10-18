@@ -1,0 +1,116 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    --background: 210 20% 98%;
+    --foreground: 220 15% 20%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 220 15% 20%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 15% 20%;
+
+    --primary: 0 84% 60%;
+    --primary-foreground: 0 0% 100%;
+    --primary-dark: 0 72% 45%;
+
+    --secondary: 345 85% 47%;
+    --secondary-foreground: 0 0% 100%;
+    --secondary-dark: 345 75% 38%;
+
+    --muted: 210 20% 95%;
+    --muted-foreground: 215 15% 50%;
+
+    --accent: 14 91% 58%;
+    --accent-foreground: 0 0% 100%;
+    --accent-dark: 14 85% 48%;
+
+    --success: 142 70% 45%;
+    --success-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 0 10% 92%;
+    --input: 0 10% 92%;
+    --ring: 0 84% 60%;
+
+    --radius: 0.75rem;
+
+    /* Rich Professional Red Gradients with Depth */
+    --gradient-primary: linear-gradient(135deg, hsl(0 84% 60%) 0%, hsl(345 85% 47%) 50%, hsl(0 72% 45%) 100%);
+    --gradient-secondary: linear-gradient(135deg, hsl(345 85% 47%) 0%, hsl(14 91% 58%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(14 91% 58%) 0%, hsl(0 84% 60%) 50%, hsl(345 85% 47%) 100%);
+    --gradient-hero: linear-gradient(135deg, hsl(0 84% 60%) 0%, hsl(345 85% 47%) 35%, hsl(0 72% 45%) 70%, hsl(345 75% 38%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(0 20% 99%) 50%, hsl(0 10% 98%) 100%);
+    
+    /* Enhanced Shadows with Red Tint */
+    --shadow-card: 0 4px 20px -4px hsl(0 84% 60% / 0.12), 0 2px 8px -2px hsl(345 85% 47% / 0.08);
+    --shadow-card-hover: 0 12px 40px -8px hsl(0 84% 60% / 0.25), 0 6px 20px -4px hsl(345 85% 47% / 0.15);
+    --shadow-glow: 0 0 40px hsl(0 84% 60% / 0.2), 0 0 80px hsl(345 85% 47% / 0.1);
+  }
+
+  .dark {
+    --background: 220 25% 10%;
+    --foreground: 210 40% 98%;
+
+    --card: 220 20% 14%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 220 20% 14%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 0 84% 62%;
+    --primary-foreground: 0 0% 100%;
+    --primary-dark: 0 72% 48%;
+
+    --secondary: 345 85% 52%;
+    --secondary-foreground: 0 0% 100%;
+    --secondary-dark: 345 75% 42%;
+
+    --muted: 220 20% 18%;
+    --muted-foreground: 215 20% 65%;
+
+    --accent: 14 91% 60%;
+    --accent-foreground: 0 0% 100%;
+    --accent-dark: 14 85% 50%;
+
+    --success: 142 71% 45%;
+    --success-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 65%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 0 10% 22%;
+    --input: 0 10% 22%;
+    --ring: 0 84% 62%;
+
+    /* Rich Dark Mode Red Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(0 84% 58%) 0%, hsl(345 85% 48%) 50%, hsl(0 72% 42%) 100%);
+    --gradient-secondary: linear-gradient(135deg, hsl(345 85% 48%) 0%, hsl(14 91% 55%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(14 91% 55%) 0%, hsl(0 84% 58%) 50%, hsl(345 85% 48%) 100%);
+    --gradient-hero: linear-gradient(135deg, hsl(0 84% 58%) 0%, hsl(345 85% 48%) 35%, hsl(0 72% 42%) 70%, hsl(345 75% 38%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(220 20% 14%) 0%, hsl(0 15% 15%) 50%, hsl(220 15% 16%) 100%);
+    
+    --shadow-card: 0 4px 24px -4px hsl(0 0% 0% / 0.4), 0 2px 12px -2px hsl(0 84% 58% / 0.15);
+    --shadow-card-hover: 0 12px 48px -8px hsl(0 84% 58% / 0.35), 0 6px 24px -4px hsl(345 85% 48% / 0.2);
+    --shadow-glow: 0 0 50px hsl(0 84% 58% / 0.25), 0 0 100px hsl(345 85% 48% / 0.15);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
