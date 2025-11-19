@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@spa/components/ui/button";
 import { Input } from "@spa/components/ui/input";
 import { Label } from "@spa/components/ui/label";
+import { Textarea } from "@spa/components/ui/textarea";
 import { useToast } from "@spa/hooks/use-toast";
 import { practicumsApi } from "@spa/lib/api";
 import { CheckCircle2 } from "lucide-react";
@@ -15,6 +16,7 @@ interface LogbookFormProps {
 const LogbookForm = ({ practicumId, practicumTitle }: LogbookFormProps) => {
   const [name, setName] = useState("");
   const [nim, setNim] = useState("");
+  const [progress, setProgress] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const { toast } = useToast();
@@ -39,6 +41,7 @@ const LogbookForm = ({ practicumId, practicumTitle }: LogbookFormProps) => {
       const response = await practicumsApi.submitLogbook(practicumId, {
         student_name: name,
         student_nim: nim,
+        progress,
       });
 
       // Show success animation regardless of response structure
@@ -150,6 +153,22 @@ const LogbookForm = ({ practicumId, practicumTitle }: LogbookFormProps) => {
           />
           <p className="text-xs text-muted-foreground mt-1">
             NIM harus terdiri dari 9 digit angka
+          </p>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="progress" className="text-base font-semibold">
+            Progress Praktikum
+          </Label>
+          <Textarea
+            id="progress"
+            placeholder="Ceritakan sampai mana progress praktikum Anda saat ini, termasuk kendala atau catatan penting."
+            value={progress}
+            onChange={(e) => setProgress(e.target.value)}
+            className="min-h-[120px]"
+          />
+          <p className="text-xs text-muted-foreground mt-1">
+            Opsional, namun sangat membantu untuk pemantauan kegiatan praktikum.
           </p>
         </div>
 

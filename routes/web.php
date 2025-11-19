@@ -43,6 +43,7 @@ Route::middleware('auth')->group(function () {
     
     // QR Code download route
     Route::get('/practicum/{id}/qr/download', [QRCodeDownloadController::class, 'download'])->name('practicum.qr.download');
+    Route::get('/lab/{id}/qr/download', [QRCodeDownloadController::class, 'downloadLab'])->name('lab.qr.download');
 });
 
 require __DIR__.'/auth.php';

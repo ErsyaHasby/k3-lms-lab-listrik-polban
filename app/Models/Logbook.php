@@ -11,6 +11,7 @@ class Logbook extends Model
         'practicum_id',
         'student_name',
         'student_nim',
+        'progress',
     ];
 
     public function practicum(): BelongsTo

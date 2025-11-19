@@ -22,6 +22,9 @@ class LogbooksTable
                     ->searchable(),
                 TextColumn::make('student_nim')
                     ->searchable(),
+                TextColumn::make('progress')
+                    ->limit(50)
+                    ->wrap(),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()

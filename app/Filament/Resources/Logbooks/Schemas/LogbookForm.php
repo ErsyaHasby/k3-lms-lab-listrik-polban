@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Logbooks\Schemas;
 
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Schema;
 
 class LogbookForm
@@ -18,6 +19,9 @@ class LogbookForm
                     ->required(),
                 TextInput::make('student_nim')
                     ->required(),
+                Textarea::make('progress')
+                    ->label('Progress')
+                    ->columnSpanFull(),
             ]);
     }
 }

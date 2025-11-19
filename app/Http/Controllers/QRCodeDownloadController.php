@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Practicum;
+use App\Models\Lab;
 use Illuminate\Http\Request;
 
 class QRCodeDownloadController extends Controller
@@ -42,5 +43,31 @@ class QRCodeDownloadController extends Controller
             ->header('Content-Type', 'image/png')
             ->header('Content-Disposition', 'attachment; filename="' . $filename . '"')
             ->header('X-Practicum-Title', $practicum->title);
+    }
+
+    public function downloadLab($id)
+    {
+        $lab = Lab::findOrFail($id);
+
+        if (!$lab->qr_code) {
+            $lab->generateQRCode();
+        }
+
+        $url = url("/lab/{$lab->id}");
+        $qrWithTextUrl = "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" . urlencode($url);
+
+        $qrImageContent = @file_get_contents($qrWithTextUrl);
+
+        if ($qrImageContent === false) {
+            \Log::error('Failed to download Lab QR code');
+            return redirect($lab->qr_code);
+        }
+
+        $filename = 'QR_LAB_' . str_replace(' ', '_', $lab->name) . '.png';
+
+        return response($qrImageContent)
+            ->header('Content-Type', 'image/png')
+            ->header('Content-Disposition', 'attachment; filename="' . $filename . '"')
+            ->header('X-Lab-Name', $lab->name);
     }
 }

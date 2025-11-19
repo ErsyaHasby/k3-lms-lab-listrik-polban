@@ -31,9 +31,60 @@ const features = [
   },
 ];
 
+const safetyVideos = [
+  {
+    id: 1,
+    title: "Safety Induction Umum Laboratorium",
+    description: "Pengenalan aturan dasar keselamatan sebelum memasuki laboratorium.",
+    url: "https://www.youtube.com/embed/VIDEO_ID_1",
+  },
+  {
+    id: 2,
+    title: "Penggunaan APD dan Peralatan Darurat",
+    description: "Cara menggunakan alat pelindung diri dan peralatan darurat dengan benar.",
+    url: "https://www.youtube.com/embed/VIDEO_ID_2",
+  },
+  {
+    id: 3,
+    title: "Prosedur Tanggap Darurat di Lab",
+    description: "Langkah-langkah yang harus dilakukan saat terjadi insiden di laboratorium.",
+    url: "https://www.youtube.com/embed/VIDEO_ID_3",
+  },
+];
+
+const howItWorksSteps = [
+  {
+    step: "01",
+    title: "Pindai QR di laboratorium",
+    description: "Gunakan kamera ponsel untuk memindai QR di pintu lab atau meja praktikum.",
+  },
+  {
+    step: "02",
+    title: "Ikuti instruksi K3 interaktif",
+    description: "Baca instruksi keselamatan, cek peralatan, dan pahami alur praktikum sebelum mulai.",
+  },
+  {
+    step: "03",
+    title: "Catat progres di logbook digital",
+    description: "Isi logbook secara digital sebagai bukti kehadiran dan progres praktikum Anda.",
+  },
+];
+
 const Labs = () => {
   const [showQRScanner, setShowQRScanner] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 24);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   // Fetch labs from API
   const { data: labsData, isLoading, error } = useQuery({
@@ -50,85 +101,387 @@ const Labs = () => {
   const labs = labsData?.data || [];
   const randomPracticums = randomPracticumsData?.data || [];
 
+  const totalLabs = labs.length;
+  const totalPracticumsPreview = randomPracticums.length;
+
   // Show only first 6 items
   const displayedLabs = labs.slice(0, 6);
   const displayedPracticums = randomPracticums.slice(0, 6);
+  const nextPracticum = displayedPracticums[0];
+  const [featuredVideo, ...otherVideos] = safetyVideos;
+
+  const scrollToId = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
 
   const handleQRScanSuccess = (decodedText: string) => {
     console.log("QR Code scanned:", decodedText);
-    // Extract practicum ID from QR code URL
-    const match = decodedText.match(/\/practicum\/(\d+)/);
-    if (match) {
-      const practicumId = match[1];
+
+    // Cek apakah QR mengarah ke halaman praktikum
+    const practicumMatch = decodedText.match(/\/practicum\/(\d+)/);
+    if (practicumMatch) {
+      const practicumId = practicumMatch[1];
       navigate(`/practicum/${practicumId}`);
+      return;
+    }
+
+    // Atau ke halaman lab
+    const labMatch = decodedText.match(/\/lab\/(\d+)/);
+    if (labMatch) {
+      const labId = labMatch[1];
+      navigate(`/lab/${labId}`);
     }
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background scroll-smooth">
       {/* Navbar */}
-      <nav className="sticky top-0 z-50 bg-card/80 backdrop-blur-lg border-b border-border shadow-sm">
+      <nav
+        className={`fixed top-0 z-50 w-full transition-all duration-300 ${
+          isScrolled
+            ? "bg-rose-50/95 backdrop-blur-xl border-b border-rose-100/80 shadow-sm"
+            : "bg-transparent border-transparent"
+        }`}
+      >
         <div className="container mx-auto max-w-7xl px-4">
-          <div className="flex items-center justify-center h-16">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-lg bg-gradient-hero flex items-center justify-center">
-                <Shield className="w-6 h-6 text-primary-foreground" />
+          <div className="flex items-center justify-between h-16">
+            <Link to="/" className="flex items-center space-x-3">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-rose-500 to-amber-300 flex items-center justify-center shadow-glow">
+                <Shield className="w-5 h-5 text-white" />
               </div>
-              <span className="font-bold text-lg bg-gradient-hero bg-clip-text text-transparent">
+              <span
+                className={`font-semibold text-base md:text-lg tracking-tight ${
+                  isScrolled ? "text-foreground" : "text-white"
+                }`}
+              >
                 K3 Lab System
               </span>
+            </Link>
+
+            <div className="hidden md:flex items-center gap-8 text-xs md:text-sm font-medium">
+              <button
+                type="button"
+                onClick={() => scrollToId("hero")}
+                className={`transition-colors ${
+                  isScrolled
+                    ? "text-muted-foreground hover:text-rose-600"
+                    : "text-white/80 hover:text-white"
+                }`}
+              >
+                Beranda
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToId("how-it-works")}
+                className={`transition-colors ${
+                  isScrolled
+                    ? "text-muted-foreground hover:text-rose-600"
+                    : "text-white/80 hover:text-white"
+                }`}
+              >
+                Cara Kerja
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToId("labs")}
+                className={`transition-colors ${
+                  isScrolled
+                    ? "text-muted-foreground hover:text-rose-600"
+                    : "text-white/80 hover:text-white"
+                }`}
+              >
+                Laboratorium
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToId("videos")}
+                className={`transition-colors ${
+                  isScrolled
+                    ? "text-muted-foreground hover:text-rose-600"
+                    : "text-white/80 hover:text-white"
+                }`}
+              >
+                Video Safety
+              </button>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <Button
+                size="sm"
+                variant="outline"
+                className={`hidden sm:inline-flex text-xs md:text-sm ${
+                  isScrolled
+                    ? "border border-rose-200 text-rose-600 hover:bg-rose-50"
+                    : "border border-white/80 text-white hover:bg-white/10"
+                }`}
+                onClick={() => setShowQRScanner(true)}
+              >
+                <QrCode className="mr-2 w-4 h-4" />
+                Pindai QR
+              </Button>
             </div>
           </div>
         </div>
       </nav>
 
       {/* Hero Section */}
-      <header className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-hero opacity-95"></div>
-        
-        <div className="relative container mx-auto max-w-7xl px-4 py-24 md:py-32">
-          <div className="text-center text-primary-foreground space-y-6 max-w-3xl mx-auto">
-            <h1 className="text-4xl md:text-6xl font-bold leading-tight">
-              Sistem Instruksi K3<br />Laboratorium
-            </h1>
-            <p className="text-lg md:text-xl text-primary-foreground/90">
-              Platform digital untuk panduan keselamatan kerja di laboratorium universitas
-            </p>
-            <div className="pt-4 flex flex-col sm:flex-row gap-4 justify-center">
-              <Button 
-                size="lg" 
-                onClick={() => setShowQRScanner(true)}
-                className="bg-white text-primary hover:bg-white/90 shadow-glow font-semibold"
-              >
-                <QrCode className="mr-2 w-5 h-5" />
-                Pindai QR Code
-              </Button>
-              <Button 
-                size="lg" 
-                variant="outline"
-                className="border-2 border-white bg-white/10 text-white hover:bg-white hover:text-primary font-semibold transition-all"
-                asChild
-              >
-                <a href="#labs">Lihat Laboratorium</a>
-              </Button>
+      <header id="hero" className="relative overflow-hidden pt-16">
+        <div className="absolute inset-0 bg-gradient-to-br from-rose-500 via-rose-400 to-amber-200 opacity-95" />
+        <div className="absolute -top-32 -right-40 w-80 h-80 rounded-full bg-white/25 blur-3xl opacity-70" />
+        <div className="absolute -bottom-40 -left-24 w-72 h-72 rounded-full bg-rose-300/50 blur-3xl opacity-70" />
+
+        <div className="relative container mx-auto max-w-7xl px-4 py-20 md:py-28">
+          <div className="grid md:grid-cols-2 gap-10 lg:gap-16 items-center">
+            <div className="space-y-6 text-primary-foreground">
+              <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[11px] font-medium shadow-sm backdrop-blur-sm">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" />
+                <span>Instruksi keselamatan berbasis QR untuk setiap praktikum</span>
+              </div>
+
+              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
+                Satu halaman,<br />
+                semua panduan<br />
+                K3 laboratorium.
+              </h1>
+
+              <p className="text-sm md:text-base lg:text-lg text-primary-foreground/90 max-w-xl">
+                Mulai praktikum dengan lebih percaya diri. Akses instruksi K3, modul praktikum, dan logbook digital
+                dalam tampilan yang modern dan mudah dipahami.
+              </p>
+
+              <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                <Button
+                  size="lg"
+                  onClick={() => setShowQRScanner(true)}
+                  className="bg-white text-rose-600 hover:bg-rose-50 shadow-glow font-semibold"
+                >
+                  <QrCode className="mr-2 w-5 h-5" />
+                  Pindai QR di Laboratorium
+                </Button>
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="border-2 border-white/70 bg-white/10 text-white hover:bg-white hover:text-rose-600 font-semibold transition-all"
+                  onClick={() => scrollToId("labs")}
+                >
+                  Jelajahi Laboratorium
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-3 gap-4 pt-6 text-xs md:text-sm">
+                <div className="rounded-xl bg-white/15 px-3 py-3 backdrop-blur-sm">
+                  <p className="font-semibold text-base">{totalLabs}+</p>
+                  <p className="text-primary-foreground/80">Laboratorium terdaftar</p>
+                </div>
+                <div className="rounded-xl bg-white/15 px-3 py-3 backdrop-blur-sm">
+                  <p className="font-semibold text-base">{totalPracticumsPreview}+</p>
+                  <p className="text-primary-foreground/80">Praktikum tersedia</p>
+                </div>
+                <div className="rounded-xl bg-white/15 px-3 py-3 backdrop-blur-sm">
+                  <p className="font-semibold text-base">Digital</p>
+                  <p className="text-primary-foreground/80">Logbook & instruksi K3</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="relative mt-8 md:mt-0">
+              <div className="relative ml-auto w-full max-w-md">
+                <div className="rounded-3xl bg-white/15 border border-white/30 backdrop-blur-xl shadow-2xl p-6 space-y-4">
+                  <p className="text-xs font-semibold tracking-[0.2em] text-rose-500 uppercase">
+                    Alur praktikum
+                  </p>
+                  <h2 className="text-lg md:text-xl font-semibold text-foreground">
+                    Ikuti praktikum dengan langkah yang terarah
+                  </h2>
+                  <ul className="space-y-3 text-sm text-foreground/80">
+                    <li className="flex gap-2">
+                      <span className="mt-[3px] h-1.5 w-1.5 rounded-full bg-rose-400" />
+                      <span>Pindai QR di depan lab atau meja praktikum.</span>
+                    </li>
+                    <li className="flex gap-2">
+                      <span className="mt-[3px] h-1.5 w-1.5 rounded-full bg-rose-400" />
+                      <span>Baca instruksi K3 dan lakukan checklist peralatan.</span>
+                    </li>
+                    <li className="flex gap-2">
+                      <span className="mt-[3px] h-1.5 w-1.5 rounded-full bg-rose-400" />
+                      <span>Catat progres dan kehadiran melalui logbook digital.</span>
+                    </li>
+                  </ul>
+                </div>
+
+                {nextPracticum && (
+                  <div className="absolute -bottom-10 -left-6 w-56 rounded-2xl bg-white shadow-xl border border-rose-100 p-4 space-y-2 hover:-translate-y-1 transition-transform duration-300">
+                    <p className="text-xs font-medium text-rose-500 uppercase tracking-wide">
+                      Praktikum siap dijalankan
+                    </p>
+                    <p className="text-sm font-semibold text-foreground line-clamp-2">
+                      {nextPracticum.title}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground line-clamp-1">
+                      {nextPracticum.course?.name || 'Mata kuliah'} ·{" "}
+                      {nextPracticum.course?.lab?.name || 'Laboratorium'}
+                    </p>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
       </header>
 
       {/* Features */}
-      <section className="py-16 bg-muted/30">
+      <section className="py-16 bg-rose-50/60">
         <div className="container mx-auto max-w-7xl px-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {features.map((feature, index) => (
-              <div key={index} className="flex flex-col items-center text-center space-y-4 p-6 rounded-xl bg-gradient-card hover:shadow-card transition-all duration-300">
-                <div className="w-14 h-14 rounded-full bg-gradient-primary flex items-center justify-center shadow-glow">
+              <div
+                key={index}
+                className="flex flex-col items-center text-center space-y-4 p-6 rounded-xl bg-white shadow-sm hover:-translate-y-1 hover:shadow-md transition-all duration-300 border border-rose-100"
+              >
+                <div className="w-14 h-14 rounded-full bg-gradient-to-tr from-rose-500 to-amber-300 flex items-center justify-center shadow-glow">
                   <feature.icon className="w-7 h-7 text-primary-foreground" />
                 </div>
                 <h3 className="text-lg font-semibold text-foreground">{feature.title}</h3>
                 <p className="text-muted-foreground text-sm">{feature.description}</p>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section id="how-it-works" className="py-16 bg-background">
+        <div className="container mx-auto max-w-7xl px-4">
+          <div className="grid md:grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)] gap-10 items-start">
+            <div>
+              <p className="text-xs font-semibold tracking-[0.25em] text-rose-500 uppercase mb-2">
+                Alur penggunaan
+              </p>
+              <h2 className="text-2xl md:text-3xl font-bold mb-3">
+                Mulai praktikum dengan tiga langkah sederhana
+              </h2>
+              <p className="text-sm md:text-base text-muted-foreground max-w-xl">
+                Sistem ini dirancang agar mahasiswa tidak melewatkan instruksi keselamatan penting sebelum
+                praktikum dimulai.
+              </p>
+
+              <div className="mt-6 space-y-4">
+                {howItWorksSteps.map((step) => (
+                  <div
+                    key={step.step}
+                    className="flex gap-4 p-4 rounded-2xl border border-border/60 hover:border-rose-200 hover:bg-rose-50/70 transition-all duration-300"
+                  >
+                    <div className="flex flex-col items-center">
+                      <span className="text-xs font-semibold text-rose-500">Langkah</span>
+                      <span className="text-lg font-bold text-foreground">{step.step}</span>
+                    </div>
+                    <div className="space-y-1">
+                      <p className="font-semibold text-small md:text-base">{step.title}</p>
+                      <p className="text-xs md:text-sm text-muted-foreground">
+                        {step.description}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <aside className="rounded-3xl bg-card shadow-card p-6 border border-rose-100/80 space-y-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rose-500">
+                Highlight hari ini
+              </p>
+              {nextPracticum ? (
+                <>
+                  <p className="text-sm md:text-base font-semibold text-foreground">
+                    {nextPracticum.title}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {nextPracticum.course?.name || 'Mata kuliah'} ·{" "}
+                    {nextPracticum.course?.lab?.name || 'Laboratorium'}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Praktikum ini dapat langsung Anda mulai dengan memindai QR atau memilihnya dari daftar.
+                  </p>
+                </>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  Praktikum akan muncul di sini ketika data sudah tersedia.
+                </p>
+              )}
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      {/* Safety Videos */}
+      <section id="videos" className="py-16 bg-background border-t border-border/60">
+        <div className="container mx-auto max-w-7xl px-4">
+          <div className="text-center mb-10 space-y-3">
+            <h2 className="text-3xl md:text-4xl font-bold mb-1 bg-gradient-hero bg-clip-text text-transparent">
+              Safety Instruction Video
+            </h2>
+            <p className="text-muted-foreground text-sm md:text-base max-w-2xl mx-auto">
+              Tonton video berikut sebelum memulai praktikum untuk memahami prosedur keselamatan kerja di laboratorium.
+            </p>
+          </div>
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)] items-start">
+            {featuredVideo && (
+              <article className="group rounded-3xl bg-neutral-950 text-white overflow-hidden shadow-xl border border-neutral-800/70">
+                <div className="aspect-video bg-black/80 overflow-hidden">
+                  <iframe
+                    src={featuredVideo.url}
+                    title={featuredVideo.title}
+                    className="w-full h-full group-hover:scale-[1.02] transition-transform duration-300"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                  />
+                </div>
+                <div className="p-5 space-y-3">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[11px] font-medium tracking-wide">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" />
+                    Video utama keselamatan
+                  </span>
+                  <h3 className="font-semibold text-base md:text-lg leading-snug">
+                    {featuredVideo.title}
+                  </h3>
+                  <p className="text-xs md:text-sm text-white/80 max-w-xl">
+                    {featuredVideo.description}
+                  </p>
+                </div>
+              </article>
+            )}
+
+            <div className="space-y-4">
+              {otherVideos.map((video) => (
+                <article
+                  key={video.id}
+                  className="group rounded-2xl bg-white border border-rose-100/70 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300"
+                >
+                  <div className="flex gap-3 p-3 sm:p-4 items-start">
+                    <div className="w-32 md:w-40 aspect-video rounded-xl overflow-hidden bg-neutral-900/5 flex-shrink-0">
+                      <iframe
+                        src={video.url}
+                        title={video.title}
+                        className="w-full h-full group-hover:scale-[1.02] transition-transform duration-300"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowFullScreen
+                      />
+                    </div>
+                    <div className="flex-1 space-y-1">
+                      <h3 className="font-semibold text-sm md:text-base line-clamp-2 text-foreground">
+                        {video.title}
+                      </h3>
+                      <p className="text-xs md:text-sm text-muted-foreground line-clamp-2">
+                        {video.description}
+                      </p>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -149,15 +502,29 @@ const Labs = () => {
             const IconComponent = iconMap[lab.code] || Beaker;
             return (
               <Link key={lab.id} to={`/lab/${lab.id}`}>
-                <article className="bg-gradient-card rounded-xl shadow-card p-8 hover:shadow-card-hover transition-all duration-300 h-full group border border-border/50">
-                  <div className="flex flex-col items-center text-center space-y-5">
-                    <div className="w-20 h-20 rounded-2xl bg-gradient-secondary flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-glow">
-                      <IconComponent className="w-10 h-10 text-secondary-foreground" />
+                <article className="rounded-2xl bg-white shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 h-full group border border-rose-100/70">
+                  <div className="p-5 space-y-4 flex flex-col h-full">
+                    <div className="flex flex-col items-start gap-4">
+                      <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-rose-500 to-amber-300 flex items-center justify-center shadow-glow">
+                        <IconComponent className="w-7 h-7 text-white" />
+                      </div>
+                      <div className="space-y-2">
+                        <h2 className="text-lg font-semibold text-card-foreground group-hover:bg-gradient-primary group-hover:bg-clip-text group-hover:text-transparent transition-all text-left">
+                          {lab.name}
+                        </h2>
+                        <p className="text-muted-foreground text-sm line-clamp-2 text-left">
+                          {lab.description}
+                        </p>
+                      </div>
                     </div>
-                    <h2 className="text-xl font-bold text-card-foreground group-hover:bg-gradient-primary group-hover:bg-clip-text group-hover:text-transparent transition-all">
-                      {lab.name}
-                    </h2>
-                    <p className="text-muted-foreground">{lab.description}</p>
+
+                    <div className="flex items-center justify-between pt-1 text-[11px] text-muted-foreground">
+                      <span>Laboratorium</span>
+                      <span className="inline-flex items-center gap-1 text-rose-500 group-hover:text-rose-600">
+                        <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
+                        Lihat praktikum
+                      </span>
+                    </div>
                   </div>
                 </article>
               </Link>
@@ -195,14 +562,14 @@ const Labs = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mb-8">
             {displayedPracticums.map((practicum: any) => (
               <Link key={practicum.id} to={`/practicum/${practicum.id}`}>
-                <article className="bg-gradient-card rounded-xl shadow-card p-6 hover:shadow-card-hover transition-all duration-300 h-full group border border-border/50">
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-lg bg-gradient-primary flex items-center justify-center shadow-glow">
-                        <BookOpen className="w-6 h-6 text-primary-foreground" />
+                <article className="rounded-2xl bg-white shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 h-full group border border-rose-100/70">
+                  <div className="p-5 space-y-4">
+                    <div className="flex items-start gap-3">
+                      <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-rose-500 to-amber-300 flex items-center justify-center shadow-glow flex-shrink-0">
+                        <BookOpen className="w-5 h-5 text-white" />
                       </div>
-                      <div className="flex-1">
-                        <h3 className="font-bold text-card-foreground group-hover:text-primary transition-colors">
+                      <div className="flex-1 space-y-1">
+                        <h3 className="font-semibold text-card-foreground group-hover:text-rose-600 transition-colors line-clamp-2">
                           {practicum.title}
                         </h3>
                         <p className="text-xs text-muted-foreground">
@@ -210,9 +577,10 @@ const Labs = () => {
                         </p>
                       </div>
                     </div>
-                    <p className="text-sm text-muted-foreground">
-                      {practicum.course?.lab?.name || 'Laboratorium'}
-                    </p>
+                    <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                      <span>{practicum.course?.lab?.name || 'Laboratorium'}</span>
+                      <span className="font-medium text-rose-500 group-hover:text-rose-600">Lihat detail praktikum</span>
+                    </div>
                   </div>
                 </article>
               </Link>
@@ -235,7 +603,7 @@ const Labs = () => {
       )}
 
       {/* Footer */}
-      <footer className="bg-gradient-hero text-primary-foreground mt-20">
+      <footer className="bg-gradient-to-b from-rose-800 via-rose-700 to-rose-600 text-primary-foreground mt-20">
         <div className="container mx-auto max-w-7xl px-4 py-12">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
             <div>

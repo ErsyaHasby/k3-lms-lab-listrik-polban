@@ -15,6 +15,9 @@ class LogbookInfolist
                     ->numeric(),
                 TextEntry::make('student_name'),
                 TextEntry::make('student_nim'),
+                TextEntry::make('progress')
+                    ->columnSpanFull()
+                    ->placeholder('-'),
                 TextEntry::make('created_at')
                     ->dateTime()
                     ->placeholder('-'),

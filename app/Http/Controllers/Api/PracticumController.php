@@ -58,6 +58,7 @@ class PracticumController extends Controller
             $validated = $request->validate([
                 'student_name' => 'required|string|max:255',
                 'student_nim' => 'required|string|max:50',
+                'progress' => 'nullable|string',
             ]);
 
             // Check if practicum exists
@@ -75,6 +76,7 @@ class PracticumController extends Controller
                 'practicum_id' => $practicum->id,
                 'student_name' => $validated['student_name'],
                 'student_nim' => $validated['student_nim'],
+                'progress' => $validated['progress'] ?? null,
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);

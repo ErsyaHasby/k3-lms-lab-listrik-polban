@@ -2,8 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -13,13 +11,12 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Create admin user
-        User::factory()->create([
+        // Create a dummy user for admin logs
+        \App\Models\User::factory()->create([
             'name' => 'Admin',
             'email' => 'admin@example.com',
         ]);
 
-        // Seed master data
         $this->call([
             LabSeeder::class,
             CourseSeeder::class,
@@ -27,6 +24,7 @@ class DatabaseSeeder extends Seeder
             MasterInstructionSeeder::class,
             MasterHazardSeeder::class,
             MasterHazardAnalysisSeeder::class,
+            PracticumSeeder::class,
         ]);
     }
 }
