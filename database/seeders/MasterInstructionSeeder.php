@@ -14,7 +14,7 @@ class MasterInstructionSeeder extends Seeder
     {
         $instructions = [
             [
-                'title' => 'Persiapan Alat dan Bahan',
+                'title' => 'Persiapannnn Alat dan Bahan',
                 'description' => 'Siapkan semua alat dan bahan yang diperlukan sesuai dengan prosedur praktikum. Pastikan alat dalam kondisi bersih dan siap digunakan.',
                 'icon' => 'fas fa-tools'
             ],

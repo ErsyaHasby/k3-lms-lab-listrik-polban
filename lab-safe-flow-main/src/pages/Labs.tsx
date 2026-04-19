@@ -30,7 +30,7 @@ const features = [
   {
     icon: Shield,
     title: "Keselamatan Terjamin",
-    description: "Instruksi K3 yang komprehensif",
+    description: "Fitur untuk panduan Keselamatan dan Kesehatan Kerja (K3) yang terintegrasi dalam setiap kegiatan praktikum. Pengguna akan mendapatkan informasi mengenai potensi bahaya, pengendalian risiko serta edukasi K3 interaktif",
   },
   {
     icon: BookOpen,
@@ -73,11 +73,11 @@ const Labs = () => {
       {/* Hero Section */}
       <header className="relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-hero opacity-95"></div>
-        <div 
+        <div
           className="absolute inset-0 bg-cover bg-center opacity-30"
           style={{ backgroundImage: `url(${heroPattern})` }}
         ></div>
-        
+
         <div className="relative container mx-auto max-w-7xl px-4 py-24 md:py-32">
           <div className="text-center text-primary-foreground space-y-6 max-w-3xl mx-auto">
             <h1 className="text-4xl md:text-6xl font-bold leading-tight">
@@ -87,16 +87,16 @@ const Labs = () => {
               Platform digital untuk panduan keselamatan kerja di laboratorium universitas
             </p>
             <div className="pt-4 flex flex-col sm:flex-row gap-4 justify-center">
-              <Button 
-                size="lg" 
+              <Button
+                size="lg"
                 onClick={() => setShowQRScanner(true)}
                 className="bg-white text-primary hover:bg-white/90 shadow-glow"
               >
                 <QrCode className="mr-2 w-5 h-5" />
                 Pindai QR Code
               </Button>
-              <Button 
-                size="lg" 
+              <Button
+                size="lg"
                 variant="outline"
                 className="border-white text-white hover:bg-white/10"
                 asChild
@@ -170,7 +170,7 @@ const Labs = () => {
                 Platform instruksi keselamatan kerja laboratorium untuk mahasiswa universitas.
               </p>
             </div>
-            
+
             <div>
               <h3 className="font-semibold mb-4">Laboratorium</h3>
               <ul className="space-y-2 text-sm text-primary-foreground/80">
@@ -179,7 +179,7 @@ const Labs = () => {
                 <li><Link to="/lab/fisika" className="hover:text-primary-foreground transition-colors">Fisika Terapan</Link></li>
               </ul>
             </div>
-            
+
             <div>
               <h3 className="font-semibold mb-4">Informasi</h3>
               <ul className="space-y-2 text-sm text-primary-foreground/80">
@@ -189,7 +189,7 @@ const Labs = () => {
               </ul>
             </div>
           </div>
-          
+
           <div className="border-t border-primary-foreground/20 pt-8 text-center text-sm text-primary-foreground/70">
             <p>&copy; 2025 K3 Lab System. Sistem Instruksi Keselamatan Kerja Laboratorium.</p>
           </div>

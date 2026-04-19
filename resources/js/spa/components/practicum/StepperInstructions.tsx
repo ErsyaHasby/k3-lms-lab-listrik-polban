@@ -19,7 +19,7 @@ interface StepperInstructionsProps {
 
 const StepperInstructions = ({ instructions, practicumTitle, onComplete }: StepperInstructionsProps) => {
   const [currentStep, setCurrentStep] = useState(0);
-  
+
   // Use instructions from props, fallback to empty array
   const steps = instructions.length > 0 ? instructions : [];
   const totalSteps = steps.length;
@@ -64,8 +64,12 @@ const StepperInstructions = ({ instructions, practicumTitle, onComplete }: Stepp
         </div>
 
         <div className="flex justify-center mb-6">
-          <div className="w-32 h-32 rounded-full bg-secondary flex items-center justify-center text-6xl">
-            {steps[currentStep].illustration}
+          <div className="w-32 h-32 rounded-full bg-secondary flex items-center justify-center p-0">
+            <img
+              src="/images/logo-peralatan.png"
+              alt={steps[currentStep].title}
+              className="w-full h-full object-contain"
+            />
           </div>
         </div>
 
