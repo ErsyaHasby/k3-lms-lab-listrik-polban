@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
             MasterHazardSeeder::class,
             MasterHazardAnalysisSeeder::class,
             PracticumSeeder::class,
+            SafetyChecklistItemSeeder::class,
         ]);
     }
 }

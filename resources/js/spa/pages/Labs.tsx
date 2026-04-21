@@ -17,17 +17,18 @@ const features = [
   {
     icon: Shield,
     title: "Keselamatan Terjamin",
-    description: "Instruksi K3 yang komprehensif",
+    description: "Fitur untuk panduan Keselamatan dan Kesehatan Kerja (K3) yang terintegrasi dalam setiap kegiatan praktikum. Pengguna akan mendapatkan informasi mengenai potensi bahaya, pengendalian risiko serta edukasi K3 interaktif",
+
   },
   {
     icon: BookOpen,
     title: "Modul Terstruktur",
-    description: "Panduan praktikum step-by-step",
+    description: "Fitur ini berfungsi sebagai media pencatatan seluruh aktivitas praktikum yang dilakukan oleh pengguna. Setiap kegiatan, hasil pengamatan, serta kendala yang terjadi dapat didokumentasikan secara sistematis",
   },
   {
     icon: CheckCircle2,
     title: "Checklist Lengkap",
-    description: "Pastikan semua peralatan siap",
+    description: "Fitur untuk memastikan bahwa seluruh kebutuhan praktikum telah siap sebelum kegiatan dimulai. Checklist mencakup peralatan, bahan, serta prosedur yang harus dipenuhi.",
   },
 ];
 
@@ -149,9 +150,11 @@ const Labs = () => {
         <div className="container mx-auto max-w-7xl px-4">
           <div className="flex items-center justify-between h-16">
             <Link to="/" className="flex items-center space-x-3">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-rose-500 to-amber-300 flex items-center justify-center shadow-glow">
-                <Shield className="w-5 h-5 text-white" />
-              </div>
+              <img
+                src="/images/logo.png"
+                alt="K3 Lab System"
+                className="w-9 h-9 rounded-xl object-cover shadow-glow"
+              />
               <span
                 className={`font-semibold text-base md:text-lg tracking-tight ${
                   isScrolled ? "text-foreground" : "text-white"
@@ -248,8 +251,9 @@ const Labs = () => {
               </h1>
 
               <p className="text-sm md:text-base lg:text-lg text-primary-foreground/90 max-w-xl">
-                Mulai praktikum dengan lebih percaya diri. Akses instruksi K3, modul praktikum, dan logbook digital
-                dalam tampilan yang modern dan mudah dipahami.
+              Mulai praktikum lebih percaya diri, Akses Instruksi K3,
+                Logbook Praktikum dan Checklist K3 dalam tampilan
+                modern dan mudah dipahami
               </p>
 
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
@@ -421,15 +425,15 @@ const Labs = () => {
         <div className="container mx-auto max-w-7xl px-4">
           <div className="text-center mb-10 space-y-3">
             <h2 className="text-3xl md:text-4xl font-bold mb-1 bg-gradient-hero bg-clip-text text-transparent">
-              Safety Instruction Video
+              Safety Induction Video
             </h2>
             <p className="text-muted-foreground text-sm md:text-base max-w-2xl mx-auto">
               Tonton video berikut sebelum memulai praktikum untuk memahami prosedur keselamatan kerja di laboratorium.
             </p>
           </div>
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)] items-start">
+          <div className="flex justify-center">
             {featuredVideo && (
-              <article className="group rounded-3xl bg-neutral-950 text-white overflow-hidden shadow-xl border border-neutral-800/70">
+              <article className="group rounded-3xl bg-neutral-950 text-white overflow-hidden shadow-xl border border-neutral-800/70 max-w-5xl w-full">
                 <div className="aspect-video bg-black/80 overflow-hidden">
                   <iframe
                     src={featuredVideo.url}
@@ -454,7 +458,7 @@ const Labs = () => {
               </article>
             )}
 
-            <div className="space-y-4">
+            {/* <div className="space-y-4">
               {otherVideos.map((video) => (
                 <article
                   key={video.id}
@@ -481,7 +485,7 @@ const Labs = () => {
                   </div>
                 </article>
               ))}
-            </div>
+            </div> */}
           </div>
         </div>
       </section>
@@ -535,7 +539,7 @@ const Labs = () => {
         {/* Show 'Lihat Semua' button if there are more than 6 labs */}
         {labs.length > 6 && (
           <div className="text-center">
-            <Button 
+            <Button
               size="lg"
               variant="outline"
               className="border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground font-semibold"
@@ -589,7 +593,7 @@ const Labs = () => {
 
           {randomPracticums.length > 6 && (
             <div className="text-center">
-              <Button 
+              <Button
                 size="lg"
                 variant="outline"
                 className="border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground font-semibold"
@@ -608,16 +612,18 @@ const Labs = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
             <div>
               <div className="flex items-center space-x-3 mb-4">
-                <div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center">
-                  <Shield className="w-6 h-6" />
-                </div>
+                <img
+                  src="/images/logo.png"
+                  alt="K3 Lab System"
+                  className="w-10 h-10 rounded-lg object-cover"
+                />
                 <span className="font-bold text-lg">K3 Lab System</span>
               </div>
               <p className="text-primary-foreground/80 text-sm">
                 Platform instruksi keselamatan kerja laboratorium untuk mahasiswa universitas.
               </p>
             </div>
-            
+
             <div>
               <h3 className="font-semibold mb-4">Laboratorium</h3>
               <ul className="space-y-2 text-sm text-primary-foreground/80">
@@ -630,7 +636,7 @@ const Labs = () => {
                 ))}
               </ul>
             </div>
-            
+
             <div>
               <h3 className="font-semibold mb-4">Informasi</h3>
               <ul className="space-y-2 text-sm text-primary-foreground/80">
@@ -640,7 +646,7 @@ const Labs = () => {
               </ul>
             </div>
           </div>
-          
+
           <div className="border-t border-primary-foreground/20 pt-8 space-y-4">
             <div className="text-center text-sm text-primary-foreground/70">
               <p>&copy; 2025 K3 Lab System. Sistem Instruksi Keselamatan Kerja Laboratorium.</p>
@@ -648,9 +654,9 @@ const Labs = () => {
             <div className="text-center text-xs text-primary-foreground/60">
               <p>
                 Developed with ❤️ by{" "}
-                <a 
-                  href="https://jejak-zaidan.vercel.app" 
-                  target="_blank" 
+                <a
+                  href="https://jejak-zaidan.vercel.app"
+                  target="_blank"
                   rel="noopener noreferrer"
                   className="font-semibold hover:text-primary-foreground transition-colors underline"
                 >
