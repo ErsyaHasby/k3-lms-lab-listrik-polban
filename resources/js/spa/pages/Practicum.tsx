@@ -43,34 +43,34 @@ const Practicum = () => {
     <div className="min-h-screen bg-background">
       <div className="container mx-auto max-w-4xl px-4 py-8">
         {currentView === "stepper" && (
-          <StepperInstructions 
+          <StepperInstructions
             instructions={practicum.master_instructions || []}
             practicumTitle={practicum.title}
-            onComplete={() => setCurrentView("hazards")} 
+            onComplete={() => setCurrentView("hazards")}
           />
         )}
-        
+
         {currentView === "hazards" && (
-          <HazardCards 
+          <HazardCards
             hazards={practicum.master_hazards || []}
-            onContinue={() => setCurrentView("riskAnalysis")} 
+            onContinue={() => setCurrentView("riskAnalysis")}
           />
         )}
-        
+
         {currentView === "riskAnalysis" && (
-          <RiskAnalysisTable 
+          <RiskAnalysisTable
             hazardAnalyses={practicum.master_hazard_analyses || []}
-            onContinue={() => setCurrentView("checklist")} 
+            onContinue={() => setCurrentView("checklist")}
           />
         )}
-        
+
         {currentView === "checklist" && (
-          <EquipmentChecklist 
+          <EquipmentChecklist
             items={practicum.master_items || []}
-            onContinue={() => setCurrentView("logbook")} 
+            onContinue={() => setCurrentView("logbook")}
           />
         )}
-        
+
         {currentView === "logbook" && (
           <LogbookForm practicumId={id!} practicumTitle={practicum.title} />
         )}

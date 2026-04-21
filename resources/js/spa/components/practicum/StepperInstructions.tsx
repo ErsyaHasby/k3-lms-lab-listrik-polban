@@ -1,7 +1,17 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@spa/components/ui/button";
+import { Checkbox } from "@spa/components/ui/checkbox";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Progress } from "@spa/components/ui/progress";
+import { safetyChecklistApi } from "@spa/lib/api";
+
+interface ChecklistItem {
+  id: number;
+  name: string;
+  order: number;
+  checked: boolean;
+}
 
 interface Instruction {
   id?: number;
@@ -19,6 +29,16 @@ interface StepperInstructionsProps {
 
 const StepperInstructions = ({ instructions, practicumTitle, onComplete }: StepperInstructionsProps) => {
   const [currentStep, setCurrentStep] = useState(0);
+  const [checkedIds, setCheckedIds] = useState<Set<number>>(new Set());
+
+  const { data: checklistData } = useQuery({
+    queryKey: ['safety-checklist'],
+    queryFn: safetyChecklistApi.getItems,
+  });
+
+  const checklistItems: ChecklistItem[] = (checklistData?.data ?? []).map(
+    (item: Omit<ChecklistItem, 'checked'>) => ({ ...item, checked: checkedIds.has(item.id) })
+  );
 
   // Use instructions from props, fallback to empty array
   const steps = instructions.length > 0 ? instructions : [];
@@ -33,6 +53,18 @@ const StepperInstructions = ({ instructions, practicumTitle, onComplete }: Stepp
       </div>
     );
   }
+
+  const isLastStep = currentStep === totalSteps - 1;
+  const checkedCount = checklistItems.filter(i => i.checked).length;
+  const allChecked = checklistItems.length === 0 || checkedCount === checklistItems.length;
+
+  const toggleChecklistItem = (id: number) => {
+    setCheckedIds(prev => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  };
 
   const handleNext = () => {
     if (currentStep < totalSteps - 1) {
@@ -65,11 +97,14 @@ const StepperInstructions = ({ instructions, practicumTitle, onComplete }: Stepp
 
         <div className="flex justify-center mb-6">
           <div className="w-32 h-32 rounded-full bg-secondary flex items-center justify-center p-0">
-            <img
-              src="/images/logo-peralatan.png"
-              alt={steps[currentStep].title}
-              className="w-full h-full object-contain"
-            />
+            {currentStep === 0 ? (
+              <img src="/images/logo-peralatan.png" alt={steps[currentStep].title} className="w-full h-full object-contain" />
+            ) : currentStep === 1 ? (
+              <img src="/images/logo-keselamatan.png" alt={steps[currentStep].title} className="w-full h-full object-contain" />
+            ) : (
+              <div className="w-32 h-32 rounded-full bg-secondary flex items-center justify-center text-6xl">
+              </div>
+            )}
           </div>
         </div>
 
@@ -81,6 +116,38 @@ const StepperInstructions = ({ instructions, practicumTitle, onComplete }: Stepp
             {steps[currentStep].description}
           </p>
         </div>
+
+        {isLastStep && checklistItems.length > 0 && (
+          <div className="mt-6 border-t pt-6">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-base font-semibold text-card-foreground">Checklist APD</h3>
+              <span className="text-xs text-muted-foreground">{checkedCount}/{checklistItems.length} item</span>
+            </div>
+            <ul className="space-y-2">
+              {checklistItems.map(item => (
+                <li
+                  key={item.id}
+                  className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors"
+                >
+                  <Checkbox
+                    id={`cl-${item.id}`}
+                    checked={item.checked}
+                    onCheckedChange={() => toggleChecklistItem(item.id)}
+                    className="h-5 w-5"
+                  />
+                  <label
+                    htmlFor={`cl-${item.id}`}
+                    className={`flex-1 cursor-pointer select-none font-medium text-sm ${
+                      item.checked ? 'line-through text-muted-foreground' : 'text-card-foreground'
+                    }`}
+                  >
+                    {item.name}
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
 
       <div className="flex justify-between gap-4">
@@ -93,8 +160,10 @@ const StepperInstructions = ({ instructions, practicumTitle, onComplete }: Stepp
           <ChevronLeft className="w-4 h-4 mr-2" />
           Sebelumnya
         </Button>
-        <Button onClick={handleNext} className="flex-1">
-          {currentStep === totalSteps - 1 ? "Lanjutkan" : "Berikutnya"}
+        <Button onClick={handleNext} disabled={isLastStep && !allChecked} className="flex-1">
+          {isLastStep
+            ? allChecked ? "Lanjutkan" : `Centang Semua APD (${checkedCount}/${checklistItems.length})`
+            : "Berikutnya"}
           <ChevronRight className="w-4 h-4 ml-2" />
         </Button>
       </div>

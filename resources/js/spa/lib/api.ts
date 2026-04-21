@@ -18,12 +18,12 @@ export const api = {
       },
       body: JSON.stringify(data),
     });
-    
+
     // Check if status is in 2xx range (success)
     if (response.status >= 200 && response.status < 300) {
       return response.json();
     }
-    
+
     // Handle errors
     let errorMessage = `API Error: ${response.statusText}`;
     try {
@@ -58,4 +58,8 @@ export const practicumsApi = {
   getById: (id: string) => api.get(`/practicums/${id}`),
   submitLogbook: (id: string, data: { student_name: string; student_nim: string; progress?: string }) =>
     api.post(`/practicums/${id}/logbook`, data),
+};
+
+export const safetyChecklistApi = {
+  getItems: () => api.get('/safety-checklist'),
 };
