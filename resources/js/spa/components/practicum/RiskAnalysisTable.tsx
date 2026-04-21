@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Button } from "@spa/components/ui/button";
 import {
   Table,
@@ -7,7 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "@spa/components/ui/table";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, ChevronLeft, ChevronRight } from "lucide-react";
 
 interface HazardAnalysis {
   id?: number;
@@ -25,6 +26,8 @@ interface RiskAnalysisTableProps {
 }
 
 const RiskAnalysisTable = ({ hazardAnalyses, onContinue }: RiskAnalysisTableProps) => {
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 6;
 
   if (hazardAnalyses.length === 0) {
     return (
@@ -34,6 +37,20 @@ const RiskAnalysisTable = ({ hazardAnalyses, onContinue }: RiskAnalysisTableProp
       </div>
     );
   }
+
+  // Pagination calculations
+  const totalPages = Math.ceil(hazardAnalyses.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const currentData = hazardAnalyses.slice(startIndex, endIndex);
+
+  const handlePrevPage = () => {
+    setCurrentPage((prev) => Math.max(prev - 1, 1));
+  };
+
+  const handleNextPage = () => {
+    setCurrentPage((prev) => Math.min(prev + 1, totalPages));
+  };
 
 const getRiskLevel = (likelihood, severity) => {
   // Konversi Likelihood huruf ke indeks kolom (0-4)
@@ -106,7 +123,7 @@ const getRiskLabelText = (likelihood, severity) => {
 };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 w-full">
       <div className="text-center mb-8">
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-accent/10 mb-4">
           <AlertTriangle className="w-8 h-8 text-accent" />
@@ -117,20 +134,20 @@ const getRiskLabelText = (likelihood, severity) => {
         </p>
       </div>
 
-      <div className="bg-card rounded-lg shadow-card p-6 overflow-x-auto">
+      <div className="bg-card rounded-lg shadow-card p-8 overflow-x-auto min-h-[1200px]">
         <div className="mb-4 p-4 bg-muted/50 rounded-lg">
           <h3 className="font-semibold mb-2 text-sm text-foreground">Keterangan Rasio Risiko:</h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm">
             <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full bg-success"></div>
+              <div className="w-3 h-3 rounded-full bg-green-500"></div>
               <span className="text-muted-foreground">Rendah </span>
             </div>
             <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full bg-accent"></div>
+              <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
               <span className="text-muted-foreground">Sedang</span>
             </div>
             <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full bg-destructive"></div>
+              <div className="w-3 h-3 rounded-full bg-red-500"></div>
               <span className="text-muted-foreground">Tinggi </span>
             </div>
           </div>
@@ -139,16 +156,16 @@ const getRiskLabelText = (likelihood, severity) => {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="font-bold">Potensi Bahaya</TableHead>
-              <TableHead className="font-bold text-center">Likelihood</TableHead>
-              <TableHead className="font-bold text-center">Severity</TableHead>
+              <TableHead className="font-bold w-[30%]">Potensi Bahaya</TableHead>
+              <TableHead className="font-bold text-center w-[10%]">Likelihood</TableHead>
+              <TableHead className="font-bold text-center w-[10%]">Severity</TableHead>
               {/* <TableHead className="font-bold text-center">Risk Rating</TableHead> */}
-              <TableHead className="font-bold text-center">Priority</TableHead>
-              <TableHead className="font-bold">Mitigasi</TableHead>
+              <TableHead className="font-bold text-center w-[15%]">Priority</TableHead>
+              <TableHead className="font-bold w-[35%]">Mitigasi</TableHead>
             </TableRow>
           </TableHeader>
         <TableBody>
-  {hazardAnalyses.map((analysis, index) => {
+  {currentData.map((analysis, index) => {
     const hazardName = analysis.potensi_bahaya || '-';
     const mitigationText = analysis.mitigasi || '-';
     const likelihood = analysis.frequensi; // Misal: 'A', 'B', 'C', 'D', 'E'
@@ -170,6 +187,48 @@ const getRiskLabelText = (likelihood, severity) => {
   })}
 </TableBody>
         </Table>
+
+        {/* Pagination Controls */}
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between mt-4 pt-4 border-t">
+            <p className="text-sm text-muted-foreground">
+              Menampilkan {startIndex + 1}-{Math.min(endIndex, hazardAnalyses.length)} dari {hazardAnalyses.length} data
+            </p>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handlePrevPage}
+                disabled={currentPage === 1}
+              >
+                <ChevronLeft className="w-4 h-4 mr-1" />
+                Sebelumnya
+              </Button>
+              <div className="flex items-center gap-1">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                  <Button
+                    key={page}
+                    variant={currentPage === page ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setCurrentPage(page)}
+                    className="min-w-[40px]"
+                  >
+                    {page}
+                  </Button>
+                ))}
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleNextPage}
+                disabled={currentPage === totalPages}
+              >
+                Selanjutnya
+                <ChevronRight className="w-4 h-4 ml-1" />
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="bg-muted/30 rounded-lg p-6 border-l-4 border-primary">
