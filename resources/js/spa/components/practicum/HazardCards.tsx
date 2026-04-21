@@ -1,5 +1,37 @@
 import { Button } from "@spa/components/ui/button";
-import { AlertTriangle, Flame, Skull, Droplet, Zap, Biohazard } from "lucide-react";
+import { 
+  AlertTriangle, 
+  Flame, 
+  Skull, 
+  Droplet, 
+  Zap, 
+  Biohazard,
+  GitBranch,
+  Cpu,
+  Factory,
+  Lightbulb,
+  Gauge,
+  CheckCircle2,
+  Network,
+  Shield,
+  TrendingUp,
+  ShieldAlert,
+  Plug,
+  ListChecks,
+  Eye,
+  Search,
+  BatteryCharging,
+  Ruler,
+  PowerOff,
+  Settings,
+  Box,
+  FlaskConical,
+  Table,
+  Wrench,
+  Bolt,
+  Anchor,
+  Activity
+} from "lucide-react";
 
 interface Hazard {
   id?: number;
@@ -7,8 +39,38 @@ interface Hazard {
   name?: string; // Fallback for compatibility
   description: string;
   severity?: string;
-  icon?: string;
+  icon?: string; // FontAwesome class from database
 }
+
+// Mapping FontAwesome icons to Lucide icons
+const faToLucideMap: Record<string, React.ComponentType<{ className?: string }>> = {
+  'fa-code-branch': GitBranch,
+  'fa-microchip': Cpu,
+  'fa-industry': Factory,
+  'fa-lightbulb': Lightbulb,
+  'fa-tachometer-alt': Gauge,
+  'fa-check-circle': CheckCircle2,
+  'fa-project-diagram': Network,
+  'fa-shield-alt': Shield,
+  'fa-chart-line': TrendingUp,
+  'fa-shield-virus': ShieldAlert,
+  'fa-plug': Plug,
+  'fa-tasks': ListChecks,
+  'fa-eye': Eye,
+  'fa-search': Search,
+  'fa-charging-station': BatteryCharging,
+  'fa-ruler-combined': Ruler,
+  'fa-power-off': PowerOff,
+  'fa-cogs': Settings,
+  'fa-cube': Box,
+  'fa-vial': FlaskConical,
+  'fa-table': Table,
+  'fa-tools': Wrench,
+  'fa-bolt': Bolt,
+  'fa-ground': Anchor,
+  'fa-waveform': Activity,
+  'fa-transformer': Zap, // Fallback to Zap for transformer
+};
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   Droplet,
@@ -35,9 +97,19 @@ const getHazardColor = (severity?: string) => {
   }
 };
 
-const getHazardIcon = (name?: string) => {
-  if (!name) return AlertTriangle;
-  const lowerName = name.toLowerCase();
+const getHazardIcon = (iconClass?: string, fallbackName?: string) => {
+  // If icon class from database exists (e.g., "fas fa-code-branch")
+  if (iconClass) {
+    // Extract the icon name from FontAwesome class
+    const faIconName = iconClass.split(' ').pop(); // Get last part like "fa-code-branch"
+    if (faIconName && faToLucideMap[faIconName]) {
+      return faToLucideMap[faIconName];
+    }
+  }
+  
+  // Fallback to name-based matching
+  if (!fallbackName) return AlertTriangle;
+  const lowerName = fallbackName.toLowerCase();
   if (lowerName.includes('korosif') || lowerName.includes('asam')) return Droplet;
   if (lowerName.includes('terbakar') || lowerName.includes('api')) return Flame;
   if (lowerName.includes('beracun') || lowerName.includes('racun')) return Skull;
@@ -72,7 +144,7 @@ const HazardCards = ({ hazards, onContinue }: HazardCardsProps) => {
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {hazards.map((hazard, index) => {
           const hazardTitle = hazard.title || hazard.name || 'Bahaya';
-          const Icon = getHazardIcon(hazardTitle);
+          const Icon = getHazardIcon(hazard.icon, hazardTitle);
           const colorClass = getHazardColor(hazard.severity);
           return (
             <article
