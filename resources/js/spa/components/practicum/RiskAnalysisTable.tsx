@@ -161,7 +161,7 @@ const getRiskLabelText = (likelihood, severity) => {
               <TableHead className="font-bold text-center w-[10%]">Severity</TableHead>
               {/* <TableHead className="font-bold text-center">Risk Rating</TableHead> */}
               <TableHead className="font-bold text-center w-[15%]">Priority</TableHead>
-              <TableHead className="font-bold w-[35%]">Mitigasi</TableHead>
+              <TableHead className="font-bold w-[35%]">Pengendalian Risiko</TableHead>
             </TableRow>
           </TableHeader>
         <TableBody>

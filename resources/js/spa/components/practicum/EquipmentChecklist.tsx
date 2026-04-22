@@ -58,9 +58,9 @@ const EquipmentChecklist = ({ items, onContinue }: EquipmentChecklistProps) => {
   const checkedCount = equipment.filter(item => item.checked).length;
 
   return (
-    <div className="space-y-6 w-full px-6">
+    <div className="space-y-6 w-full px-2">
       <div className="text-center mb-8">
-        <h2 className="text-3xl font-bold text-foreground mb-3">Checklist Alat & Bahan</h2>
+        <h2 className="text-3xl font-bold text-foreground mb-3">Checklist Peralatan</h2>
         <p className="text-muted-foreground">
           Pastikan semua alat dan bahan tersedia sebelum memulai praktikum
         </p>
@@ -80,7 +80,7 @@ const EquipmentChecklist = ({ items, onContinue }: EquipmentChecklistProps) => {
         </div>
       </div>
 
-      <div className="bg-card rounded-lg shadow-card p-8 w-full">
+      <div className="bg-card rounded-lg shadow-card p-4 w-full">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {equipment.map((item) => (
             <div

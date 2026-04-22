@@ -4,6 +4,7 @@ import { Button } from "@spa/components/ui/button";
 import { Input } from "@spa/components/ui/input";
 import { Label } from "@spa/components/ui/label";
 import { Textarea } from "@spa/components/ui/textarea";
+import { Checkbox } from "@spa/components/ui/checkbox";
 import { useToast } from "@spa/hooks/use-toast";
 import { practicumsApi } from "@spa/lib/api";
 import { CheckCircle2, Plus, Trash2 } from "lucide-react";
@@ -20,14 +21,14 @@ interface LogbookRow {
   kegiatan: string;
   evaluasi: string;
   keterangan: string;
-  validasi: string;
+  validasi: boolean;
 }
 
 const LogbookForm = ({ practicumId, practicumTitle }: LogbookFormProps) => {
   const [name, setName] = useState("");
   const [nim, setNim] = useState("");
   const [logbookRows, setLogbookRows] = useState<LogbookRow[]>([
-    { id: 1, tanggal: "", pertemuan: "", kegiatan: "", evaluasi: "", keterangan: "", validasi: "" }
+    { id: 1, tanggal: "", pertemuan: "", kegiatan: "", evaluasi: "", keterangan: "", validasi: false }
   ]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -43,7 +44,7 @@ const LogbookForm = ({ practicumId, practicumTitle }: LogbookFormProps) => {
       kegiatan: "",
       evaluasi: "",
       keterangan: "",
-      validasi: ""
+      validasi: false
     }]);
   };
 
@@ -53,10 +54,22 @@ const LogbookForm = ({ practicumId, practicumTitle }: LogbookFormProps) => {
     }
   };
 
-  const updateRow = (id: number, field: keyof Omit<LogbookRow, 'id'>, value: string) => {
+  const updateRow = (id: number, field: keyof Omit<LogbookRow, 'id'>, value: string | boolean) => {
     setLogbookRows(logbookRows.map(row =>
       row.id === id ? { ...row, [field]: value } : row
     ));
+  };
+
+  // Check if all logbook fields are filled
+  const isAllFieldsFilled = () => {
+    return logbookRows.every(row =>
+      row.tanggal.trim() !== "" &&
+      row.pertemuan.trim() !== "" &&
+      row.kegiatan.trim() !== "" &&
+      row.evaluasi.trim() !== "" &&
+      row.keterangan.trim() !== "" &&
+      row.validasi === true
+    );
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -72,11 +85,17 @@ const LogbookForm = ({ practicumId, practicumTitle }: LogbookFormProps) => {
       return;
     }
 
+    // Convert validasi boolean to string for backend
+    const formattedLogbookRows = logbookRows.map(row => ({
+      ...row,
+      validasi: row.validasi ? "Valid" : ""
+    }));
+
     console.log('Submitting logbook:', {
       practicumId,
       student_name: name,
       student_nim: nim,
-      logbook_data: logbookRows
+      logbook_data: formattedLogbookRows
     });
 
     setIsSubmitting(true);
@@ -85,7 +104,7 @@ const LogbookForm = ({ practicumId, practicumTitle }: LogbookFormProps) => {
       const response = await practicumsApi.submitLogbook(practicumId, {
         student_name: name,
         student_nim: nim,
-        logbook_data: logbookRows,
+        logbook_data: formattedLogbookRows,
       });
 
       console.log('Logbook submitted successfully:', response);
@@ -166,7 +185,7 @@ const LogbookForm = ({ practicumId, practicumTitle }: LogbookFormProps) => {
   }
 
   return (
-    <div className="space-y-6 max-w-2xl mx-auto">
+    <div className="space-y-6 w-full">
       <div className="text-center mb-8">
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-success/10 mb-4">
           <CheckCircle2 className="w-8 h-8 text-success" />
@@ -292,13 +311,13 @@ const LogbookForm = ({ practicumId, practicumTitle }: LogbookFormProps) => {
                       />
                     </td>
                     <td className="px-3 py-2">
-                      <Input
-                        type="text"
-                        placeholder="Validasi"
-                        value={row.validasi}
-                        onChange={(e) => updateRow(row.id, 'validasi', e.target.value)}
-                        className="h-9 text-sm"
-                      />
+                      <div className="flex items-center justify-center h-9">
+                        <Checkbox
+                          checked={row.validasi}
+                          onCheckedChange={(checked) => updateRow(row.id, 'validasi', checked as boolean)}
+                          className="h-5 w-5"
+                        />
+                      </div>
                     </td>
                     <td className="px-3 py-2 text-center">
                       <Button
@@ -340,9 +359,14 @@ const LogbookForm = ({ practicumId, practicumTitle }: LogbookFormProps) => {
           type="submit"
           size="lg"
           className="w-full"
-          disabled={isSubmitting}
+          disabled={isSubmitting || !isAllFieldsFilled()}
         >
-          {isSubmitting ? "Menyimpan..." : "Selesai & Simpan Logbook"}
+          {isSubmitting
+            ? "Menyimpan..."
+            : !isAllFieldsFilled()
+              ? "Lengkapi Semua Data Logbook"
+              : "Selesai & Simpan Logbook"
+          }
         </Button>
       </form>
     </div>

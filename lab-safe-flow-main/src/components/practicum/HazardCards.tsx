@@ -55,7 +55,7 @@ const HazardCards = ({ onContinue }: HazardCardsProps) => {
   return (
     <div className="space-y-6">
       <div className="text-center mb-8">
-        <h2 className="text-3xl font-bold text-foreground mb-3">Potensi Bahaya</h2>
+        <h2 className="text-3xl font-bold text-foreground mb-3">Kegiatan Praktikum</h2>
         <p className="text-muted-foreground">
           Kenali bahaya yang mungkin ada di laboratorium dan cara menghindarinya
         </p>

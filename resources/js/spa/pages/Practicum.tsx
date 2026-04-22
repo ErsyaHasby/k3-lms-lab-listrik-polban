@@ -41,7 +41,7 @@ const Practicum = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className={`container mx-auto px-4 py-8 ${currentView === "riskAnalysis" ? "max-w-[90%]" : "max-w-4xl"}`}>
+      <div className={`container mx-auto px-4 py-8 ${currentView === "riskAnalysis" || currentView === "checklist" || currentView === "logbook" ? "max-w-[90%]" : "max-w-4xl"}`}>
         {currentView === "stepper" && (
           <StepperInstructions
             instructions={practicum.master_instructions || []}

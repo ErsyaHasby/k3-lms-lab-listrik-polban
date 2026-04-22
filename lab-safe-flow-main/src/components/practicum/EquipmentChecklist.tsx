@@ -43,7 +43,7 @@ const EquipmentChecklist = ({ onContinue }: EquipmentChecklistProps) => {
   return (
     <div className="space-y-6">
       <div className="text-center mb-8">
-        <h2 className="text-3xl font-bold text-foreground mb-3">Checklist Alat & Bahan</h2>
+        <h2 className="text-3xl font-bold text-foreground mb-3">Checklist Peralatan</h2>
         <p className="text-muted-foreground">
           Pastikan semua alat dan bahan tersedia sebelum memulai praktikum
         </p>
