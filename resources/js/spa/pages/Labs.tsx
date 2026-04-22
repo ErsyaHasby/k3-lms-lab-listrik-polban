@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Beaker, FlaskConical, Microscope, Shield, BookOpen, CheckCircle2, QrCode } from "lucide-react";
+import { Beaker, FlaskConical, Microscope, Shield, BookOpen, CheckCircle2, QrCode, FileText, Download } from "lucide-react";
 import { Button } from "@spa/components/ui/button";
 import QRScanner from "@spa/components/QRScanner";
 import { labsApi, practicumsApi } from "@spa/lib/api";
@@ -37,7 +37,7 @@ const safetyVideos = [
     id: 1,
     title: "Safety Induction Umum Laboratorium",
     description: "Pengenalan aturan dasar keselamatan sebelum memasuki laboratorium.",
-    url: "https://www.youtube.com/embed/VIDEO_ID_1",
+    url: "https://www.youtube.com/embed/nroMrnEDtnc?si=MDtoautudyh28uJw",
   },
   {
     id: 2,
@@ -288,6 +288,38 @@ const Labs = () => {
                   <p className="font-semibold text-base">Digital</p>
                   <p className="text-primary-foreground/80">Logbook & instruksi K3</p>
                 </div>
+              </div>
+
+              {/* Download Dokumen K3 */}
+              <div className="flex flex-col sm:flex-row gap-3 pt-6">
+                <a
+                  href="/images/SOP_Praktikum_Lab_Instalasi.pdf"
+                  download="SOP_Praktikum_Lab_Instalasi.pdf"
+                  className="inline-flex"
+                >
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="w-full sm:w-auto border-2 border-white/70 bg-white/10 text-white hover:bg-white hover:text-rose-600 font-medium transition-all"
+                  >
+                    <FileText className="mr-2 w-4 h-4" />
+                    Download SOP Praktikum
+                  </Button>
+                </a>
+                <a
+                  href="/images/WorkPermit_Lab_Listrik_Polban.pdf"
+                  download="WorkPermit_Lab_Listrik_Polban.pdf"
+                  className="inline-flex"
+                >
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="w-full sm:w-auto border-2 border-white/70 bg-white/10 text-white hover:bg-white hover:text-rose-600 font-medium transition-all"
+                  >
+                    <Download className="mr-2 w-4 h-4" />
+                    Download Work Permit
+                  </Button>
+                </a>
               </div>
             </div>
 
