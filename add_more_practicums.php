@@ -75,12 +75,12 @@ foreach ($practicums as $index => $data) {
         'title' => $data['title'],
         'course_id' => $data['course_id']
     ]);
-    
+
     $p->masterHazards()->attach($data['hazard_ids']);
     $p->masterItems()->attach($data['item_data']);
     $p->masterInstructions()->attach($data['instruction_ids']);
     $p->masterHazardAnalyses()->attach($data['analysis_ids']);
-    
+
     echo "  ✓ Praktikum " . ($index + 1) . ": {$p->title}\n";
 }
 

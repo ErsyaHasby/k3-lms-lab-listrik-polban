@@ -15,16 +15,16 @@ class CreatePracticum extends CreateRecord
         // Store repeater data before creating
         $masterItemsData = $data['masterItems'] ?? [];
         $masterInstructionsData = $data['masterInstructions'] ?? [];
-        
+
         // Remove from data to prevent direct assignment
         unset($data['masterItems'], $data['masterInstructions']);
-        
+
         // Create the record
         $record = static::getModel()::create($data);
-        
+
         // Sync relationships after creation
         $this->syncRelationships($record, $masterItemsData, $masterInstructionsData);
-        
+
         return $record;
     }
 
@@ -38,10 +38,11 @@ class CreatePracticum extends CreateRecord
                     $item['master_item_id'] => [
                         'quantity' => $item['quantity'] ?? 1,
                         'specifications' => $item['specifications'] ?? null,
+                        'required' => $item['required'] ?? false,
                     ]
                 ])
                 ->toArray();
-            
+
             $record->masterItems()->sync($itemsData);
         }
 
@@ -54,7 +55,7 @@ class CreatePracticum extends CreateRecord
                     $row['master_instruction_id'] => ['step_number' => $index + 1]
                 ])
                 ->toArray();
-            
+
             $record->masterInstructions()->sync($instructionsData);
         }
     }

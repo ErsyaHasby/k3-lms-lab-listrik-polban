@@ -23,6 +23,6 @@ class MasterItem extends Model
     public function practicums(): BelongsToMany
     {
         return $this->belongsToMany(Practicum::class, 'practicum_item')
-                    ->withPivot('quantity');
+            ->withPivot('quantity', 'specifications', 'required');
     }
 }
