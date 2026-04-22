@@ -6,25 +6,62 @@ import { Label } from "@spa/components/ui/label";
 import { Textarea } from "@spa/components/ui/textarea";
 import { useToast } from "@spa/hooks/use-toast";
 import { practicumsApi } from "@spa/lib/api";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, Plus, Trash2 } from "lucide-react";
 
 interface LogbookFormProps {
   practicumId: string;
   practicumTitle: string;
 }
 
+interface LogbookRow {
+  id: number;
+  tanggal: string;
+  pertemuan: string;
+  kegiatan: string;
+  evaluasi: string;
+  keterangan: string;
+  validasi: string;
+}
+
 const LogbookForm = ({ practicumId, practicumTitle }: LogbookFormProps) => {
   const [name, setName] = useState("");
   const [nim, setNim] = useState("");
-  const [progress, setProgress] = useState("");
+  const [logbookRows, setLogbookRows] = useState<LogbookRow[]>([
+    { id: 1, tanggal: "", pertemuan: "", kegiatan: "", evaluasi: "", keterangan: "", validasi: "" }
+  ]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const { toast } = useToast();
   const navigate = useNavigate();
 
+  const addRow = () => {
+    const newId = Math.max(...logbookRows.map(r => r.id), 0) + 1;
+    setLogbookRows([...logbookRows, {
+      id: newId,
+      tanggal: "",
+      pertemuan: "",
+      kegiatan: "",
+      evaluasi: "",
+      keterangan: "",
+      validasi: ""
+    }]);
+  };
+
+  const removeRow = (id: number) => {
+    if (logbookRows.length > 1) {
+      setLogbookRows(logbookRows.filter(row => row.id !== id));
+    }
+  };
+
+  const updateRow = (id: number, field: keyof Omit<LogbookRow, 'id'>, value: string) => {
+    setLogbookRows(logbookRows.map(row =>
+      row.id === id ? { ...row, [field]: value } : row
+    ));
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     // Validate NIM is exactly 9 digits
     if (nim.length !== 9 || !/^\d{9}$/.test(nim)) {
       toast({
@@ -34,32 +71,50 @@ const LogbookForm = ({ practicumId, practicumTitle }: LogbookFormProps) => {
       });
       return;
     }
-    
+
+    console.log('Submitting logbook:', {
+      practicumId,
+      student_name: name,
+      student_nim: nim,
+      logbook_data: logbookRows
+    });
+
     setIsSubmitting(true);
 
     try {
       const response = await practicumsApi.submitLogbook(practicumId, {
         student_name: name,
         student_nim: nim,
-        progress,
+        logbook_data: logbookRows,
       });
+
+      console.log('Logbook submitted successfully:', response);
+
+      // Show success message based on whether it's a new logbook or additional entry
+      if (response.data?.is_new_logbook) {
+        console.log('Created new logbook with entries');
+      } else {
+        console.log('Added entries to existing logbook');
+      }
 
       // Show success animation regardless of response structure
       // If we got here without error, it means the request was successful
       setShowSuccess(true);
-      
+
       // Navigate back to home after animation
       setTimeout(() => {
         navigate("/");
       }, 3000);
-      
+
     } catch (error: any) {
+      console.error('Error submitting logbook:', error);
+
       // Check if error message contains success indicators
-      const isActuallySuccess = 
-        error.message?.includes('201') || 
+      const isActuallySuccess =
+        error.message?.includes('201') ||
         error.message?.includes('Created') ||
         error.message?.toLowerCase().includes('success');
-      
+
       if (isActuallySuccess) {
         setShowSuccess(true);
         setTimeout(() => {
@@ -67,14 +122,16 @@ const LogbookForm = ({ practicumId, practicumTitle }: LogbookFormProps) => {
         }, 3000);
         return;
       }
-      
+
       // Only show error if it's a real error
       let errorMessage = "Gagal menyimpan logbook. Silakan coba lagi.";
-      
-      if (error.message && !error.message.includes('API Error')) {
+
+      if (error.response?.data?.message) {
+        errorMessage = error.response.data.message;
+      } else if (error.message && !error.message.includes('API Error')) {
         errorMessage = error.message;
       }
-      
+
       toast({
         title: "Error",
         description: errorMessage,
@@ -156,19 +213,113 @@ const LogbookForm = ({ practicumId, practicumTitle }: LogbookFormProps) => {
           </p>
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="progress" className="text-base font-semibold">
-            Progress Praktikum
-          </Label>
-          <Textarea
-            id="progress"
-            placeholder="Ceritakan sampai mana progress praktikum Anda saat ini, termasuk kendala atau catatan penting."
-            value={progress}
-            onChange={(e) => setProgress(e.target.value)}
-            className="min-h-[120px]"
-          />
-          <p className="text-xs text-muted-foreground mt-1">
-            Opsional, namun sangat membantu untuk pemantauan kegiatan praktikum.
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <Label className="text-base font-semibold">
+              Tabel Logbook Praktikum
+            </Label>
+            <Button
+              type="button"
+              onClick={addRow}
+              size="sm"
+              variant="outline"
+              className="gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              Tambah Baris
+            </Button>
+          </div>
+
+          <div className="border rounded-lg overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-muted">
+                <tr>
+                  <th className="px-3 py-2 text-left font-semibold w-12">No</th>
+                  <th className="px-3 py-2 text-left font-semibold min-w-[130px]">Tanggal</th>
+                  <th className="px-3 py-2 text-left font-semibold min-w-[100px]">Pertemuan</th>
+                  <th className="px-3 py-2 text-left font-semibold min-w-[200px]">Kegiatan</th>
+                  <th className="px-3 py-2 text-left font-semibold min-w-[150px]">Evaluasi</th>
+                  <th className="px-3 py-2 text-left font-semibold min-w-[150px]">Keterangan</th>
+                  <th className="px-3 py-2 text-left font-semibold min-w-[100px]">Validasi</th>
+                  <th className="px-3 py-2 text-center font-semibold w-12">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {logbookRows.map((row, index) => (
+                  <tr key={row.id} className="border-t hover:bg-muted/50">
+                    <td className="px-3 py-2 text-center text-muted-foreground">
+                      {index + 1}
+                    </td>
+                    <td className="px-3 py-2">
+                      <Input
+                        type="date"
+                        value={row.tanggal}
+                        onChange={(e) => updateRow(row.id, 'tanggal', e.target.value)}
+                        className="h-9 text-sm"
+                      />
+                    </td>
+                    <td className="px-3 py-2">
+                      <Input
+                        type="text"
+                        placeholder="Pertemuan ke-"
+                        value={row.pertemuan}
+                        onChange={(e) => updateRow(row.id, 'pertemuan', e.target.value)}
+                        className="h-9 text-sm"
+                      />
+                    </td>
+                    <td className="px-3 py-2">
+                      <Textarea
+                        placeholder="Deskripsi kegiatan"
+                        value={row.kegiatan}
+                        onChange={(e) => updateRow(row.id, 'kegiatan', e.target.value)}
+                        className="min-h-[60px] text-sm resize-none"
+                      />
+                    </td>
+                    <td className="px-3 py-2">
+                      <Textarea
+                        placeholder="Evaluasi"
+                        value={row.evaluasi}
+                        onChange={(e) => updateRow(row.id, 'evaluasi', e.target.value)}
+                        className="min-h-[60px] text-sm resize-none"
+                      />
+                    </td>
+                    <td className="px-3 py-2">
+                      <Textarea
+                        placeholder="Keterangan"
+                        value={row.keterangan}
+                        onChange={(e) => updateRow(row.id, 'keterangan', e.target.value)}
+                        className="min-h-[60px] text-sm resize-none"
+                      />
+                    </td>
+                    <td className="px-3 py-2">
+                      <Input
+                        type="text"
+                        placeholder="Validasi"
+                        value={row.validasi}
+                        onChange={(e) => updateRow(row.id, 'validasi', e.target.value)}
+                        className="h-9 text-sm"
+                      />
+                    </td>
+                    <td className="px-3 py-2 text-center">
+                      <Button
+                        type="button"
+                        onClick={() => removeRow(row.id)}
+                        size="sm"
+                        variant="ghost"
+                        disabled={logbookRows.length === 1}
+                        className="h-8 w-8 p-0 text-destructive hover:text-destructive hover:bg-destructive/10"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <p className="text-xs text-muted-foreground">
+            Isi tabel logbook sesuai dengan kegiatan praktikum yang telah dilakukan.
           </p>
         </div>
 
@@ -176,11 +327,11 @@ const LogbookForm = ({ practicumId, practicumTitle }: LogbookFormProps) => {
           <h3 className="font-semibold text-sm text-foreground">Informasi Praktikum</h3>
           <div className="text-sm text-muted-foreground space-y-1">
             <p>Praktikum: {practicumTitle}</p>
-            <p>Tanggal: {new Date().toLocaleDateString("id-ID", { 
-              weekday: 'long', 
-              year: 'numeric', 
-              month: 'long', 
-              day: 'numeric' 
+            <p>Tanggal: {new Date().toLocaleDateString("id-ID", {
+              weekday: 'long',
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric'
             })}</p>
           </div>
         </div>

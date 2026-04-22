@@ -22,6 +22,11 @@ class AdminLog extends Model
 
     public static function log(string $action, string $model, ?int $modelId = null): void
     {
+        // Only log if user is authenticated (admin actions only)
+        if (!auth()->check()) {
+            return;
+        }
+
         static::create([
             'user_id' => auth()->id(),
             'action' => $action,

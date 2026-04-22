@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Logbook extends Model
 {
@@ -11,11 +12,15 @@ class Logbook extends Model
         'practicum_id',
         'student_name',
         'student_nim',
-        'progress',
     ];
 
     public function practicum(): BelongsTo
     {
         return $this->belongsTo(Practicum::class);
+    }
+
+    public function entries(): HasMany
+    {
+        return $this->hasMany(LogbookEntry::class);
     }
 }
