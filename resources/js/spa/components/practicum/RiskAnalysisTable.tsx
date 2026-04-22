@@ -161,7 +161,7 @@ const getRiskLabelText = (likelihood, severity) => {
               <TableHead className="font-bold text-center w-[10%]">Severity</TableHead>
               {/* <TableHead className="font-bold text-center">Risk Rating</TableHead> */}
               <TableHead className="font-bold text-center w-[15%]">Priority</TableHead>
-              <TableHead className="font-bold w-[35%]">Mitigasi</TableHead>
+              <TableHead className="font-bold w-[35%]">Pengendalian Risiko</TableHead>
             </TableRow>
           </TableHeader>
         <TableBody>
@@ -237,8 +237,11 @@ const getRiskLabelText = (likelihood, severity) => {
           Catatan Penting
         </h3>
         <p className="text-sm text-muted-foreground">
-          Rasio risiko dihitung berdasarkan probabilitas dan tingkat keparahan. Semua risiko dengan level "Tinggi"
-          memerlukan perhatian khusus dan kepatuhan penuh terhadap prosedur mitigasi yang telah ditetapkan.
+            Hierarki Pengendalian Risiko berdasarkan OHSAS 18001: Eliminasi =
+            Menghilangkan sumber bahaya sepenuhnya, Substitusi = Mengganti dengan alternatif yang
+            lebih aman, Perancangan = Modifikasi desain atau rekayasa teknik, Administrasi =
+            Pengendalian melalui prosedur dan peraturan kerja, APD = Alat Pelindung Diri sebagai
+            lapisan perlindungan terakhir
         </p>
       </div>
 

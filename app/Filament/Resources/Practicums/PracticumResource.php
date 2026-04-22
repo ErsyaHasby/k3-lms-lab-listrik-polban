@@ -38,7 +38,7 @@ class PracticumResource extends Resource
     protected function mutateFormDataBeforeFill(array $data): array
     {
         $record = $this->getRecord();
-        
+
         // Load existing masterItems data for edit
         if ($record && $record->exists) {
             $data['masterItems'] = $record->masterItems->map(function ($item) {
@@ -46,9 +46,10 @@ class PracticumResource extends Resource
                     'master_item_id' => $item->id,
                     'quantity' => $item->pivot->quantity,
                     'specifications' => $item->pivot->specifications,
+                    'required' => $item->pivot->required ?? false,
                 ];
             })->toArray();
-            
+
             // Load existing masterInstructions data for edit
             $data['masterInstructions'] = $record->masterInstructions->map(function ($instruction) {
                 return [
@@ -56,7 +57,7 @@ class PracticumResource extends Resource
                 ];
             })->toArray();
         }
-        
+
         return $data;
     }
 

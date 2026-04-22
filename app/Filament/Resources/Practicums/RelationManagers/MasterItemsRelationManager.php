@@ -13,10 +13,12 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Table;
 use Filament\Forms;
 
@@ -60,6 +62,9 @@ class MasterItemsRelationManager extends RelationManager
                 TextColumn::make('name')
                     ->searchable(),
                 TextColumn::make('quantity')->label('Jumlah'),
+                IconColumn::make('required')
+                    ->label('Wajib')
+                    ->boolean(),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
@@ -84,6 +89,9 @@ class MasterItemsRelationManager extends RelationManager
                         Textarea::make('specifications')
                             ->label('Spesifikasi')
                             ->rows(2),
+                        Toggle::make('required')
+                            ->label('Wajib')
+                            ->default(false),
                     ]),
             ])
             ->recordActions([

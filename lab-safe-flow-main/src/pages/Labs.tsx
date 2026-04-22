@@ -34,7 +34,7 @@ const features = [
   },
   {
     icon: BookOpen,
-    title: "Modul Terstruktur",
+    title: "Log Book",
     description: "Panduan praktikum step-by-step",
   },
   {

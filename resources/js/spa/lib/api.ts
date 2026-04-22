@@ -56,8 +56,18 @@ export const practicumsApi = {
   getAll: () => api.get('/practicums'),
   getRandom: () => api.get('/practicums/random'),
   getById: (id: string) => api.get(`/practicums/${id}`),
-  submitLogbook: (id: string, data: { student_name: string; student_nim: string; progress?: string }) =>
-    api.post(`/practicums/${id}/logbook`, data),
+  submitLogbook: (id: string, data: {
+    student_name: string;
+    student_nim: string;
+    logbook_data?: Array<{
+      tanggal: string;
+      pertemuan: string;
+      kegiatan: string;
+      evaluasi: string;
+      keterangan: string;
+      validasi: string;
+    }>
+  }) => api.post(`/practicums/${id}/logbook`, data),
 };
 
 export const safetyChecklistApi = {

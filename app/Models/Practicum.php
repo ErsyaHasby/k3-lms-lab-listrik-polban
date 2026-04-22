@@ -19,16 +19,16 @@ class Practicum extends Model
     }
 
     public function masterInstructions(): BelongsToMany
-{
-    return $this->belongsToMany(MasterInstruction::class, 'practicum_instruction')
-                ->withPivot('step_number')
-                ->orderByPivot('step_number');
-}
+    {
+        return $this->belongsToMany(MasterInstruction::class, 'practicum_instruction')
+            ->withPivot('step_number')
+            ->orderByPivot('step_number');
+    }
 
-public function practicumInstructions(): BelongsToMany
-{
-    return $this->masterInstructions();
-}
+    public function practicumInstructions(): BelongsToMany
+    {
+        return $this->masterInstructions();
+    }
 
     public function masterHazards(): BelongsToMany
     {
@@ -38,7 +38,7 @@ public function practicumInstructions(): BelongsToMany
     public function masterItems(): BelongsToMany
     {
         return $this->belongsToMany(MasterItem::class, 'practicum_item')
-            ->withPivot('quantity', 'specifications');
+            ->withPivot('quantity', 'specifications', 'required');
     }
 
     public function masterHazardAnalyses(): BelongsToMany

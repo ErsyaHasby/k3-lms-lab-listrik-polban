@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Practicums\Schemas;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Repeater;
@@ -26,7 +27,7 @@ class PracticumForm
             Select::make('course_id')->relationship('course', 'name')->required()->columnSpanFull(),
 
             // Removed legacy K3 analysis field in favor of hazard analyses selection
-                
+
             Section::make('Potensi Bahaya')
                 ->schema([
                     CheckboxList::make('masterHazards')
@@ -43,7 +44,7 @@ class PracticumForm
                         ->schema([
                             Select::make('master_instruction_id')
                                 ->label('Instruksi')
-                                ->options(fn () => MasterInstruction::query()->pluck('title', 'id'))
+                                ->options(fn() => MasterInstruction::query()->pluck('title', 'id'))
                                 ->searchable()
                                 ->preload()
                                 ->required(),
@@ -61,7 +62,7 @@ class PracticumForm
                         ->bulkToggleable()
                         ->columns(2)
                         ->gridDirection('row')
-                        ->descriptions(fn () => MasterHazardAnalysis::all()->pluck('mitigasi', 'id')->toArray())
+                        ->descriptions(fn() => MasterHazardAnalysis::all()->pluck('mitigasi', 'id')->toArray())
                         ->columnSpanFull(),
                 ])
                 ->collapsible()
@@ -75,7 +76,7 @@ class PracticumForm
                         ->schema([
                             Select::make('master_item_id')
                                 ->label('Item')
-                                ->options(fn () => MasterItem::query()->pluck('name', 'id'))
+                                ->options(fn() => MasterItem::query()->pluck('name', 'id'))
                                 ->searchable()
                                 ->preload()
                                 ->required(),
@@ -88,6 +89,10 @@ class PracticumForm
                             FormsTextarea::make('specifications')
                                 ->label('Spesifikasi')
                                 ->rows(2),
+                            Toggle::make('required')
+                                ->label('Wajib')
+                                ->default(false)
+                                ->inline(false),
                         ])
                         ->columns(3),
                 ]),

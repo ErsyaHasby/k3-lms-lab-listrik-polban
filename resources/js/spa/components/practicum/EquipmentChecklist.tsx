@@ -10,9 +10,11 @@ interface Item {
   unit?: string;
   specifications?: string;
   checked?: boolean;
+  required?: boolean;
   pivot?: {
     quantity?: number;
     specifications?: string;
+    required?: boolean;
   };
 }
 
@@ -37,6 +39,7 @@ const EquipmentChecklist = ({ items, onContinue }: EquipmentChecklistProps) => {
       name: item.name || item.title || 'Item',
       quantity: item.pivot?.quantity || item.quantity || 1,
       specifications: item.pivot?.specifications || item.specifications,
+      required: Boolean(item.pivot?.required ?? item.required ?? false),
       checked: false
     }))
   );
@@ -49,69 +52,94 @@ const EquipmentChecklist = ({ items, onContinue }: EquipmentChecklistProps) => {
     );
   };
 
-  const allChecked = equipment.every(item => item.checked);
+  const requiredItems = equipment.filter(item => item.required);
+  const allRequiredChecked = requiredItems.every(item => item.checked);
+  const checkedRequiredCount = requiredItems.filter(item => item.checked).length;
   const checkedCount = equipment.filter(item => item.checked).length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 w-full px-2">
       <div className="text-center mb-8">
-        <h2 className="text-3xl font-bold text-foreground mb-3">Checklist Alat & Bahan</h2>
+        <h2 className="text-3xl font-bold text-foreground mb-3">Checklist Peralatan</h2>
         <p className="text-muted-foreground">
           Pastikan semua alat dan bahan tersedia sebelum memulai praktikum
         </p>
-        <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-secondary rounded-full">
-          <span className="text-sm font-medium">
-            {checkedCount} dari {equipment.length} item
-          </span>
+        <div className="mt-4 flex flex-col items-center gap-2">
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-secondary rounded-full">
+            <span className="text-sm font-medium">
+              {checkedCount} dari {equipment.length} item
+            </span>
+          </div>
+          {requiredItems.length > 0 && (
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-destructive/10 rounded-full border border-destructive/20">
+              <span className="text-sm font-medium text-destructive">
+                {checkedRequiredCount} dari {requiredItems.length} item wajib
+              </span>
+            </div>
+          )}
         </div>
       </div>
 
-      <div className="bg-card rounded-lg shadow-card p-6">
-        <ul className="space-y-3">
+      <div className="bg-card rounded-lg shadow-card p-4 w-full">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {equipment.map((item) => (
-            <li
+            <div
               key={item.id}
-              className="flex items-center gap-3 p-3 rounded-lg hover:bg-muted/50 transition-colors"
+              className="flex flex-col gap-2 p-4 rounded-lg border border-border hover:bg-muted/50 transition-colors"
             >
-              <Checkbox
-                id={`item-${item.id}`}
-                checked={item.checked}
-                onCheckedChange={() => toggleItem(item.id!)}
-                className="h-5 w-5"
-              />
-              <div className="flex-1">
-                <label
-                  htmlFor={`item-${item.id}`}
-                  className={`cursor-pointer select-none block ${
-                    item.checked ? "line-through text-muted-foreground" : "text-card-foreground font-medium"
-                  }`}
-                >
-                  {item.name}
-                </label>
-                {item.specifications && (
-                  <p className={`text-xs mt-1 ${
-                    item.checked ? "line-through text-muted-foreground" : "text-muted-foreground"
-                  }`}>
-                    Spesifikasi: {item.specifications}
-                  </p>
-                )}
+              <div className="flex items-start gap-3">
+                <Checkbox
+                  id={`item-${item.id}`}
+                  checked={item.checked}
+                  onCheckedChange={() => toggleItem(item.id!)}
+                  className="h-5 w-5 mt-0.5"
+                />
+                <div className="flex-1 min-w-0">
+                  <label
+                    htmlFor={`item-${item.id}`}
+                    className={`cursor-pointer select-none block text-sm ${
+                      item.checked ? "line-through text-muted-foreground" : "text-card-foreground font-medium"
+                    }`}
+                  >
+                    {item.name}
+                  </label>
+                  {item.required && (
+                    <span className="inline-flex items-center mt-1 px-2 py-0.5 text-xs font-medium rounded-full bg-destructive/10 text-destructive border border-destructive/20">
+                      Wajib
+                    </span>
+                  )}
+                </div>
               </div>
-              <span className="text-sm text-muted-foreground font-medium whitespace-nowrap">
-                {item.quantity} {item.unit || 'unit'}
-              </span>
-            </li>
+
+              {item.specifications && (
+                <p className={`text-xs pl-8 ${
+                  item.checked ? "line-through text-muted-foreground" : "text-muted-foreground"
+                }`}>
+                  {item.specifications}
+                </p>
+              )}
+
+              <div className="text-xs text-muted-foreground pl-8 font-medium">
+                Qty: {item.quantity} {item.unit || 'unit'}
+              </div>
+            </div>
           ))}
-        </ul>
+        </div>
       </div>
 
       <div className="flex justify-center pt-4">
         <Button
           onClick={onContinue}
-          disabled={!allChecked}
+          disabled={!allRequiredChecked}
           size="lg"
           className="min-w-[200px]"
         >
-          {allChecked ? "Lanjutkan ke Logbook" : `Centang Semua Item (${checkedCount}/${equipment.length})`}
+          {allRequiredChecked
+            ? "Lanjutkan ke Logbook"
+            : requiredItems.length > 0
+              ? `Centang Semua Item Wajib (${checkedRequiredCount}/${requiredItems.length})`
+              : `Centang Semua Item (${checkedCount}/${equipment.length})`
+          }
         </Button>
       </div>
     </div>

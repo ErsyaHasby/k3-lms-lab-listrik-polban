@@ -24,16 +24,16 @@ class EditPracticum extends EditRecord
         // Store repeater data before updating
         $masterItemsData = $data['masterItems'] ?? [];
         $masterInstructionsData = $data['masterInstructions'] ?? [];
-        
+
         // Remove from data to prevent direct assignment
         unset($data['masterItems'], $data['masterInstructions']);
-        
+
         // Update the record
         $record->update($data);
-        
+
         // Sync relationships after update
         $this->syncRelationships($record, $masterItemsData, $masterInstructionsData);
-        
+
         return $record;
     }
 
@@ -47,10 +47,11 @@ class EditPracticum extends EditRecord
                     $item['master_item_id'] => [
                         'quantity' => $item['quantity'] ?? 1,
                         'specifications' => $item['specifications'] ?? null,
+                        'required' => $item['required'] ?? false,
                     ]
                 ])
                 ->toArray();
-            
+
             $record->masterItems()->sync($itemsData);
         }
 
@@ -63,7 +64,7 @@ class EditPracticum extends EditRecord
                     $row['master_instruction_id'] => ['step_number' => $index + 1]
                 ])
                 ->toArray();
-            
+
             $record->masterInstructions()->sync($instructionsData);
         }
     }

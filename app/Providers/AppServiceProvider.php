@@ -5,7 +5,6 @@ namespace App\Providers;
 use App\Models\AdminLog;
 use App\Models\Course;
 use App\Models\Lab;
-use App\Models\Logbook;
 use App\Models\MasterHazard;
 use App\Models\MasterInstruction;
 use App\Models\MasterItem;
@@ -39,7 +38,7 @@ class AppServiceProvider extends ServiceProvider
             Course::class,
             Lab::class,
             Practicum::class,
-            Logbook::class,
+            // Logbook tidak di-log karena ini untuk mahasiswa, bukan admin action
             MasterItem::class,
             MasterHazard::class,
             MasterInstruction::class,

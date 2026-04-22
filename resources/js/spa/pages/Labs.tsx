@@ -22,7 +22,7 @@ const features = [
   },
   {
     icon: BookOpen,
-    title: "Modul Terstruktur",
+    title: "Log Book",
     description: "Fitur ini berfungsi sebagai media pencatatan seluruh aktivitas praktikum yang dilakukan oleh pengguna. Setiap kegiatan, hasil pengamatan, serta kendala yang terjadi dapat didokumentasikan secara sistematis",
   },
   {
