@@ -4,6 +4,8 @@ use App\Http\Controllers\Api\LabController;
 use App\Http\Controllers\Api\CourseController;
 use App\Http\Controllers\Api\PracticumController;
 use App\Http\Controllers\Api\SafetyChecklistController;
+use App\Http\Controllers\Api\PretestController;
+use App\Http\Controllers\Api\LogbookExportController;
 use Illuminate\Support\Facades\Route;
 
 // Public API routes
@@ -26,4 +28,13 @@ Route::prefix('v1')->group(function () {
 
     // Safety Checklist
     Route::get('/safety-checklist', [SafetyChecklistController::class, 'index']);
+
+    // Pre-Test K3
+    Route::post('/pretest/check-nim', [PretestController::class, 'checkNim']);
+    Route::get('/pretest/questions', [PretestController::class, 'questions']);
+    Route::post('/pretest/submit', [PretestController::class, 'submit']);
+
+    // Logbook Export
+    Route::post('/logbook/practicums', [LogbookExportController::class, 'practicums']);
+    Route::post('/logbook/export', [LogbookExportController::class, 'export']);
 });

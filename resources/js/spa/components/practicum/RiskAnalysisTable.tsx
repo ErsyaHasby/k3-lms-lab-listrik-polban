@@ -134,59 +134,128 @@ const getRiskLabelText = (likelihood, severity) => {
         </p>
       </div>
 
-      <div className="bg-card rounded-lg shadow-card p-8 overflow-x-auto min-h-[1200px]">
-        <div className="mb-4 p-4 bg-muted/50 rounded-lg">
-          <h3 className="font-semibold mb-2 text-sm text-foreground">Keterangan Rasio Risiko:</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm">
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full bg-green-500"></div>
-              <span className="text-muted-foreground">Rendah </span>
+      <div className="bg-card rounded-xl border border-border/50 shadow-sm p-4 md:p-8 min-h-[400px]">
+        <div className="mb-6 p-5 bg-secondary/30 rounded-xl border border-border/50 shadow-sm">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            {/* Rating Risiko */}
+            <div className="space-y-2">
+              <h3 className="font-bold text-xs uppercase tracking-widest text-primary mb-3">Tingkat Risiko (Rating)</h3>
+              <ul className="text-xs text-muted-foreground space-y-2 font-medium">
+                <li className="flex items-center gap-2"><div className="w-3 h-3 rounded-sm bg-gray-100 border border-gray-300"></div> - = Unknown</li>
+                <li className="flex items-center gap-2"><div className="w-3 h-3 rounded-sm bg-green-100 border border-green-300"></div> <b>L</b> = Low (Rendah)</li>
+                <li className="flex items-center gap-2"><div className="w-3 h-3 rounded-sm bg-yellow-100 border border-yellow-300"></div> <b>M</b> = Moderate (Sedang)</li>
+                <li className="flex items-center gap-2"><div className="w-3 h-3 rounded-sm bg-red-100 border border-red-300"></div> <b>H</b> = High (Tinggi)</li>
+                <li className="flex items-center gap-2"><div className="w-3 h-3 rounded-sm bg-red-300 border border-red-500"></div> <b>V</b> = Very High (Sangat Tinggi)</li>
+                <li className="flex items-center gap-2"><div className="w-3 h-3 rounded-sm bg-red-700 border border-red-800"></div> <b>E</b> = Extreme (Ekstrem)</li>
+              </ul>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
-              <span className="text-muted-foreground">Sedang</span>
+
+            {/* Tingkat Kemungkinan */}
+            <div className="space-y-2">
+              <h3 className="font-bold text-xs uppercase tracking-widest text-primary mb-3">Kemungkinan (Likelihood / L)</h3>
+              <ul className="text-xs text-muted-foreground space-y-1.5 font-medium">
+                <li><b>A</b> = Sangat Kecil</li>
+                <li><b>B</b> = Kecil</li>
+                <li><b>C</b> = Sedang</li>
+                <li><b>D</b> = Besar</li>
+                <li><b>E</b> = Sangat Besar</li>
+              </ul>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full bg-red-500"></div>
-              <span className="text-muted-foreground">Tinggi </span>
+
+            {/* Tingkat Dampak */}
+            <div className="space-y-2">
+              <h3 className="font-bold text-xs uppercase tracking-widest text-primary mb-3">Dampak (Severity / S)</h3>
+              <ul className="text-xs text-muted-foreground space-y-1.5 font-medium">
+                <li><b>1</b> = Tidak Signifikan</li>
+                <li><b>2</b> = Minor</li>
+                <li><b>3</b> = Medium</li>
+                <li><b>4</b> = Signifikan</li>
+                <li><b>5</b> = Sangat Signifikan</li>
+              </ul>
             </div>
+
           </div>
         </div>
 
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="font-bold w-[30%]">Potensi Bahaya</TableHead>
-              <TableHead className="font-bold text-center w-[10%]">Likelihood</TableHead>
-              <TableHead className="font-bold text-center w-[10%]">Severity</TableHead>
-              {/* <TableHead className="font-bold text-center">Risk Rating</TableHead> */}
-              <TableHead className="font-bold text-center w-[15%]">Priority</TableHead>
-              <TableHead className="font-bold w-[35%]">Pengendalian Risiko</TableHead>
-            </TableRow>
-          </TableHeader>
-        <TableBody>
-  {currentData.map((analysis, index) => {
-    const hazardName = analysis.potensi_bahaya || '-';
-    const mitigationText = analysis.mitigasi || '-';
-    const likelihood = analysis.frequensi; // Misal: 'A', 'B', 'C', 'D', 'E'
-    const severity = analysis.severity;     // Misal: 1, 2, 3, 4, 5
+        {/* Desktop View: Table */}
+        <div className="hidden md:block overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="font-bold w-[30%]">Potensi Bahaya</TableHead>
+                <TableHead className="font-bold text-center w-[10%]">Likelihood</TableHead>
+                <TableHead className="font-bold text-center w-[10%]">Severity</TableHead>
+                <TableHead className="font-bold text-center w-[15%]">Priority</TableHead>
+                <TableHead className="font-bold w-[35%]">Pengendalian Risiko</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {currentData.map((analysis, index) => {
+                const hazardName = analysis.potensi_bahaya || '-';
+                const mitigationText = analysis.mitigasi || '-';
+                const likelihood = analysis.frequensi; 
+                const severity = analysis.severity;     
+                
+                return (
+                  <TableRow key={analysis.id || index}>
+                    <TableCell className="font-medium leading-relaxed">{hazardName}</TableCell>
+                    <TableCell className="text-center font-medium">{likelihood || '-'}</TableCell>
+                    <TableCell className="text-center font-medium">{severity || '-'}</TableCell>
+                    <TableCell className="text-center">
+                      <span className={`px-3 py-1 rounded-full text-xs font-bold border ${getRiskColorClass(likelihood, severity)} shadow-sm`}>
+                        {getRiskLabelText(likelihood, severity)}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-sm leading-relaxed text-muted-foreground">{mitigationText}</TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </div>
 
-    return (
-      <TableRow key={analysis.id || index}>
-        <TableCell className="font-medium">{hazardName}</TableCell>
-        <TableCell className="text-center">{likelihood || '-'}</TableCell>
-        <TableCell className="text-center">{severity || '-'}</TableCell>
-        <TableCell className="text-center">
-          <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${getRiskColorClass(likelihood, severity)}`}>
-            {getRiskLabelText(likelihood, severity)}
-          </span>
-        </TableCell>
-        <TableCell className="text-sm">{mitigationText}</TableCell>
-      </TableRow>
-    );
-  })}
-</TableBody>
-        </Table>
+        {/* Mobile View: Cards */}
+        <div className="md:hidden flex flex-col space-y-4">
+          {currentData.map((analysis, index) => {
+            const hazardName = analysis.potensi_bahaya || '-';
+            const mitigationText = analysis.mitigasi || '-';
+            const likelihood = analysis.frequensi; 
+            const severity = analysis.severity;     
+            
+            return (
+              <div key={analysis.id || index} className="bg-background rounded-xl border border-border/60 p-5 shadow-sm space-y-4 flex flex-col">
+                <div>
+                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-1.5">Potensi Bahaya</p>
+                  <h4 className="font-semibold text-foreground text-sm leading-snug">{hazardName}</h4>
+                </div>
+                
+                <div className="grid grid-cols-2 gap-3 bg-secondary/30 p-3 rounded-lg border border-border/40">
+                  <div>
+                    <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">Likelihood</p>
+                    <p className="font-bold text-foreground">{likelihood || '-'}</p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">Severity</p>
+                    <p className="font-bold text-foreground">{severity || '-'}</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Priority</p>
+                  <span className={`px-3 py-1 rounded-full text-xs font-bold border ${getRiskColorClass(likelihood, severity)} shadow-sm`}>
+                    {getRiskLabelText(likelihood, severity)}
+                  </span>
+                </div>
+
+                <div className="pt-4 border-t border-border/50">
+                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-2">Pengendalian Risiko</p>
+                  <p className="text-sm text-foreground leading-relaxed">{mitigationText}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
 
         {/* Pagination Controls */}
         {totalPages > 1 && (

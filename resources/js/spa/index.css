@@ -20,17 +20,18 @@ All colors MUST be HSL.
     --primary: 0 84% 60%;
     --primary-foreground: 0 0% 100%;
     --primary-dark: 0 72% 45%;
+    --primary-light: 0 84% 72%;
 
-    --secondary: 345 85% 47%;
-    --secondary-foreground: 0 0% 100%;
-    --secondary-dark: 345 75% 38%;
+    --secondary: 210 15% 93%;
+    --secondary-foreground: 220 15% 35%;
+    --secondary-dark: 210 10% 85%;
 
     --muted: 210 20% 95%;
     --muted-foreground: 215 15% 50%;
 
-    --accent: 14 91% 58%;
+    --accent: 0 84% 60%;
     --accent-foreground: 0 0% 100%;
-    --accent-dark: 14 85% 48%;
+    --accent-dark: 0 72% 48%;
 
     --success: 142 70% 45%;
     --success-foreground: 0 0% 100%;
@@ -38,23 +39,16 @@ All colors MUST be HSL.
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 10% 92%;
-    --input: 0 10% 92%;
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
     --ring: 0 84% 60%;
 
     --radius: 0.75rem;
 
-    /* Rich Professional Red Gradients with Depth */
-    --gradient-primary: linear-gradient(135deg, hsl(0 84% 60%) 0%, hsl(345 85% 47%) 50%, hsl(0 72% 45%) 100%);
-    --gradient-secondary: linear-gradient(135deg, hsl(345 85% 47%) 0%, hsl(14 91% 58%) 100%);
-    --gradient-accent: linear-gradient(135deg, hsl(14 91% 58%) 0%, hsl(0 84% 60%) 50%, hsl(345 85% 47%) 100%);
-    --gradient-hero: linear-gradient(135deg, hsl(0 84% 60%) 0%, hsl(345 85% 47%) 35%, hsl(0 72% 45%) 70%, hsl(345 75% 38%) 100%);
-    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(0 20% 99%) 50%, hsl(0 10% 98%) 100%);
-    
-    /* Enhanced Shadows with Red Tint */
-    --shadow-card: 0 4px 20px -4px hsl(0 84% 60% / 0.12), 0 2px 8px -2px hsl(345 85% 47% / 0.08);
-    --shadow-card-hover: 0 12px 40px -8px hsl(0 84% 60% / 0.25), 0 6px 20px -4px hsl(345 85% 47% / 0.15);
-    --shadow-glow: 0 0 40px hsl(0 84% 60% / 0.2), 0 0 80px hsl(345 85% 47% / 0.1);
+    /* Simplified shadows */
+    --shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.06);
+    --shadow-card-hover: 0 4px 12px -2px rgb(0 0 0 / 0.1), 0 2px 6px -2px rgb(0 0 0 / 0.06);
+    --shadow-glow: 0 0 20px hsl(0 84% 60% / 0.15);
   }
 
   .dark {
@@ -70,17 +64,18 @@ All colors MUST be HSL.
     --primary: 0 84% 62%;
     --primary-foreground: 0 0% 100%;
     --primary-dark: 0 72% 48%;
+    --primary-light: 0 84% 74%;
 
-    --secondary: 345 85% 52%;
-    --secondary-foreground: 0 0% 100%;
-    --secondary-dark: 345 75% 42%;
+    --secondary: 220 15% 20%;
+    --secondary-foreground: 210 40% 90%;
+    --secondary-dark: 220 10% 25%;
 
     --muted: 220 20% 18%;
     --muted-foreground: 215 20% 65%;
 
-    --accent: 14 91% 60%;
+    --accent: 0 84% 62%;
     --accent-foreground: 0 0% 100%;
-    --accent-dark: 14 85% 50%;
+    --accent-dark: 0 72% 50%;
 
     --success: 142 71% 45%;
     --success-foreground: 0 0% 100%;
@@ -88,20 +83,13 @@ All colors MUST be HSL.
     --destructive: 0 84% 65%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 10% 22%;
-    --input: 0 10% 22%;
+    --border: 220 13% 22%;
+    --input: 220 13% 22%;
     --ring: 0 84% 62%;
 
-    /* Rich Dark Mode Red Gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(0 84% 58%) 0%, hsl(345 85% 48%) 50%, hsl(0 72% 42%) 100%);
-    --gradient-secondary: linear-gradient(135deg, hsl(345 85% 48%) 0%, hsl(14 91% 55%) 100%);
-    --gradient-accent: linear-gradient(135deg, hsl(14 91% 55%) 0%, hsl(0 84% 58%) 50%, hsl(345 85% 48%) 100%);
-    --gradient-hero: linear-gradient(135deg, hsl(0 84% 58%) 0%, hsl(345 85% 48%) 35%, hsl(0 72% 42%) 70%, hsl(345 75% 38%) 100%);
-    --gradient-card: linear-gradient(145deg, hsl(220 20% 14%) 0%, hsl(0 15% 15%) 50%, hsl(220 15% 16%) 100%);
-    
-    --shadow-card: 0 4px 24px -4px hsl(0 0% 0% / 0.4), 0 2px 12px -2px hsl(0 84% 58% / 0.15);
-    --shadow-card-hover: 0 12px 48px -8px hsl(0 84% 58% / 0.35), 0 6px 24px -4px hsl(345 85% 48% / 0.2);
-    --shadow-glow: 0 0 50px hsl(0 84% 58% / 0.25), 0 0 100px hsl(345 85% 48% / 0.15);
+    --shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.2), 0 1px 2px -1px rgb(0 0 0 / 0.15);
+    --shadow-card-hover: 0 4px 16px -2px rgb(0 0 0 / 0.3), 0 2px 8px -2px rgb(0 0 0 / 0.2);
+    --shadow-glow: 0 0 20px hsl(0 84% 62% / 0.2);
   }
 }
 
