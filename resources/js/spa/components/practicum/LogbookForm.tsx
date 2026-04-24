@@ -12,6 +12,8 @@ import { CheckCircle2, Plus, Trash2 } from "lucide-react";
 interface LogbookFormProps {
   practicumId: string;
   practicumTitle: string;
+  studentNim?: string;
+  studentName?: string;
 }
 
 interface LogbookRow {
@@ -24,11 +26,12 @@ interface LogbookRow {
   validasi: boolean;
 }
 
-const LogbookForm = ({ practicumId, practicumTitle }: LogbookFormProps) => {
-  const [name, setName] = useState("");
-  const [nim, setNim] = useState("");
+const LogbookForm = ({ practicumId, practicumTitle, studentNim, studentName }: LogbookFormProps) => {
+  const [name, setName] = useState(studentName || "");
+  const [nim, setNim] = useState(studentNim || "");
+  const todayISO = new Date().toISOString().slice(0, 10);
   const [logbookRows, setLogbookRows] = useState<LogbookRow[]>([
-    { id: 1, tanggal: "", pertemuan: "", kegiatan: "", evaluasi: "", keterangan: "", validasi: false }
+    { id: 1, tanggal: todayISO, pertemuan: "", kegiatan: "", evaluasi: "", keterangan: "", validasi: false }
   ]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -39,7 +42,7 @@ const LogbookForm = ({ practicumId, practicumTitle }: LogbookFormProps) => {
     const newId = Math.max(...logbookRows.map(r => r.id), 0) + 1;
     setLogbookRows([...logbookRows, {
       id: newId,
-      tanggal: "",
+      tanggal: todayISO,
       pertemuan: "",
       kegiatan: "",
       evaluasi: "",
@@ -60,10 +63,9 @@ const LogbookForm = ({ practicumId, practicumTitle }: LogbookFormProps) => {
     ));
   };
 
-  // Check if all logbook fields are filled
+  // Check if all logbook fields are filled (tanggal is auto-filled by system)
   const isAllFieldsFilled = () => {
     return logbookRows.every(row =>
-      row.tanggal.trim() !== "" &&
       row.pertemuan.trim() !== "" &&
       row.kegiatan.trim() !== "" &&
       row.evaluasi.trim() !== "" &&
@@ -208,7 +210,8 @@ const LogbookForm = ({ practicumId, practicumTitle }: LogbookFormProps) => {
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
-            className="h-12"
+            className={`h-12 ${studentName ? 'bg-muted/50' : ''}`}
+            readOnly={!!studentName}
           />
         </div>
 
@@ -225,11 +228,14 @@ const LogbookForm = ({ practicumId, practicumTitle }: LogbookFormProps) => {
             required
             maxLength={9}
             pattern="\d{9}"
-            className="h-12"
+            className={`h-12 ${studentNim ? 'bg-muted/50' : ''}`}
+            readOnly={!!studentNim}
           />
-          <p className="text-xs text-muted-foreground mt-1">
-            NIM harus terdiri dari 9 digit angka
-          </p>
+          {!studentNim && (
+            <p className="text-xs text-muted-foreground mt-1">
+              NIM harus terdiri dari 9 digit angka
+            </p>
+          )}
         </div>
 
         <div className="space-y-3">
@@ -270,12 +276,9 @@ const LogbookForm = ({ practicumId, practicumTitle }: LogbookFormProps) => {
                       {index + 1}
                     </td>
                     <td className="px-3 py-2">
-                      <Input
-                        type="date"
-                        value={row.tanggal}
-                        onChange={(e) => updateRow(row.id, 'tanggal', e.target.value)}
-                        className="h-9 text-sm"
-                      />
+                      <span className="text-sm text-muted-foreground">
+                        {new Date(row.tanggal).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })}
+                      </span>
                     </td>
                     <td className="px-3 py-2">
                       <Input

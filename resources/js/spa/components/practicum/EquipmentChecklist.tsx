@@ -58,22 +58,22 @@ const EquipmentChecklist = ({ items, onContinue }: EquipmentChecklistProps) => {
   const checkedCount = equipment.filter(item => item.checked).length;
 
   return (
-    <div className="space-y-6 w-full px-2">
-      <div className="text-center mb-8">
-        <h2 className="text-3xl font-bold text-foreground mb-3">Checklist Peralatan</h2>
-        <p className="text-muted-foreground">
-          Pastikan semua alat dan bahan tersedia sebelum memulai praktikum
+    <div className="space-y-6 md:space-y-8 w-full px-0 md:px-2">
+      <div className="text-left md:text-center mb-6 md:mb-8 px-2 md:px-0">
+        <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-3">Checklist Peralatan</h2>
+        <p className="text-muted-foreground max-w-3xl mx-auto text-sm md:text-base leading-relaxed mb-6">
+          Peralatan praktikum dikategorikan menjadi dua prioritas: <b className="text-foreground">Wajib</b> sebagai syarat mutlak keamanan (K3) dan keberhasilan prosedur, serta <b className="text-foreground">Pendukung</b> untuk mengoptimalkan efisiensi dan kenyamanan. Pembagian ini bertujuan memastikan standar keselamatan tetap terpenuhi sekaligus menjamin hasil kerja yang lebih optimal.
         </p>
-        <div className="mt-4 flex flex-col items-center gap-2">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-secondary rounded-full">
-            <span className="text-sm font-medium">
-              {checkedCount} dari {equipment.length} item
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-start md:justify-center gap-3">
+          <div className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-secondary rounded-full w-full sm:w-auto transition-transform hover:scale-105">
+            <span className="text-sm font-semibold text-secondary-foreground">
+              {checkedCount} dari {equipment.length} item terpenuhi
             </span>
           </div>
           {requiredItems.length > 0 && (
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-destructive/10 rounded-full border border-destructive/20">
-              <span className="text-sm font-medium text-destructive">
-                {checkedRequiredCount} dari {requiredItems.length} item wajib
+            <div className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-destructive/10 rounded-full border border-destructive/20 w-full sm:w-auto transition-transform hover:scale-105 shadow-sm">
+              <span className="text-sm font-semibold text-destructive">
+                {checkedRequiredCount} dari {requiredItems.length} alat Wajib terpenuhi
               </span>
             </div>
           )}

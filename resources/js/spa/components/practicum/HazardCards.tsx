@@ -91,7 +91,7 @@ const getHazardColor = (severity?: string) => {
       return "bg-accent/10 text-accent";
     case 'low':
     case 'rendah':
-      return "bg-yellow-100 text-yellow-600 dark:bg-yellow-900/20 dark:text-yellow-400";
+      return "bg-red-50 text-red-600 dark:bg-red-900/10 dark:text-red-400";
     default:
       return "bg-muted text-muted-foreground";
   }

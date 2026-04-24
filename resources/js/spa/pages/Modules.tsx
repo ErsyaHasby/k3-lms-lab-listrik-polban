@@ -1,11 +1,21 @@
 import { Link, useParams } from "react-router-dom";
-import { ChevronLeft, BookOpen, Shield } from "lucide-react";
+import { ChevronLeft, BookOpen, Shield, Beaker, FlaskConical, Microscope, CheckCircle2, Search } from "lucide-react";
 import { Button } from "@spa/components/ui/button";
+import { Input } from "@spa/components/ui/input";
 import { useQuery } from "@tanstack/react-query";
 import { labsApi, coursesApi } from "@spa/lib/api";
+import { useState, useEffect } from "react";
+
+const iconMap: Record<string, any> = {
+  Beaker,
+  FlaskConical,
+  Microscope,
+  Shield,
+};
 
 const Modules = () => {
   const { labId } = useParams<{ labId: string }>();
+  const [search, setSearch] = useState("");
 
   const { data: labData, isLoading: isLabLoading } = useQuery({
     queryKey: ["lab", labId],
@@ -29,90 +39,152 @@ const Modules = () => {
     }))
   );
 
+  // Filter practicums based on search
+  const filteredPracticums = search
+    ? practicums.filter((p: any) =>
+        p.title?.toLowerCase().includes(search.toLowerCase()) ||
+        p.courseName?.toLowerCase().includes(search.toLowerCase())
+      )
+    : practicums;
+
   const isLoading = isLabLoading || isCoursesLoading;
+  const IconComponent = iconMap[lab?.code] || Beaker;
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="bg-gradient-hero text-primary-foreground py-8 px-4">
-        <div className="container mx-auto max-w-7xl flex flex-col gap-4">
-          <div className="flex items-center justify-between">
+    <div className="min-h-screen bg-background font-sans text-foreground flex flex-col">
+      {/* Navbar — minimal back + branding */}
+      <nav className="sticky top-0 z-50 bg-background/95 backdrop-blur-xl border-b border-border shadow-sm">
+        <div className="container mx-auto max-w-7xl px-4">
+          <div className="flex items-center justify-between h-16">
             <Link to="/">
-              <Button variant="ghost" className="text-primary-foreground hover:bg-white/10">
-                <ChevronLeft className="w-4 h-4 mr-2" />
+              <Button variant="ghost" className="gap-2 text-muted-foreground hover:text-foreground">
+                <ChevronLeft className="w-4 h-4" />
                 Kembali
               </Button>
             </Link>
-            <div className="flex items-center gap-2">
-              <div className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center">
-                <Shield className="w-5 h-5" />
-              </div>
-              <span className="font-semibold text-sm md:text-base">K3 Lab System</span>
-            </div>
-          </div>
+            <Link to="/" className="flex items-center space-x-3 group">
+              <img
+                src="/images/LOGO_JTE.png"
+                alt="Logo JTE"
+                className="w-auto h-10 md:h-12 object-contain group-hover:scale-105 transition-transform"
+              />
+              <span className="hidden sm:inline font-bold text-sm md:text-base text-foreground tracking-tight group-hover:text-primary transition-colors">
+                Department Of Electrical Engineering
+              </span>
+            </Link>
 
-          <div className="space-y-2 md:space-y-3">
-            <p className="text-xs uppercase tracking-[0.2em] text-primary-foreground/80">Laboratorium</p>
-            <h1 className="text-3xl md:text-4xl font-bold">
-              {lab?.name || "Laboratorium"}
-            </h1>
-            {lab?.location && (
-              <p className="text-sm md:text-base text-primary-foreground/80">
-                Lokasi: {lab.location}
-              </p>
-            )}
+            <div className="flex items-center gap-3">
+              <img
+                src="/images/MASTER-LOGO-POLBAN.png"
+                alt="Logo Polban"
+                className="w-8 h-8 md:w-10 md:h-10 object-contain"
+              />
+            </div>
           </div>
         </div>
-      </header>
+      </nav>
 
-      <main className="container mx-auto max-w-7xl px-4 py-10 md:py-14">
-        {isLoading ? (
-          <div className="text-center py-12">
-            <p className="text-muted-foreground">Memuat daftar praktikum...</p>
-          </div>
-        ) : practicums.length === 0 ? (
-          <div className="text-center py-16 space-y-3">
-            <p className="text-lg font-semibold text-foreground">Belum ada praktikum di laboratorium ini</p>
-            <p className="text-sm text-muted-foreground max-w-md mx-auto">
-              Silakan hubungi administrator laboratorium untuk menambahkan praktikum pada lab ini.
-            </p>
-          </div>
-        ) : (
-          <>
-            <div className="text-center mb-10 space-y-2">
-              <h2 className="text-2xl md:text-3xl font-bold">Pilih Praktikum</h2>
-              <p className="text-muted-foreground text-sm md:text-base">
-                Pilih praktikum yang akan Anda jalani di laboratorium ini.
+      <div className="flex-1 pt-8 pb-16">
+        <div className="container mx-auto max-w-7xl px-4">
+          {/* Lab Header — K3/Labs/Show.tsx style */}
+          <div className="rounded-3xl bg-card border border-border/50 p-8 md:p-12 mb-12 flex flex-col md:flex-row gap-8 items-start md:items-center">
+            <div className="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-primary/10 flex items-center justify-center text-primary flex-shrink-0">
+              <IconComponent className="w-10 h-10 md:w-12 md:h-12" />
+            </div>
+            <div className="flex-1 space-y-4">
+              <div>
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-secondary text-secondary-foreground mb-3">
+                  {practicums.length} Modul Praktikum
+                </span>
+                <h1 className="text-3xl md:text-5xl font-bold tracking-tight text-foreground">
+                  {lab?.name || "Laboratorium"}
+                </h1>
+              </div>
+              <p className="text-lg text-muted-foreground max-w-3xl">
+                {lab?.description || lab?.location || ""}
               </p>
             </div>
+          </div>
 
+          {/* Search Bar — K3/Labs/Show.tsx style */}
+          <div className="flex items-center justify-between mb-8 gap-4 flex-wrap">
+            <h2 className="text-2xl font-bold tracking-tight">Daftar Praktikum</h2>
+            <div className="relative w-full sm:w-80">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                placeholder="Cari dalam lab ini..."
+                className="pl-10 h-10 bg-card border-border/50"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+          </div>
+
+          {/* Practicums List — K3/Labs/Show.tsx style */}
+          {isLoading ? (
+            <div className="text-center py-12">
+              <p className="text-muted-foreground">Memuat daftar praktikum...</p>
+            </div>
+          ) : filteredPracticums.length === 0 ? (
+            <div className="text-center py-20 bg-muted/20 rounded-2xl border border-dashed border-border">
+              <FlaskConical className="w-10 h-10 text-muted-foreground mx-auto mb-4 opacity-50" />
+              <h3 className="text-lg font-medium text-foreground">Tidak ada praktikum ditemukan</h3>
+              <p className="text-muted-foreground">
+                {search
+                  ? "Tidak ada modul praktikum yang sesuai dengan pencarian Anda di lab ini."
+                  : "Silakan hubungi administrator laboratorium untuk menambahkan praktikum pada lab ini."
+                }
+              </p>
+            </div>
+          ) : (
             <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {practicums.map((practicum: any) => (
+              {filteredPracticums.map((practicum: any) => (
                 <Link key={practicum.id} to={`/practicum/${practicum.id}`}>
-                  <article className="bg-gradient-card rounded-xl shadow-card p-6 hover:shadow-card-hover transition-all duration-300 h-full group border border-border/60 flex flex-col">
-                    <div className="flex items-start gap-4 flex-1">
-                      <div className="w-12 h-12 rounded-xl bg-gradient-primary flex items-center justify-center shadow-glow flex-shrink-0 group-hover:scale-105 transition-transform">
-                        <BookOpen className="w-6 h-6 text-primary-foreground" />
+                  <article className="group rounded-2xl bg-card border border-border/50 hover:border-primary/50 transition-all duration-300 p-5 h-full hover:shadow-lg hover:shadow-primary/5">
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                        <FlaskConical className="w-5 h-5" />
                       </div>
-                      <div className="space-y-2">
-                        <h3 className="font-semibold text-base md:text-lg text-card-foreground group-hover:text-primary transition-colors line-clamp-2">
-                          {practicum.title}
-                        </h3>
-                        <p className="text-xs text-muted-foreground line-clamp-1">
-                          {practicum.courseName || "Mata Kuliah"}
-                        </p>
-                      </div>
+                      <span className="text-xs font-medium text-muted-foreground bg-secondary px-2 py-1 rounded-md">
+                        {practicum.courseName || "Mata Kuliah"}
+                      </span>
                     </div>
-
-                    <div className="mt-5 flex justify-between items-center text-xs text-muted-foreground">
-                      <span>Tekan untuk mulai instruksi K3</span>
+                    <h3 className="font-semibold text-lg mb-2 group-hover:text-primary transition-colors line-clamp-2">
+                      {practicum.title}
+                    </h3>
+                    <div className="text-xs font-medium text-primary flex items-center gap-1 group-hover:translate-x-1 transition-transform mt-auto">
+                      Mulai Praktikum <CheckCircle2 className="w-3 h-3" />
                     </div>
                   </article>
                 </Link>
               ))}
             </section>
-          </>
-        )}
-      </main>
+          )}
+        </div>
+      </div>
+
+      {/* Footer */}
+      <footer className="bg-card border-t border-border">
+        <div className="container mx-auto max-w-7xl px-4 py-8">
+          <div className="text-center space-y-3">
+            <p className="text-sm text-muted-foreground">
+              &copy; 2025 K3 Lab System. Sistem Instruksi Keselamatan Kerja Laboratorium.
+            </p>
+            <p className="text-xs text-muted-foreground/70">
+              Developed with ❤️ by{" "}
+              <a
+                href="https://jejak-zaidan.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold hover:text-primary transition-colors underline"
+              >
+                Jejak Creative
+              </a>
+              {" "}© 2025
+            </p>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 };

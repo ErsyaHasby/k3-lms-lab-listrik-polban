@@ -73,3 +73,60 @@ export const practicumsApi = {
 export const safetyChecklistApi = {
   getItems: () => api.get('/safety-checklist'),
 };
+
+export const pretestApi = {
+  checkNim: (nim: string, name: string, confirmName?: boolean) =>
+    api.post('/pretest/check-nim', { nim, name, confirm_name: confirmName || false }),
+  getQuestions: () => api.get('/pretest/questions'),
+  submit: (data: { nim: string; name: string; answers: Record<number, string> }) =>
+    api.post('/pretest/submit', data),
+};
+
+export const logbookExportApi = {
+  getPracticums: (nim: string) => api.post('/logbook/practicums', { nim }),
+
+  exportDownload: async (data: {
+    nim: string;
+    name: string;
+    format: 'xlsx' | 'pdf';
+    filter_type: 'all' | 'practicum' | 'date_range' | 'practicum_date_range';
+    practicum_id?: number;
+    date_from?: string;
+    date_to?: string;
+  }) => {
+    const response = await fetch(`${API_BASE_URL}/logbook/export`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      // Try to parse error JSON
+      try {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Gagal mengekspor logbook.');
+      } catch (e) {
+        if (e instanceof Error && e.message !== 'Gagal mengekspor logbook.') {
+          throw new Error('Gagal mengekspor logbook.');
+        }
+        throw e;
+      }
+    }
+
+    // Download as blob
+    const blob = await response.blob();
+    const safeName = data.name.replace(/[^a-zA-Z0-9 ]/g, '').replace(/\s+/g, '_');
+    const filename = `Logbook_${data.nim}_${safeName}_${new Date().toISOString().slice(0,10)}.${data.format}`;
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+  },
+};
