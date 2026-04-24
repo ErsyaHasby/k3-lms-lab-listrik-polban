@@ -28,6 +28,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Trust proxies for HTTPS detection when behind reverse proxy
+        if (config('app.env') === 'production') {
+            \Illuminate\Support\Facades\URL::forceScheme('https');
+            request()->server->set('HTTPS', 'on');
+        }
+        
         Vite::prefetch(concurrency: 3);
         $this->registerAdminLogObservers();
     }
