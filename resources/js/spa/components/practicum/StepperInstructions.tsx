@@ -96,13 +96,13 @@ const StepperInstructions = ({ instructions, practicumTitle, onComplete }: Stepp
         </div>
 
         <div className="flex justify-center mb-6">
-          <div className="w-32 h-32 rounded-full bg-secondary flex items-center justify-center p-0">
+          <div className="w-32 h-32 rounded-full bg-primary/10 flex items-center justify-center p-0">
             {currentStep === 0 ? (
               <img src="/images/logo-peralatan.png" alt={steps[currentStep].title} className="w-full h-full object-contain" />
             ) : currentStep === 1 ? (
               <img src="/images/logo-keselamatan.png" alt={steps[currentStep].title} className="w-full h-full object-contain" />
             ) : (
-              <div className="w-32 h-32 rounded-full bg-secondary flex items-center justify-center text-6xl">
+              <div className="w-32 h-32 rounded-full bg-primary/10 flex items-center justify-center text-6xl">
               </div>
             )}
           </div>

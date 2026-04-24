@@ -1,0 +1,163 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Student;
+use App\Models\PretestQuestion;
+use App\Models\PretestResult;
+use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
+
+class PretestController extends Controller
+{
+    /**
+     * Check if a student (by NIM) has already passed the pre-test.
+     * 
+     * Logic:
+     * - NIM is the PRIMARY identifier
+     * - If NIM exists in DB:
+     *   - Name matches (case-insensitive) → proceed normally
+     *   - Name doesn't match → return name_mismatch with the actual name for confirmation
+     * - If NIM doesn't exist → create new student
+     */
+    public function checkNim(Request $request): JsonResponse
+    {
+        $request->validate([
+            'nim' => 'required|string|size:9',
+            'name' => 'required|string|max:255',
+            'confirm_name' => 'sometimes|boolean', // true if user confirmed the suggested name
+        ]);
+
+        $existingStudent = Student::where('nim', $request->nim)->first();
+
+        // NIM already exists in database
+        if ($existingStudent) {
+            $namesMatch = mb_strtolower(trim($existingStudent->name)) === mb_strtolower(trim($request->name));
+
+            // Names don't match and user hasn't confirmed yet
+            if (!$namesMatch && !$request->input('confirm_name', false)) {
+                return response()->json([
+                    'name_mismatch' => true,
+                    'actual_name' => $existingStudent->name,
+                    'message' => 'Sepertinya Anda salah memasukkan nama. Apakah nama Anda ' . $existingStudent->name . '?',
+                ]);
+            }
+
+            // Use the existing student (names match or user confirmed)
+            $student = $existingStudent;
+            $passed = $student->hasPassedPretest();
+            $latestResult = $student->pretestResults()->latest()->first();
+
+            return response()->json([
+                'passed' => $passed,
+                'name_mismatch' => false,
+                'student' => [
+                    'id' => $student->id,
+                    'nim' => $student->nim,
+                    'name' => $student->name,
+                ],
+                'latest_result' => $latestResult ? [
+                    'score' => $latestResult->score,
+                    'passed' => $latestResult->passed,
+                    'taken_at' => $latestResult->created_at->toDateTimeString(),
+                ] : null,
+            ]);
+        }
+
+        // NIM doesn't exist → create new student
+        $student = Student::create([
+            'nim' => $request->nim,
+            'name' => $request->name,
+        ]);
+
+        return response()->json([
+            'passed' => false,
+            'name_mismatch' => false,
+            'student' => [
+                'id' => $student->id,
+                'nim' => $student->nim,
+                'name' => $student->name,
+            ],
+            'latest_result' => null,
+        ]);
+    }
+
+    /**
+     * Get all pre-test questions (without correct answers).
+     */
+    public function questions(): JsonResponse
+    {
+        $questions = PretestQuestion::orderBy('order')->get();
+
+        return response()->json([
+            'data' => $questions,
+            'total' => $questions->count(),
+        ]);
+    }
+
+    /**
+     * Submit pre-test answers and calculate score.
+     */
+    public function submit(Request $request): JsonResponse
+    {
+        $request->validate([
+            'nim' => 'required|string|size:9',
+            'name' => 'required|string|max:255',
+            'answers' => 'required|array',
+        ]);
+
+        // Find or create student
+        $student = Student::firstOrCreate(
+            ['nim' => $request->nim],
+            ['name' => $request->name]
+        );
+
+        // Check if already passed
+        if ($student->hasPassedPretest()) {
+            return response()->json([
+                'message' => 'Anda sudah lulus pre-test sebelumnya.',
+                'passed' => true,
+                'score' => 100,
+            ]);
+        }
+
+        // Get all questions with correct answers
+        $questions = PretestQuestion::all();
+        $totalQuestions = $questions->count();
+        $correctCount = 0;
+
+        foreach ($questions as $question) {
+            $submittedAnswer = strtoupper($request->answers[$question->id] ?? '');
+            if ($submittedAnswer === strtoupper($question->correct_answer)) {
+                $correctCount++;
+            }
+        }
+
+        // Calculate score (0-100)
+        $score = $totalQuestions > 0
+            ? round(($correctCount / $totalQuestions) * 100)
+            : 0;
+
+        $passed = $score >= 70;
+
+        // Save the result
+        PretestResult::create([
+            'student_id' => $student->id,
+            'score' => $score,
+            'passed' => $passed,
+            'total_questions' => $totalQuestions,
+            'correct_answers' => $correctCount,
+        ]);
+
+        return response()->json([
+            'passed' => $passed,
+            'score' => $score,
+            'correct_answers' => $correctCount,
+            'total_questions' => $totalQuestions,
+            'message' => $passed
+                ? 'Selamat! Anda telah lulus Pre-Test K3.'
+                : 'Maaf, skor Anda belum mencukupi. Minimum skor kelulusan adalah 70. Silakan coba lagi.',
+        ]);
+    }
+}
