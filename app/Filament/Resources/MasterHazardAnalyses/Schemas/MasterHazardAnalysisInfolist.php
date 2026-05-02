@@ -12,10 +12,8 @@ class MasterHazardAnalysisInfolist
         return $schema
             ->components([
                 TextEntry::make('potensi_bahaya'),
-                TextEntry::make('frequensi')
-                    ->numeric(),
-                TextEntry::make('severity')
-                    ->numeric(),
+                TextEntry::make('frequensi'),
+                TextEntry::make('severity'),
                 TextEntry::make('mitigasi')
                     ->columnSpanFull(),
                 TextEntry::make('created_at')

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Button } from "@spa/components/ui/button";
-import { Checkbox } from "@spa/components/ui/checkbox";
+import { Button } from "@/Components/ui/button";
+import { Checkbox } from "@/Components/ui/checkbox";
 
 interface Item {
   id?: number;
@@ -135,7 +135,7 @@ const EquipmentChecklist = ({ items, onContinue }: EquipmentChecklistProps) => {
           className="min-w-[200px]"
         >
           {allRequiredChecked
-            ? "Lanjutkan ke Logbook"
+            ? "Lanjutkan ke Checklist Komponen"
             : requiredItems.length > 0
               ? `Centang Semua Item Wajib (${checkedRequiredCount}/${requiredItems.length})`
               : `Centang Semua Item (${checkedCount}/${equipment.length})`

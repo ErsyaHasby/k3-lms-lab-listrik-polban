@@ -12,8 +12,7 @@ class Lab extends Model
         'code',
         'description',
         'capacity',
-        'location',
-        'introduction_content',
+        'image_path',
         'qr_code',
         'qr_url',
     ];

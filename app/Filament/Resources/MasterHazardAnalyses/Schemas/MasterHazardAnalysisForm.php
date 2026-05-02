@@ -15,11 +15,9 @@ class MasterHazardAnalysisForm
                 TextInput::make('potensi_bahaya')
                     ->required(),
                 TextInput::make('frequensi')
-                    ->required()
-                    ->numeric(),
+                    ->required(),
                 TextInput::make('severity')
-                    ->required()
-                    ->numeric(),
+                    ->required(),
                 Textarea::make('mitigasi')
                     ->required()
                     ->columnSpanFull(),

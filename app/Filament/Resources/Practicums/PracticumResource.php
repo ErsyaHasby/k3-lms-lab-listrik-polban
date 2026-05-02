@@ -28,6 +28,8 @@ class PracticumResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedFunnel;
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Laboratorium';
+
     protected static ?string $recordTitleAttribute = 'title';
 
     public static function form(Schema $schema): Schema

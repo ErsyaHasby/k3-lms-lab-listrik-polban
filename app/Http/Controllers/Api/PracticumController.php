@@ -44,6 +44,7 @@ class PracticumController extends Controller
             'masterInstructions',
             'masterHazards',
             'masterItems',
+            'masterComponents',
             'masterHazardAnalyses'
         ])->findOrFail($id);
 
@@ -59,12 +60,14 @@ class PracticumController extends Controller
             $validated = $request->validate([
                 'student_name' => 'required|string|max:255',
                 'student_nim' => 'required|string|max:50',
+                'keterangan_komponen' => 'nullable|string',
                 'logbook_data' => 'nullable|array',
                 'logbook_data.*.tanggal' => 'nullable|date',
                 'logbook_data.*.pertemuan' => 'nullable|string',
                 'logbook_data.*.kegiatan' => 'nullable|string',
                 'logbook_data.*.evaluasi' => 'nullable|string',
                 'logbook_data.*.keterangan' => 'nullable|string',
+                'logbook_data.*.solusi' => 'nullable|string',
                 'logbook_data.*.validasi' => 'nullable|string',
             ]);
 
@@ -99,13 +102,22 @@ class PracticumController extends Controller
                     'practicum_id' => $practicum->id,
                     'student_name' => $validated['student_name'],
                     'student_nim' => $validated['student_nim'],
+                    'keterangan_komponen' => $validated['keterangan_komponen'] ?? null,
                 ]);
                 $isNewLogbook = true;
                 \Log::info('Created new logbook', ['logbook_id' => $logbook->id]);
             } else {
-                // Update student name if different
+                // Update student name or component notes if different
+                $updates = [];
                 if ($logbook->student_name !== $validated['student_name']) {
-                    $logbook->update(['student_name' => $validated['student_name']]);
+                    $updates['student_name'] = $validated['student_name'];
+                }
+                if (isset($validated['keterangan_komponen']) && $logbook->keterangan_komponen !== $validated['keterangan_komponen']) {
+                    $updates['keterangan_komponen'] = $validated['keterangan_komponen'];
+                }
+
+                if (!empty($updates)) {
+                    $logbook->update($updates);
                 }
                 $isNewLogbook = false;
                 \Log::info('Using existing logbook', ['logbook_id' => $logbook->id]);
@@ -120,6 +132,7 @@ class PracticumController extends Controller
                         'kegiatan' => $entry['kegiatan'] ?? null,
                         'evaluasi' => $entry['evaluasi'] ?? null,
                         'keterangan' => $entry['keterangan'] ?? null,
+                        'solusi' => $entry['solusi'] ?? null,
                         'validasi' => $entry['validasi'] ?? null,
                     ]);
                 }

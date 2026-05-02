@@ -1,68 +1,44 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
-import { Shield, BookOpen, ArrowLeft, Search, FlaskConical, CheckCircle2 } from "lucide-react";
-import { Button } from "@spa/components/ui/button";
-import { Input } from "@spa/components/ui/input";
+import { Link, useNavigate } from "react-router-dom";
+import { BookOpen, Search, FlaskConical, CheckCircle2 } from "lucide-react";
+import { Input } from "@/Components/ui/input";
 import { practicumsApi } from "@spa/lib/api";
 import { useQuery } from "@tanstack/react-query";
+import { Navbar } from "@/Components/Navbar";
+import { authApi } from "@spa/lib/api";
 
 const PracticumsList = () => {
-  const [search, setSearch] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+  const navigate = useNavigate();
 
+  // Fetch current user
+  const { data: user } = useQuery({
+    queryKey: ['user'],
+    queryFn: authApi.getUser,
+    retry: false,
+  });
+
+  // Inject user to window for the shared Navbar component fallback
+  useEffect(() => {
+    if (user) window.auth = { user };
+  }, [user]);
+
+  // Fetch practicums
   const { data: practicumsData, isLoading } = useQuery({
     queryKey: ['practicums'],
     queryFn: practicumsApi.getAll,
   });
 
-  const allPracticums = practicumsData?.data || [];
+  const practicums = practicumsData?.data || [];
 
-  // Client-side search filter
-  const practicums = search
-    ? allPracticums.filter((p: any) =>
-        p.title?.toLowerCase().includes(search.toLowerCase()) ||
-        p.course?.name?.toLowerCase().includes(search.toLowerCase()) ||
-        p.course?.lab?.name?.toLowerCase().includes(search.toLowerCase())
-      )
-    : allPracticums;
+  const filteredPracticums = practicums.filter((practicum: any) =>
+    practicum.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    practicum.course?.name?.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
-    <div className="min-h-screen bg-background font-sans text-foreground flex flex-col">
-      {/* Navbar — K3/Practicums/Index.tsx style (clean, neutral) */}
-      <nav className="sticky top-0 z-50 bg-background/95 backdrop-blur-xl border-b border-border shadow-sm">
-        <div className="container mx-auto max-w-7xl px-4">
-          <div className="flex items-center justify-between h-16">
-            <Button
-              variant="ghost"
-              size="sm"
-              asChild
-              className="gap-2 text-muted-foreground hover:text-foreground"
-            >
-              <Link to="/">
-                <ArrowLeft className="w-4 h-4" />
-                Kembali
-              </Link>
-            </Button>
-            <Link to="/" className="flex items-center space-x-3 group">
-              <img
-                src="/images/LOGO_JTE.png"
-                alt="Logo JTE"
-                className="w-auto h-10 md:h-12 object-contain group-hover:scale-105 transition-transform"
-              />
-              <span className="font-semibold text-sm md:text-base text-foreground tracking-tight group-hover:text-primary transition-colors">
-                Department Of Electrical Engineering
-              </span>
-            </Link>
-
-            <div className="flex items-center gap-3">
-              <img
-                src="/images/MASTER-LOGO-POLBAN.png"
-                alt="Logo Polban"
-                className="w-8 h-8 md:w-10 md:h-10 object-contain"
-              />
-            </div>
-          </div>
-        </div>
-      </nav>
+    <div className="min-h-screen bg-background font-sans text-foreground">
+      <Navbar isSPA />
 
       {/* Content — K3/Practicums/Index.tsx style */}
       <div className="flex-1 pt-24 pb-16">
@@ -82,8 +58,8 @@ const PracticumsList = () => {
               <Input
                 placeholder="Cari judul praktikum, mata kuliah, atau lab..."
                 className="pl-10 h-11 bg-card border-border/50 focus-visible:ring-primary"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
           </div>

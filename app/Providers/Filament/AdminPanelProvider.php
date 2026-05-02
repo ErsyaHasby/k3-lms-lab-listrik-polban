@@ -33,9 +33,21 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
+            ->brandName('K3 Lab Admin')
+            ->brandLogo(asset('images/LOGO_JTE.png'))
+            ->brandLogoHeight('3rem')
+            ->favicon(asset('images/MASTER-LOGO-POLBAN.png'))
             ->colors([
-                'primary' => Color::Red
+                'primary' => Color::Red,
+                'gray' => Color::Zinc,
+            ])
+            ->font('Inter')
+            ->darkMode(true, true)
+            ->userMenuItems([
+                \Filament\Navigation\MenuItem::make()
+                    ->label('Ke Beranda Aplikasi')
+                    ->url(fn (): string => url('/'))
+                    ->icon('heroicon-o-home'),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
@@ -44,23 +56,12 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
-                // Top row - Account widget (full width)
                 CustomAccountWidget::class,
-                
-                // Stats row
                 StatsOverview::class,
-                
-                // Charts row
                 LogbooksChart::class,
-                
-                // Tables row
                 RecentLogbooks::class,
                 RecentAdminLogs::class,
-                
-                // Admin activity chart
                 AdminLogsChart::class,
-                
-                // Export widget
                 LogbookExportWidget::class,
             ])
             ->middleware([

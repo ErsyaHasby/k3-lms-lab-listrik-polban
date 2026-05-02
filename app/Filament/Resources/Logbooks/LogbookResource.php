@@ -22,6 +22,8 @@ class LogbookResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBookmark;
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Laboratorium';
+
     protected static ?string $recordTitleAttribute = 'student_name';
 
     public static function form(Schema $schema): Schema

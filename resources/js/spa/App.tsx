@@ -1,7 +1,7 @@
 import { lazy, Suspense } from "react";
-import { Toaster } from "@spa/components/ui/toaster";
-import { Toaster as Sonner } from "@spa/components/ui/sonner";
-import { TooltipProvider } from "@spa/components/ui/tooltip";
+import { Toaster } from "@/Components/ui/toaster";
+import { Toaster as Sonner } from "@/Components/ui/sonner";
+import { TooltipProvider } from "@/Components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Loader2 } from "lucide-react";

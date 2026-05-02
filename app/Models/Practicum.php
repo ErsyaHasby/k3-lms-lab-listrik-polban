@@ -18,6 +18,11 @@ class Practicum extends Model
         return $this->belongsTo(Course::class);
     }
 
+    public function logbooks()
+    {
+        return $this->hasMany(Logbook::class);
+    }
+
     public function masterInstructions(): BelongsToMany
     {
         return $this->belongsToMany(MasterInstruction::class, 'practicum_instruction')
@@ -44,6 +49,12 @@ class Practicum extends Model
     public function masterHazardAnalyses(): BelongsToMany
     {
         return $this->belongsToMany(MasterHazardAnalysis::class, 'practicum_hazard_analysis');
+    }
+
+    public function masterComponents(): BelongsToMany
+    {
+        return $this->belongsToMany(MasterComponent::class, 'practicum_component', 'practicum_id', 'component_id')
+            ->withPivot('quantity', 'unit', 'required');
     }
 
     public function generateQRCode(): string

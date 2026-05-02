@@ -11,7 +11,7 @@ class PretestQuestionSeeder extends Seeder
     {
         $questions = [
             [
-                'question' => 'Tujuan utama rambu-rambu keselamatan di laboratorium adalah...',
+                'question' => 'Tujuan utama rambu-rambu keselamatan di laboratorium adalah…',
                 'option_a' => 'Hiasan ruangan',
                 'option_b' => 'Petunjuk praktikum',
                 'option_c' => 'Melindungi keselamatan pengguna',
@@ -20,7 +20,7 @@ class PretestQuestionSeeder extends Seeder
                 'order' => 1,
             ],
             [
-                'question' => 'Kegiatan awal sebelum praktikum dimulai adalah...',
+                'question' => 'Kegiatan awal sebelum praktikum dimulai adalah…',
                 'option_a' => 'Ujian',
                 'option_b' => 'Safety meeting',
                 'option_c' => 'Istirahat',
@@ -29,7 +29,7 @@ class PretestQuestionSeeder extends Seeder
                 'order' => 2,
             ],
             [
-                'question' => 'Salah satu potensi bahaya di laboratorium adalah...',
+                'question' => 'Salah satu potensi bahaya di laboratorium adalah…',
                 'option_a' => 'Udara panas',
                 'option_b' => 'Kejut listrik',
                 'option_c' => 'Suara bising',
@@ -38,7 +38,7 @@ class PretestQuestionSeeder extends Seeder
                 'order' => 3,
             ],
             [
-                'question' => 'APD yang wajib digunakan saat praktikum adalah...',
+                'question' => 'APD yang wajib digunakan saat praktikum adalah…',
                 'option_a' => 'Sandal',
                 'option_b' => 'Sepatu safety',
                 'option_c' => 'Topi',
@@ -47,7 +47,7 @@ class PretestQuestionSeeder extends Seeder
                 'order' => 4,
             ],
             [
-                'question' => 'Sebelum merakit rangkaian, yang harus dilakukan adalah...',
+                'question' => 'Sebelum merakit rangkaian, yang harus dilakukan adalah…',
                 'option_a' => 'Menyalakan listrik',
                 'option_b' => 'Mematikan sumber listrik',
                 'option_c' => 'Mengganti alat',
@@ -56,7 +56,7 @@ class PretestQuestionSeeder extends Seeder
                 'order' => 5,
             ],
             [
-                'question' => 'Jika alat rusak, tindakan yang benar adalah...',
+                'question' => 'Jika alat rusak, tindakan yang benar adalah…',
                 'option_a' => 'Diperbaiki sendiri',
                 'option_b' => 'Dibiarkan',
                 'option_c' => 'Dilaporkan ke dosen/teknisi',
@@ -65,7 +65,7 @@ class PretestQuestionSeeder extends Seeder
                 'order' => 6,
             ],
             [
-                'question' => 'Metode penggunaan APAR yang benar adalah...',
+                'question' => 'Metode penggunaan APAR yang benar adalah…',
                 'option_a' => 'Pull, Aim, Squeeze, Sweep',
                 'option_b' => 'Push, Aim, Spray, Stop',
                 'option_c' => 'Pull, Spray, Stop, Aim',
@@ -74,7 +74,7 @@ class PretestQuestionSeeder extends Seeder
                 'order' => 7,
             ],
             [
-                'question' => 'Hubung singkat dapat terjadi karena...',
+                'question' => 'Hubung singkat dapat terjadi karena…',
                 'option_a' => 'Penggunaan alat sesuai standar',
                 'option_b' => 'Kesalahan perakitan rangkaian',
                 'option_c' => 'Ruangan terlalu terang',
@@ -83,7 +83,7 @@ class PretestQuestionSeeder extends Seeder
                 'order' => 8,
             ],
             [
-                'question' => 'Kabel yang tidak rapi dapat menyebabkan...',
+                'question' => 'Kabel yang tidak rapi dapat menyebabkan…',
                 'option_a' => 'Kebakaran hutan',
                 'option_b' => 'Tersandung',
                 'option_c' => 'Gempa bumi',
@@ -92,7 +92,7 @@ class PretestQuestionSeeder extends Seeder
                 'order' => 9,
             ],
             [
-                'question' => 'Saat terjadi gempa, tindakan yang benar adalah...',
+                'question' => 'Saat terjadi gempa, tindakan yang benar adalah…',
                 'option_a' => 'Lari keluar langsung',
                 'option_b' => 'Diam saja',
                 'option_c' => 'Drop, Cover, Hold On',
@@ -101,7 +101,7 @@ class PretestQuestionSeeder extends Seeder
                 'order' => 10,
             ],
             [
-                'question' => 'Luka ringan ditangani dengan cara...',
+                'question' => 'Luka ringan ditangani dengan cara…',
                 'option_a' => 'Dibiarkan',
                 'option_b' => 'Dibersihkan dan diberi antiseptik',
                 'option_c' => 'Ditutup tanpa dibersihkan',
@@ -110,7 +110,7 @@ class PretestQuestionSeeder extends Seeder
                 'order' => 11,
             ],
             [
-                'question' => 'Setelah praktikum selesai, yang harus dilakukan adalah...',
+                'question' => 'Setelah praktikum selesai, yang harus dilakukan adalah…',
                 'option_a' => 'Langsung pulang',
                 'option_b' => 'Membiarkan alat',
                 'option_c' => 'Mematikan alat dan mengembalikan peralatan',
@@ -119,7 +119,7 @@ class PretestQuestionSeeder extends Seeder
                 'order' => 12,
             ],
             [
-                'question' => 'Tegangan tinggi pada laboratorium ditandai dengan...',
+                'question' => 'Tegangan tinggi pada laboratorium ditandai dengan…',
                 'option_a' => 'Rambu peringatan',
                 'option_b' => 'Warna dinding',
                 'option_c' => 'Suara alat',
@@ -128,7 +128,7 @@ class PretestQuestionSeeder extends Seeder
                 'order' => 13,
             ],
             [
-                'question' => 'Saat terjadi sengatan listrik, langkah pertama adalah...',
+                'question' => 'Saat terjadi sengatan listrik, langkah pertama adalah…',
                 'option_a' => 'Menyentuh korban',
                 'option_b' => 'Mematikan sumber listrik',
                 'option_c' => 'Memberi minum',
@@ -137,7 +137,7 @@ class PretestQuestionSeeder extends Seeder
                 'order' => 14,
             ],
             [
-                'question' => 'Penggunaan alat listrik yang tidak sesuai standar dapat menyebabkan...',
+                'question' => 'Penggunaan alat listrik yang tidak sesuai standar dapat menyebabkan…',
                 'option_a' => 'Aman digunakan',
                 'option_b' => 'Risiko kecelakaan',
                 'option_c' => 'Lebih cepat selesai',
@@ -148,7 +148,10 @@ class PretestQuestionSeeder extends Seeder
         ];
 
         foreach ($questions as $q) {
-            PretestQuestion::create($q);
+            PretestQuestion::updateOrCreate(
+                ['question' => $q['question']],
+                $q
+            );
         }
     }
 }

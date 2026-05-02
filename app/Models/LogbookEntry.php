@@ -16,6 +16,7 @@ class LogbookEntry extends Model
         'kegiatan',
         'evaluasi',
         'keterangan',
+        'solusi',
         'validasi',
     ];
 

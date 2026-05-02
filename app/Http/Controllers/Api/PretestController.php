@@ -150,6 +150,13 @@ class PretestController extends Controller
             'correct_answers' => $correctCount,
         ]);
 
+        if ($passed) {
+            $user = \App\Models\User::where('nim_nip', $student->nim)->first();
+            if ($user) {
+                $user->update(['has_completed_pretest' => true]);
+            }
+        }
+
         return response()->json([
             'passed' => $passed,
             'score' => $score,

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
-import { Button } from "@spa/components/ui/button";
+import { Button } from "@/Components/ui/button";
 import { pretestApi } from "@spa/lib/api";
 import {
   Shield,

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Labs\Schemas;
 
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\FileUpload;
 use Filament\Schemas\Schema;
 
 class LabForm
@@ -14,9 +15,20 @@ class LabForm
             ->components([
                 TextInput::make('name')
                     ->required(),
-                TextInput::make('location')
+                TextInput::make('code')
+                    ->required()
+                    ->unique(ignoreRecord: true),
+                TextInput::make('capacity')
+                    ->numeric()
                     ->required(),
-                Textarea::make('introduction_content')
+                Textarea::make('description')
+                    ->rows(3)
+                    ->columnSpanFull(),
+                FileUpload::make('image_path')
+                    ->label('Foto Laboratorium')
+                    ->image()
+                    ->directory('labs')
+                    ->visibility('public')
                     ->columnSpanFull(),
             ]);
     }

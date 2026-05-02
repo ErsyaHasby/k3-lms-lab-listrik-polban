@@ -9,11 +9,16 @@ const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
 createInertiaApp({
     title: (title) => `${title} - ${appName}`,
-    resolve: (name) =>
-        resolvePageComponent(
-            `./Pages/${name}.jsx`,
-            import.meta.glob('./Pages/**/*.jsx'),
-        ),
+    resolve: (name) => {
+        const pages = import.meta.glob('./Pages/**/*.(jsx|tsx)');
+        const path = `./Pages/${name}.jsx`;
+        const pathTsx = `./Pages/${name}.tsx`;
+        
+        if (pages[pathTsx]) {
+            return resolvePageComponent(pathTsx, pages);
+        }
+        return resolvePageComponent(path, pages);
+    },
     setup({ el, App, props }) {
         const root = createRoot(el);
 

@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
-import { Button } from "@spa/components/ui/button";
-import { Input } from "@spa/components/ui/input";
-import { Label } from "@spa/components/ui/label";
-import { logbookExportApi } from "@spa/lib/api";
+import { Button } from "@/Components/ui/button";
+import { Input } from "@/Components/ui/input";
+import { Label } from "@/Components/ui/label";
+import { logbookExportApi, authApi } from "@spa/lib/api";
+import { useQuery } from "@tanstack/react-query";
 import {
   Download,
   X,
@@ -34,13 +35,9 @@ interface PracticumOption {
 
 const ExportLogbookModal = ({ isOpen, onClose }: ExportLogbookModalProps) => {
   // Step states
-  const [step, setStep] = useState<"identity" | "filter" | "exporting" | "done">("identity");
+  const [step, setStep] = useState<"filter" | "exporting" | "done">("filter");
 
-  // Identity
-  const [nim, setNim] = useState("");
-  const [name, setName] = useState("");
-
-  // Filter
+  // Filter states
   const [filterType, setFilterType] = useState<FilterType>("all");
   const [selectedPracticumId, setSelectedPracticumId] = useState<number | undefined>();
   const [dateFrom, setDateFrom] = useState("");
@@ -49,18 +46,22 @@ const ExportLogbookModal = ({ isOpen, onClose }: ExportLogbookModalProps) => {
 
   // Data
   const [practicums, setPracticums] = useState<PracticumOption[]>([]);
-  const [studentName, setStudentName] = useState("");
 
   // Loading / error
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
+  // Get current user
+  const { data: user } = useQuery({
+    queryKey: ['user'],
+    queryFn: authApi.getUser,
+    enabled: isOpen,
+  });
+
   // Reset on close
   useEffect(() => {
     if (!isOpen) {
-      setStep("identity");
-      setNim("");
-      setName("");
+      setStep("filter");
       setFilterType("all");
       setSelectedPracticumId(undefined);
       setDateFrom("");
@@ -71,19 +72,29 @@ const ExportLogbookModal = ({ isOpen, onClose }: ExportLogbookModalProps) => {
     }
   }, [isOpen]);
 
-  // Load from localStorage
+  // Load practicums when modal opens and user is available
   useEffect(() => {
-    if (isOpen) {
-      try {
-        const stored = localStorage.getItem("k3_verified_student");
-        if (stored) {
-          const { nim: savedNim, name: savedName } = JSON.parse(stored);
-          if (savedNim) setNim(savedNim);
-          if (savedName) setName(savedName);
-        }
-      } catch {}
+    if (isOpen && user) {
+      loadPracticums();
     }
-  }, [isOpen]);
+  }, [isOpen, !!user]);
+
+  const loadPracticums = async () => {
+    setIsLoading(true);
+    setError("");
+    try {
+      const result = await logbookExportApi.getPracticums();
+      setPracticums(result.data || []);
+
+      if ((result.data || []).length === 0) {
+        setError("Tidak ada data logbook ditemukan.");
+      }
+    } catch (err: any) {
+      setError(err.message || "Gagal memuat data. Silakan coba lagi.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   // Reset practicum selection & dates when filter type changes
   const handleFilterTypeChange = (newType: FilterType) => {
@@ -98,38 +109,6 @@ const ExportLogbookModal = ({ isOpen, onClose }: ExportLogbookModalProps) => {
     setError("");
   };
 
-  const handleIdentitySubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
-
-    if (nim.length !== 9 || !/^\d{9}$/.test(nim)) {
-      setError("NIM harus terdiri dari 9 digit angka.");
-      return;
-    }
-    if (!name.trim()) {
-      setError("Nama lengkap wajib diisi.");
-      return;
-    }
-
-    setIsLoading(true);
-    try {
-      const result = await logbookExportApi.getPracticums(nim);
-      setPracticums(result.data || []);
-      setStudentName(result.student_name || name);
-
-      if ((result.data || []).length === 0) {
-        setError("Tidak ada data logbook ditemukan untuk NIM ini.");
-        return;
-      }
-
-      setStep("filter");
-    } catch (err: any) {
-      setError(err.message || "Gagal memuat data. Silakan coba lagi.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   const handleExport = async () => {
     const validationError = getValidationError();
     if (validationError) {
@@ -142,8 +121,8 @@ const ExportLogbookModal = ({ isOpen, onClose }: ExportLogbookModalProps) => {
 
     try {
       await logbookExportApi.exportDownload({
-        nim,
-        name: studentName || name,
+        nim: user?.nim_nip,
+        name: user?.name,
         format,
         filter_type: filterType,
         practicum_id: selectedPracticumId,
@@ -198,77 +177,20 @@ const ExportLogbookModal = ({ isOpen, onClose }: ExportLogbookModalProps) => {
         </button>
 
         <div className="p-6 md:p-8">
-          {/* ===== STEP: IDENTITY ===== */}
-          {step === "identity" && (
-            <div className="space-y-6">
-              <div className="text-center space-y-3">
-                <div className="mx-auto w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Download className="w-8 h-8 text-primary" />
-                </div>
-                <h2 className="text-xl font-bold text-foreground">Ekspor Logbook</h2>
-                <p className="text-sm text-muted-foreground">
-                  Masukkan identitas Anda untuk mengekspor data logbook praktikum.
-                </p>
-              </div>
-
-              <form onSubmit={handleIdentitySubmit} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="export-nim" className="text-sm font-semibold">NIM</Label>
-                  <Input
-                    id="export-nim"
-                    type="text"
-                    placeholder="Masukkan NIM (9 digit)"
-                    value={nim}
-                    onChange={(e) => setNim(e.target.value.replace(/\D/g, "").slice(0, 9))}
-                    maxLength={9}
-                    className="h-11 text-center font-mono tracking-widest"
-                    autoFocus
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="export-name" className="text-sm font-semibold">Nama Lengkap</Label>
-                  <Input
-                    id="export-name"
-                    type="text"
-                    placeholder="Masukkan nama lengkap"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="h-11"
-                  />
-                </div>
-
-                {error && (
-                  <div className="bg-destructive/10 text-destructive text-sm p-3 rounded-lg border border-destructive/20">
-                    {error}
-                  </div>
-                )}
-
-                <Button
-                  type="submit"
-                  size="lg"
-                  className="w-full gap-2"
-                  disabled={isLoading || nim.length !== 9 || !name.trim()}
-                >
-                  {isLoading ? (
-                    <><Loader2 className="w-4 h-4 animate-spin" /> Memuat...</>
-                  ) : (
-                    "Lanjutkan"
-                  )}
-                </Button>
-              </form>
-            </div>
-          )}
-
           {/* ===== STEP: FILTER ===== */}
           {step === "filter" && (
             <div className="space-y-6">
               <div className="text-center space-y-2">
                 <div className="mx-auto w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Filter className="w-7 h-7 text-primary" />
+                  {isLoading ? (
+                    <Loader2 className="w-7 h-7 text-primary animate-spin" />
+                  ) : (
+                    <Filter className="w-7 h-7 text-primary" />
+                  )}
                 </div>
                 <h2 className="text-xl font-bold text-foreground">Pengaturan Ekspor</h2>
                 <p className="text-xs text-muted-foreground">
-                  {studentName} &middot; {nim} &middot; Total {totalEntries} entry
+                  {user?.name || "Memuat..."} &middot; {user?.nim_nip || ""} &middot; Total {totalEntries} entry
                 </p>
               </div>
 
@@ -282,7 +204,7 @@ const ExportLogbookModal = ({ isOpen, onClose }: ExportLogbookModalProps) => {
                     { value: "date_range" as const, label: "Rentang Tanggal", desc: "Semua praktikum", icon: CalendarDays },
                     { value: "practicum_date_range" as const, label: "Praktikum + Tanggal", desc: "Filter ganda", icon: Filter },
                   ]).map(({ value, label, desc, icon: Icon }) => {
-                    const isDisabled = value === "all" && totalEntries === 0;
+                    const isDisabled = (value === "all" && totalEntries === 0) || isLoading;
                     return (
                       <button
                         key={value}
@@ -420,11 +342,15 @@ const ExportLogbookModal = ({ isOpen, onClose }: ExportLogbookModalProps) => {
 
               {/* Actions */}
               <div className="flex gap-3">
-                <Button variant="outline" onClick={() => setStep("identity")} className="flex-1">
-                  Kembali
+                <Button variant="outline" onClick={onClose} className="flex-1">
+                  Batal
                 </Button>
-                <Button onClick={handleExport} disabled={!canExport()} className="flex-1 gap-2">
-                  <Download className="w-4 h-4" />
+                <Button onClick={handleExport} disabled={!canExport() || isLoading} className="flex-1 gap-2">
+                  {isLoading ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Download className="w-4 h-4" />
+                  )}
                   Ekspor
                 </Button>
               </div>
@@ -464,3 +390,4 @@ const ExportLogbookModal = ({ isOpen, onClose }: ExportLogbookModalProps) => {
 };
 
 export default ExportLogbookModal;
+
