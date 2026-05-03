@@ -5,6 +5,7 @@ namespace App\Models;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -95,7 +96,7 @@ class User extends Authenticatable implements MustVerifyEmail, FilamentUser
         if ($angkatanYear < 100) {
             $angkatanYear += 2000;
         }
-        
+
         // Academic year starts in August (8)
         $tingkat = $currentYear - $angkatanYear;
         if ($currentMonth >= 8) {
@@ -113,9 +114,9 @@ class User extends Authenticatable implements MustVerifyEmail, FilamentUser
         }
 
         // Get prodi short name/identifier for the suffix (e.g. TOI, TL)
-        // I'll use the identifier from the program_studis table if available, 
+        // I'll use the identifier from the program_studis table if available,
         // or extract it from the name.
-        $prodiSuffix = match($this->programStudi->identifier) {
+        $prodiSuffix = match ($this->programStudi->identifier) {
             '21' => 'TL',
             '64' => 'TOI',
             default => explode('-', $prodiName)[1] ?? $prodiName,
@@ -141,7 +142,7 @@ class User extends Authenticatable implements MustVerifyEmail, FilamentUser
         }
 
         $needsUpdate = false;
-        
+
         // Auto-detect angkatan if missing
         if (!$this->angkatan) {
             $this->angkatan = substr($this->nim_nip, 0, 2);
@@ -193,5 +194,10 @@ class User extends Authenticatable implements MustVerifyEmail, FilamentUser
             'password' => 'hashed',
             'has_completed_pretest' => 'boolean',
         ];
+    }
+
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return true;
     }
 }
