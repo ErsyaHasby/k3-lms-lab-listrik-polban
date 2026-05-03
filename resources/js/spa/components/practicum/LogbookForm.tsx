@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Button } from "@spa/components/ui/button";
-import { Input } from "@spa/components/ui/input";
-import { Label } from "@spa/components/ui/label";
-import { Textarea } from "@spa/components/ui/textarea";
-import { Checkbox } from "@spa/components/ui/checkbox";
+import { Button } from "@/Components/ui/button";
+import { Input } from "@/Components/ui/input";
+import { Label } from "@/Components/ui/label";
+import { Textarea } from "@/Components/ui/textarea";
+import { Checkbox } from "@/Components/ui/checkbox";
 import { useToast } from "@spa/hooks/use-toast";
 import { practicumsApi } from "@spa/lib/api";
 import { CheckCircle2, Plus, Trash2 } from "lucide-react";
@@ -14,6 +14,7 @@ interface LogbookFormProps {
   practicumTitle: string;
   studentNim?: string;
   studentName?: string;
+  keteranganKomponen?: string;
 }
 
 interface LogbookRow {
@@ -23,15 +24,16 @@ interface LogbookRow {
   kegiatan: string;
   evaluasi: string;
   keterangan: string;
+  solusi: string;
   validasi: boolean;
 }
 
-const LogbookForm = ({ practicumId, practicumTitle, studentNim, studentName }: LogbookFormProps) => {
+const LogbookForm = ({ practicumId, practicumTitle, studentNim, studentName, keteranganKomponen }: LogbookFormProps) => {
   const [name, setName] = useState(studentName || "");
   const [nim, setNim] = useState(studentNim || "");
   const todayISO = new Date().toISOString().slice(0, 10);
   const [logbookRows, setLogbookRows] = useState<LogbookRow[]>([
-    { id: 1, tanggal: todayISO, pertemuan: "", kegiatan: "", evaluasi: "", keterangan: "", validasi: false }
+    { id: 1, tanggal: todayISO, pertemuan: "", kegiatan: "", evaluasi: "", keterangan: "", solusi: "", validasi: false }
   ]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -47,6 +49,7 @@ const LogbookForm = ({ practicumId, practicumTitle, studentNim, studentName }: L
       kegiatan: "",
       evaluasi: "",
       keterangan: "",
+      solusi: "",
       validasi: false
     }]);
   };
@@ -70,6 +73,7 @@ const LogbookForm = ({ practicumId, practicumTitle, studentNim, studentName }: L
       row.kegiatan.trim() !== "" &&
       row.evaluasi.trim() !== "" &&
       row.keterangan.trim() !== "" &&
+      row.solusi.trim() !== "" &&
       row.validasi === true
     );
   };
@@ -106,6 +110,7 @@ const LogbookForm = ({ practicumId, practicumTitle, studentNim, studentName }: L
       const response = await practicumsApi.submitLogbook(practicumId, {
         student_name: name,
         student_nim: nim,
+        keterangan_komponen: keteranganKomponen,
         logbook_data: formattedLogbookRows,
       });
 
@@ -255,93 +260,114 @@ const LogbookForm = ({ practicumId, practicumTitle, studentNim, studentName }: L
             </Button>
           </div>
 
-          <div className="border rounded-lg overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-muted">
-                <tr>
-                  <th className="px-3 py-2 text-left font-semibold w-12">No</th>
-                  <th className="px-3 py-2 text-left font-semibold min-w-[130px]">Tanggal</th>
-                  <th className="px-3 py-2 text-left font-semibold min-w-[100px]">Pertemuan</th>
-                  <th className="px-3 py-2 text-left font-semibold min-w-[200px]">Kegiatan</th>
-                  <th className="px-3 py-2 text-left font-semibold min-w-[150px]">Evaluasi</th>
-                  <th className="px-3 py-2 text-left font-semibold min-w-[150px]">Keterangan</th>
-                  <th className="px-3 py-2 text-left font-semibold min-w-[100px]">Validasi</th>
-                  <th className="px-3 py-2 text-center font-semibold w-12">Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
-                {logbookRows.map((row, index) => (
-                  <tr key={row.id} className="border-t hover:bg-muted/50">
-                    <td className="px-3 py-2 text-center text-muted-foreground">
+          <div className="space-y-4">
+            {logbookRows.map((row, index) => (
+              <div key={row.id} className="relative bg-background rounded-2xl border border-border/60 p-6 shadow-sm hover:border-primary/30 transition-all duration-300">
+                <div className="flex items-center justify-between mb-6 pb-4 border-b border-border/50">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">
                       {index + 1}
-                    </td>
-                    <td className="px-3 py-2">
-                      <span className="text-sm text-muted-foreground">
-                        {new Date(row.tanggal).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })}
-                      </span>
-                    </td>
-                    <td className="px-3 py-2">
-                      <Input
-                        type="text"
-                        placeholder="Pertemuan ke-"
-                        value={row.pertemuan}
-                        onChange={(e) => updateRow(row.id, 'pertemuan', e.target.value)}
-                        className="h-9 text-sm"
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold text-foreground">Entri Logbook</p>
+                      <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">
+                        {new Date(row.tanggal).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}
+                      </p>
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    onClick={() => removeRow(row.id)}
+                    size="icon"
+                    variant="ghost"
+                    disabled={logbookRows.length === 1}
+                    className="h-9 w-9 rounded-full text-destructive hover:bg-destructive/10 transition-colors"
+                  >
+                    <Trash2 className="w-4.5 h-4.5" />
+                  </Button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+                  {/* Pertemuan */}
+                  <div className="md:col-span-3 space-y-2">
+                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Pertemuan Ke-</Label>
+                    <Input
+                      type="text"
+                      placeholder="Contoh: 1"
+                      value={row.pertemuan}
+                      onChange={(e) => updateRow(row.id, 'pertemuan', e.target.value)}
+                      className="h-11 bg-secondary/30 border-transparent focus:bg-background focus:border-primary/30 transition-all"
+                    />
+                  </div>
+
+                  {/* Kegiatan */}
+                  <div className="md:col-span-9 space-y-2">
+                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Deskripsi Kegiatan</Label>
+                    <Textarea
+                      placeholder="Apa yang dilakukan selama praktikum?"
+                      value={row.kegiatan}
+                      onChange={(e) => updateRow(row.id, 'kegiatan', e.target.value)}
+                      className="min-h-[100px] md:min-h-[80px] bg-secondary/30 border-transparent focus:bg-background focus:border-primary/30 transition-all resize-none"
+                    />
+                  </div>
+
+                  {/* Evaluasi */}
+                  <div className="md:col-span-4 space-y-2">
+                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Evaluasi</Label>
+                    <Textarea
+                      placeholder="Hasil pengamatan/pengukuran"
+                      value={row.evaluasi}
+                      onChange={(e) => updateRow(row.id, 'evaluasi', e.target.value)}
+                      className="min-h-[80px] bg-secondary/30 border-transparent focus:bg-background focus:border-primary/30 transition-all resize-none"
+                    />
+                  </div>
+
+                  {/* Keterangan */}
+                  <div className="md:col-span-4 space-y-2">
+                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Keterangan</Label>
+                    <Textarea
+                      placeholder="Kondisi atau kendala"
+                      value={row.keterangan}
+                      onChange={(e) => updateRow(row.id, 'keterangan', e.target.value)}
+                      className="min-h-[80px] bg-secondary/30 border-transparent focus:bg-background focus:border-primary/30 transition-all resize-none"
+                    />
+                  </div>
+
+                  {/* Solusi */}
+                  <div className="md:col-span-4 space-y-2">
+                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Solusi</Label>
+                    <Textarea
+                      placeholder="Tindakan yang diambil"
+                      value={row.solusi}
+                      onChange={(e) => updateRow(row.id, 'solusi', e.target.value)}
+                      className="min-h-[80px] bg-secondary/30 border-transparent focus:bg-background focus:border-primary/30 transition-all resize-none"
+                    />
+                  </div>
+
+                  {/* Validasi */}
+                  <div className="md:col-span-12 mt-2">
+                    <div className="flex items-center gap-3 p-4 rounded-xl bg-primary/5 border border-primary/10">
+                      <Checkbox
+                        id={`validasi-${row.id}`}
+                        checked={row.validasi}
+                        onCheckedChange={(checked) => updateRow(row.id, 'validasi', checked as boolean)}
+                        className="h-5 w-5 data-[state=checked]:bg-primary"
                       />
-                    </td>
-                    <td className="px-3 py-2">
-                      <Textarea
-                        placeholder="Deskripsi kegiatan"
-                        value={row.kegiatan}
-                        onChange={(e) => updateRow(row.id, 'kegiatan', e.target.value)}
-                        className="min-h-[60px] text-sm resize-none"
-                      />
-                    </td>
-                    <td className="px-3 py-2">
-                      <Textarea
-                        placeholder="Evaluasi"
-                        value={row.evaluasi}
-                        onChange={(e) => updateRow(row.id, 'evaluasi', e.target.value)}
-                        className="min-h-[60px] text-sm resize-none"
-                      />
-                    </td>
-                    <td className="px-3 py-2">
-                      <Textarea
-                        placeholder="Keterangan"
-                        value={row.keterangan}
-                        onChange={(e) => updateRow(row.id, 'keterangan', e.target.value)}
-                        className="min-h-[60px] text-sm resize-none"
-                      />
-                    </td>
-                    <td className="px-3 py-2">
-                      <div className="flex items-center justify-center h-9">
-                        <Checkbox
-                          checked={row.validasi}
-                          onCheckedChange={(checked) => updateRow(row.id, 'validasi', checked as boolean)}
-                          className="h-5 w-5"
-                        />
-                      </div>
-                    </td>
-                    <td className="px-3 py-2 text-center">
-                      <Button
-                        type="button"
-                        onClick={() => removeRow(row.id)}
-                        size="sm"
-                        variant="ghost"
-                        disabled={logbookRows.length === 1}
-                        className="h-8 w-8 p-0 text-destructive hover:text-destructive hover:bg-destructive/10"
+                      <Label 
+                        htmlFor={`validasi-${row.id}`}
+                        className="text-sm font-bold text-foreground cursor-pointer select-none"
                       >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                        Saya menyatakan data di atas adalah benar sesuai kegiatan praktikum yang dilakukan.
+                      </Label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
 
-          <p className="text-xs text-muted-foreground">
-            Isi tabel logbook sesuai dengan kegiatan praktikum yang telah dilakukan.
+          <p className="text-xs text-muted-foreground text-center italic">
+            * Isi logbook sesuai dengan kegiatan praktikum yang telah dilakukan hari ini.
           </p>
         </div>
 

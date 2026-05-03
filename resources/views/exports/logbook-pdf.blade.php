@@ -123,9 +123,10 @@
         .col-no { width: 30px; text-align: center; }
         .col-tanggal { width: 75px; text-align: center; }
         .col-pertemuan { width: 80px; text-align: center; }
-        .col-kegiatan { width: 200px; }
-        .col-evaluasi { width: 150px; }
-        .col-keterangan { width: 150px; }
+        .col-kegiatan { width: 170px; }
+        .col-evaluasi { width: 120px; }
+        .col-keterangan { width: 120px; }
+        .col-solusi { width: 120px; }
         .col-validasi { width: 65px; text-align: center; }
 
         /* ===== FOOTER ===== */
@@ -185,6 +186,7 @@
                 <th class="col-kegiatan">Kegiatan</th>
                 <th class="col-evaluasi">Evaluasi</th>
                 <th class="col-keterangan">Keterangan</th>
+                <th class="col-solusi">Solusi</th>
                 <th class="col-validasi">Validasi</th>
             </tr>
         </thead>
@@ -197,11 +199,12 @@
                 <td class="col-kegiatan">{{ $entry->kegiatan ?? '-' }}</td>
                 <td class="col-evaluasi">{{ $entry->evaluasi ?? '-' }}</td>
                 <td class="col-keterangan">{{ $entry->keterangan ?? '-' }}</td>
+                <td class="col-solusi">{{ $entry->solusi ?? '-' }}</td>
                 <td class="col-validasi">{{ $entry->validasi ?? '-' }}</td>
             </tr>
             @empty
             <tr>
-                <td colspan="7" style="text-align: center; padding: 20px; color: #999;">Tidak ada data logbook.</td>
+                <td colspan="8" style="text-align: center; padding: 20px; color: #999;">Tidak ada data logbook.</td>
             </tr>
             @endforelse
         </tbody>

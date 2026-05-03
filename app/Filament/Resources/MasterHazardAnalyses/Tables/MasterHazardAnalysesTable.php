@@ -18,10 +18,8 @@ class MasterHazardAnalysesTable
                 TextColumn::make('potensi_bahaya')
                     ->searchable(),
                 TextColumn::make('frequensi')
-                    ->numeric()
                     ->sortable(),
                 TextColumn::make('severity')
-                    ->numeric()
                     ->sortable(),
                 TextColumn::make('mitigasi')
                 ->searchable(),

@@ -1,5 +1,5 @@
 import { useToast } from "@spa/hooks/use-toast";
-import { Toast, ToastClose, ToastDescription, ToastProvider, ToastTitle, ToastViewport } from "@spa/components/ui/toast";
+import { Toast, ToastClose, ToastDescription, ToastProvider, ToastTitle, ToastViewport } from "@/Components/ui/toast";
 
 export function Toaster() {
   const { toasts } = useToast();

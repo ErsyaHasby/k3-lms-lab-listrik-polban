@@ -6,10 +6,14 @@ use App\Http\Controllers\Api\PracticumController;
 use App\Http\Controllers\Api\SafetyChecklistController;
 use App\Http\Controllers\Api\PretestController;
 use App\Http\Controllers\Api\LogbookExportController;
+use App\Http\Controllers\Api\ContentController;
 use Illuminate\Support\Facades\Route;
 
 // Public API routes
 Route::prefix('v1')->group(function () {
+    // Landing Content
+    Route::get('/landing-content', [ContentController::class, 'index']);
+
     // Labs
     Route::get('/labs', [LabController::class, 'index']);
     Route::get('/labs/{id}', [LabController::class, 'show']);
@@ -33,8 +37,6 @@ Route::prefix('v1')->group(function () {
     Route::post('/pretest/check-nim', [PretestController::class, 'checkNim']);
     Route::get('/pretest/questions', [PretestController::class, 'questions']);
     Route::post('/pretest/submit', [PretestController::class, 'submit']);
-
-    // Logbook Export
-    Route::post('/logbook/practicums', [LogbookExportController::class, 'practicums']);
-    Route::post('/logbook/export', [LogbookExportController::class, 'export']);
 });
+
+

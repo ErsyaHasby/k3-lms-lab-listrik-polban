@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Button } from "@spa/components/ui/button";
-import { Checkbox } from "@spa/components/ui/checkbox";
+import { Button } from "@/Components/ui/button";
+import { Checkbox } from "@/Components/ui/checkbox";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Progress } from "@spa/components/ui/progress";
+import { Progress } from "@/Components/ui/progress";
 import { safetyChecklistApi } from "@spa/lib/api";
 
 interface ChecklistItem {

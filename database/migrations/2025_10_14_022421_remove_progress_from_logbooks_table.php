@@ -11,9 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('logbooks', function (Blueprint $table) {
-            $table->dropColumn('progress');
-        });
+        if (Schema::hasColumn('logbooks', 'progress')) {
+            Schema::table('logbooks', function (Blueprint $table) {
+                $table->dropColumn('progress');
+            });
+        }
     }
 
     /**

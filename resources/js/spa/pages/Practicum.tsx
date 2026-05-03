@@ -1,25 +1,41 @@
-import { useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { practicumsApi } from "@spa/lib/api";
-import { ArrowLeft } from "lucide-react";
+import { practicumsApi, authApi } from "@spa/lib/api";
+import { ArrowLeft, Loader2 } from "lucide-react";
+import { Navbar } from "@/Components/Navbar";
+import NotFound from "./NotFound";
 import StepperInstructions from "@spa/components/practicum/StepperInstructions";
 import HazardCards from "@spa/components/practicum/HazardCards";
 import RiskAnalysisTable from "@spa/components/practicum/RiskAnalysisTable";
 import EquipmentChecklist from "@spa/components/practicum/EquipmentChecklist";
 import LogbookForm from "@spa/components/practicum/LogbookForm";
-import PretestGate from "@spa/components/practicum/PretestGate";
+import ComponentChecklist from "@spa/components/practicum/ComponentChecklist";
 
-type ViewType = "stepper" | "hazards" | "riskAnalysis" | "checklist" | "logbook";
+type ViewType = "stepper" | "hazards" | "riskAnalysis" | "checklist" | "components" | "logbook";
 
 const Practicum = () => {
   const [currentView, setCurrentView] = useState<ViewType>("stepper");
   const [isVerified, setIsVerified] = useState(false);
   const [studentInfo, setStudentInfo] = useState<{ nim: string; name: string } | null>(null);
+  const [komponenNotes, setKomponenNotes] = useState("");
   const { id } = useParams();
+  const navigate = useNavigate();
 
-  // Fetch practicum data from API
-  const { data: practicumData, isLoading } = useQuery({
+  // Fetch current user
+  const { data: user } = useQuery({
+    queryKey: ['user'],
+    queryFn: authApi.getUser,
+    retry: false,
+  });
+
+  // Inject user to window for the shared Navbar component fallback
+  useEffect(() => {
+    if (user) window.auth = { user };
+  }, [user]);
+
+  // Fetch practicum details
+  const { data: practicumData, isLoading: isPracticumLoading } = useQuery({
     queryKey: ['practicum', id],
     queryFn: () => practicumsApi.getById(id!),
     enabled: !!id,
@@ -27,69 +43,48 @@ const Practicum = () => {
 
   const practicum = practicumData?.data;
 
-  if (isLoading) {
+  // Handle Authorization & Pretest Redirection
+  useEffect(() => {
+    if (isPracticumLoading) return;
+
+    // 1. If guest, store intended URL in cookie and redirect to login
+    if (!user && !isPracticumLoading) {
+      const currentPath = window.location.pathname;
+      document.cookie = `intended_url=${encodeURIComponent(currentPath)}; path=/; max-age=3600`;
+      window.location.href = '/login';
+      return;
+    }
+
+    // 2. If logged in but not passed pretest, redirect to pretest page
+    if (user && !user.has_completed_pretest) {
+      navigate(`/pretest?nim=${user.nim_nip}&name=${encodeURIComponent(user.name)}&redirect=/practicum/${id}`);
+      return;
+    }
+
+    // 3. If everything ok, set info and allow access
+    if (user) {
+      setStudentInfo({ nim: user.nim_nip, name: user.name });
+      setIsVerified(true);
+    }
+  }, [user, isPracticumLoading, id, navigate]);
+
+  if (isPracticumLoading || !user || !isVerified) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <p className="text-muted-foreground">Memuat data praktikum...</p>
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center space-y-4">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p className="text-sm text-muted-foreground animate-pulse">Memverifikasi akses...</p>
       </div>
     );
   }
 
-  if (!practicum) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <p className="text-muted-foreground">Praktikum tidak ditemukan</p>
-      </div>
-    );
-  }
-
-  // Show PretestGate if not yet verified
-  if (!isVerified) {
-    return (
-      <PretestGate
-        practicumId={id!}
-        onVerified={(student) => {
-          setStudentInfo(student);
-          setIsVerified(true);
-        }}
-      />
-    );
-  }
+  if (!practicum) return <NotFound />;
 
   return (
-    <div className="min-h-screen bg-background font-sans">
-      {/* Navbar Minimalist */}
-      <nav className="sticky top-0 z-50 bg-background/95 backdrop-blur-xl border-b border-border shadow-sm">
-        <div className="container mx-auto max-w-5xl px-4">
-          <div className="flex items-center justify-between h-16">
-            
-            {/* Kiri: Logo JTE */}
-            <Link to="/" className="flex items-center space-x-3 group">
-               <img
-                src="/images/LOGO_JTE.png"
-                alt="Logo JTE"
-                className="w-auto h-10 md:h-12 object-contain group-hover:scale-105 transition-transform"
-              />
-              <span className="hidden sm:inline font-bold text-sm md:text-base text-foreground tracking-tight group-hover:text-primary transition-colors">
-                Department Of Electrical Engineering
-              </span>
-            </Link>
-
-            {/* Kanan: Logo Polban */}
-            <div className="flex items-center gap-3">
-              <img
-                src="/images/MASTER-LOGO-POLBAN.png"
-                alt="Logo Polban"
-                className="w-8 h-8 md:w-10 md:h-10 object-contain"
-              />
-            </div>
-
-          </div>
-        </div>
-      </nav>
+    <div className="min-h-screen bg-background font-sans text-foreground">
+      <Navbar isSPA />
 
       {/* Main Content Area */}
-      <main className="pt-6 md:pt-10 pb-16 min-h-[calc(100vh-80px)]">
+      <main className="pt-24 md:pt-32 pb-16 min-h-[calc(100vh-80px)]">
         <div className="container mx-auto px-4 max-w-5xl">
           <div className="mb-8 md:mb-10">
             {/* Elegant Breadcrumb */}
@@ -129,7 +124,7 @@ const Practicum = () => {
             </div>
           </div>
 
-          <div className={`mt-8 transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 ${currentView === "riskAnalysis" || currentView === "checklist" || currentView === "logbook" ? "" : ""}`}>
+          <div className={`mt-8 transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 ${currentView === "riskAnalysis" || currentView === "checklist" || currentView === "components" || currentView === "logbook" ? "" : ""}`}>
             {currentView === "stepper" && (
               <StepperInstructions
                 instructions={practicum.master_instructions || []}
@@ -155,12 +150,28 @@ const Practicum = () => {
             {currentView === "checklist" && (
               <EquipmentChecklist
                 items={practicum.master_items || []}
-                onContinue={() => setCurrentView("logbook")}
+                onContinue={() => setCurrentView("components")}
+              />
+            )}
+
+            {currentView === "components" && (
+              <ComponentChecklist
+                items={practicum.master_components || []}
+                onContinue={(notes) => {
+                  setKomponenNotes(notes);
+                  setCurrentView("logbook");
+                }}
               />
             )}
 
             {currentView === "logbook" && (
-              <LogbookForm practicumId={id!} practicumTitle={practicum.title} studentNim={studentInfo?.nim} studentName={studentInfo?.name} />
+              <LogbookForm 
+                practicumId={id!} 
+                practicumTitle={practicum.title} 
+                studentNim={studentInfo?.nim} 
+                studentName={studentInfo?.name}
+                keteranganKomponen={komponenNotes}
+              />
             )}
           </div>
         </div>

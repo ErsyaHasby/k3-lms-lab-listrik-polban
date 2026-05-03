@@ -22,6 +22,8 @@ class LabResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHomeModern;
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Laboratorium';
+
     protected static ?string $recordTitleAttribute = 'name';
 
     public static function form(Schema $schema): Schema

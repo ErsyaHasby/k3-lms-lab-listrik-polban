@@ -19,8 +19,6 @@ class LabsTable
             ->columns([
                 TextColumn::make('name')
                     ->searchable(),
-                TextColumn::make('location')
-                    ->searchable(),
                 ImageColumn::make('qr_code')
                     ->label('QR Code')
                     ->square()

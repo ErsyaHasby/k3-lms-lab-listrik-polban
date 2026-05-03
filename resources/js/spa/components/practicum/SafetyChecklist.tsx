@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Button } from "@spa/components/ui/button";
-import { Checkbox } from "@spa/components/ui/checkbox";
+import { Button } from "@/Components/ui/button";
+import { Checkbox } from "@/Components/ui/checkbox";
 import { safetyChecklistApi } from "@spa/lib/api";
 import { ShieldCheck } from "lucide-react";
 

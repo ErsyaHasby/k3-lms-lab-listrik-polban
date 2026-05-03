@@ -27,11 +27,22 @@ class AuthenticatedSessionController extends Controller
     /**
      * Handle an incoming authentication request.
      */
-    public function store(LoginRequest $request): RedirectResponse
+    public function store(LoginRequest $request): \Symfony\Component\HttpFoundation\Response
     {
         $request->authenticate();
 
         $request->session()->regenerate();
+        
+        // Handle cookie-based explicit redirect from SPA
+        if ($request->hasCookie('intended_url')) {
+            $intended = urldecode($request->cookie('intended_url'));
+            \Illuminate\Support\Facades\Cookie::queue(\Illuminate\Support\Facades\Cookie::forget('intended_url'));
+            return \Inertia\Inertia::location(url($intended));
+        }
+
+        if (Auth::user()->role === 'admin') {
+            return Inertia::location(url('/admin'));
+        }
 
         return redirect()->intended(route('dashboard', absolute: false));
     }
@@ -39,13 +50,17 @@ class AuthenticatedSessionController extends Controller
     /**
      * Destroy an authenticated session.
      */
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request): \Symfony\Component\HttpFoundation\Response
     {
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
 
         $request->session()->regenerateToken();
+
+        if ($request->header('X-Inertia')) {
+            return Inertia::location('/');
+        }
 
         return redirect('/');
     }

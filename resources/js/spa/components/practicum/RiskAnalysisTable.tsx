@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button } from "@spa/components/ui/button";
+import { Button } from "@/Components/ui/button";
 import {
   Table,
   TableBody,
@@ -7,7 +7,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@spa/components/ui/table";
+} from "@/Components/ui/table";
 import { AlertTriangle, ChevronLeft, ChevronRight } from "lucide-react";
 
 interface HazardAnalysis {
@@ -27,6 +27,7 @@ interface RiskAnalysisTableProps {
 
 const RiskAnalysisTable = ({ hazardAnalyses, onContinue }: RiskAnalysisTableProps) => {
   const [currentPage, setCurrentPage] = useState(1);
+  const [visitedPages, setVisitedPages] = useState<Set<number>>(new Set([1]));
   const itemsPerPage = 6;
 
   if (hazardAnalyses.length === 0) {
@@ -49,78 +50,37 @@ const RiskAnalysisTable = ({ hazardAnalyses, onContinue }: RiskAnalysisTableProp
   };
 
   const handleNextPage = () => {
-    setCurrentPage((prev) => Math.min(prev + 1, totalPages));
+    setCurrentPage((prev) => {
+      const next = Math.min(prev + 1, totalPages);
+      setVisitedPages((s) => new Set([...s, next]));
+      return next;
+    });
   };
 
-const getRiskLevel = (likelihood, severity) => {
-  // Konversi Likelihood huruf ke indeks kolom (0-4)
-  // A=0, B=1, C=2, D=3, E=4
-  const likelihoodMap = {
-    'A': 0, 'a': 0,
-    'B': 1, 'b': 1,
-    'C': 2, 'c': 2,
-    'D': 3, 'd': 3,
-    'E': 4, 'e': 4
+  const handlePageSelect = (page: number) => {
+    setCurrentPage(page);
+    setVisitedPages((s) => new Set([...s, page]));
   };
 
-  // Konversi Severity ke indeks baris (0-4)
-  // 1=0, 2=1, 3=2, 4=3, 5=4
-  const s = typeof severity === 'number' ? severity : parseInt(severity);
-  const l = likelihoodMap[likelihood];
+  const allPagesVisited = visitedPages.size >= totalPages;
 
-  if (l === undefined || s < 1 || s > 5) return 'UNKNOWN';
+  const getRiskLevel = (likelihood: number, severity: number) => {
+    return likelihood * severity;
+  };
 
-  // Matriks berdasarkan tabel di atas
-  // Baris = Severity (1-5), Kolom = Likelihood (A-E)
-  const matrix = [
-    // Severity 1
-    ['L', 'L', 'L', 'L', 'M'],
-    // Severity 2
-    ['L', 'L', 'M', 'M', 'M'],
-    // Severity 3
-    ['M', 'M', 'H', 'H', 'H'],
-    // Severity 4
-    ['H', 'H', 'H', 'V', 'V'],
-    // Severity 5
-    ['H', 'V', 'V', 'E', 'E']
-  ];
+  const getRiskColorClass = (likelihood: number, severity: number) => {
+    const score = getRiskLevel(likelihood, severity);
+    if (score >= 15) return "bg-red-100 text-red-700 border-red-200";
+    if (score >= 8) return "bg-amber-100 text-amber-700 border-amber-200";
+    return "bg-green-100 text-green-700 border-green-200";
+  };
 
-  return matrix[s - 1][l];
-};
-
-// Fungsi untuk mendapatkan warna CSS
-const getRiskColorClass = (likelihood, severity) => {
-  const level = getRiskLevel(likelihood, severity);
-
-  switch(level) {
-    case 'L':
-      return 'bg-green-100 text-green-800 border-green-300'; // Hijau (Low)
-    case 'M':
-      return 'bg-yellow-100 text-yellow-800 border-yellow-300'; // Kuning/Oranye (Medium)
-    case 'H':
-      return 'bg-red-100 text-red-800 border-red-300'; // Merah (High)
-    case 'V':
-      return 'bg-red-300 text-red-900 border-red-500'; // Merah Tua (Very High)
-    case 'E':
-      return 'bg-red-700 text-white border-red-800'; // Merah Sangat Tua (Extreme)
-    default:
-      return 'bg-gray-100 text-gray-800 border-gray-300';
-  }
-};
-
-// Fungsi untuk mendapatkan label risiko
-const getRiskLabelText = (likelihood, severity) => {
-  const level = getRiskLevel(likelihood, severity);
-
-  switch(level) {
-    case 'L': return 'Low';
-    case 'M': return 'Medium';
-    case 'H': return 'High';
-    case 'V': return 'Very High';
-    case 'E': return 'Extreme';
-    default: return '-';
-  }
-};
+  const getRiskLabelText = (likelihood: number, severity: number) => {
+    const score = getRiskLevel(likelihood, severity);
+    if (score >= 15) return "HIGH RISK";
+    if (score >= 8) return "MODERATE";
+    return "LOW RISK";
+  };
 
   return (
     <div className="space-y-6 w-full">
@@ -132,13 +92,18 @@ const getRiskLabelText = (likelihood, severity) => {
         <p className="text-muted-foreground max-w-2xl mx-auto">
           Tabel analisis risiko menunjukkan tingkat bahaya, probabilitas kejadian, dan mitigasi yang diperlukan untuk setiap potensi bahaya di laboratorium
         </p>
+        {totalPages > 1 && !allPagesVisited && (
+          <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-amber-500/10 text-amber-600 rounded-full text-xs font-bold border border-amber-500/20 animate-pulse">
+            <AlertTriangle className="w-3.5 h-3.5" />
+            Harap periksa seluruh halaman analisis ({visitedPages.size}/{totalPages}) sebelum melanjutkan
+          </div>
+        )}
       </div>
 
       <div className="bg-card rounded-xl border border-border/50 shadow-sm p-4 md:p-8 min-h-[400px]">
+        {/* ... (Rating Risiko section same) */}
         <div className="mb-6 p-5 bg-secondary/30 rounded-xl border border-border/50 shadow-sm">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            
-            {/* Rating Risiko */}
             <div className="space-y-2">
               <h3 className="font-bold text-xs uppercase tracking-widest text-primary mb-3">Tingkat Risiko (Rating)</h3>
               <ul className="text-xs text-muted-foreground space-y-2 font-medium">
@@ -151,7 +116,6 @@ const getRiskLabelText = (likelihood, severity) => {
               </ul>
             </div>
 
-            {/* Tingkat Kemungkinan */}
             <div className="space-y-2">
               <h3 className="font-bold text-xs uppercase tracking-widest text-primary mb-3">Kemungkinan (Likelihood / L)</h3>
               <ul className="text-xs text-muted-foreground space-y-1.5 font-medium">
@@ -163,7 +127,6 @@ const getRiskLabelText = (likelihood, severity) => {
               </ul>
             </div>
 
-            {/* Tingkat Dampak */}
             <div className="space-y-2">
               <h3 className="font-bold text-xs uppercase tracking-widest text-primary mb-3">Dampak (Severity / S)</h3>
               <ul className="text-xs text-muted-foreground space-y-1.5 font-medium">
@@ -174,11 +137,10 @@ const getRiskLabelText = (likelihood, severity) => {
                 <li><b>5</b> = Sangat Signifikan</li>
               </ul>
             </div>
-
           </div>
         </div>
 
-        {/* Desktop View: Table */}
+        {/* Desktop View Table */}
         <div className="hidden md:block overflow-x-auto">
           <Table>
             <TableHeader>
@@ -192,14 +154,11 @@ const getRiskLabelText = (likelihood, severity) => {
             </TableHeader>
             <TableBody>
               {currentData.map((analysis, index) => {
-                const hazardName = analysis.potensi_bahaya || '-';
-                const mitigationText = analysis.mitigasi || '-';
                 const likelihood = analysis.frequensi; 
                 const severity = analysis.severity;     
-                
                 return (
                   <TableRow key={analysis.id || index}>
-                    <TableCell className="font-medium leading-relaxed">{hazardName}</TableCell>
+                    <TableCell className="font-medium leading-relaxed">{analysis.potensi_bahaya || '-'}</TableCell>
                     <TableCell className="text-center font-medium">{likelihood || '-'}</TableCell>
                     <TableCell className="text-center font-medium">{severity || '-'}</TableCell>
                     <TableCell className="text-center">
@@ -207,7 +166,7 @@ const getRiskLabelText = (likelihood, severity) => {
                         {getRiskLabelText(likelihood, severity)}
                       </span>
                     </TableCell>
-                    <TableCell className="text-sm leading-relaxed text-muted-foreground">{mitigationText}</TableCell>
+                    <TableCell className="text-sm leading-relaxed text-muted-foreground">{analysis.mitigasi || '-'}</TableCell>
                   </TableRow>
                 );
               })}
@@ -215,72 +174,63 @@ const getRiskLabelText = (likelihood, severity) => {
           </Table>
         </div>
 
-        {/* Mobile View: Cards */}
+        {/* Mobile View Cards */}
         <div className="md:hidden flex flex-col space-y-4">
-          {currentData.map((analysis, index) => {
-            const hazardName = analysis.potensi_bahaya || '-';
-            const mitigationText = analysis.mitigasi || '-';
-            const likelihood = analysis.frequensi; 
-            const severity = analysis.severity;     
-            
-            return (
-              <div key={analysis.id || index} className="bg-background rounded-xl border border-border/60 p-5 shadow-sm space-y-4 flex flex-col">
+          {currentData.map((analysis, index) => (
+            <div key={analysis.id || index} className="bg-background rounded-xl border border-border/60 p-5 shadow-sm space-y-4 flex flex-col">
+              <div>
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-1.5">Potensi Bahaya</p>
+                <h4 className="font-semibold text-foreground text-sm leading-snug">{analysis.potensi_bahaya || '-'}</h4>
+              </div>
+              <div className="grid grid-cols-2 gap-3 bg-secondary/30 p-3 rounded-lg border border-border/40">
                 <div>
-                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-1.5">Potensi Bahaya</p>
-                  <h4 className="font-semibold text-foreground text-sm leading-snug">{hazardName}</h4>
+                  <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">Likelihood</p>
+                  <p className="font-bold text-foreground">{analysis.frequensi || '-'}</p>
                 </div>
-                
-                <div className="grid grid-cols-2 gap-3 bg-secondary/30 p-3 rounded-lg border border-border/40">
-                  <div>
-                    <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">Likelihood</p>
-                    <p className="font-bold text-foreground">{likelihood || '-'}</p>
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">Severity</p>
-                    <p className="font-bold text-foreground">{severity || '-'}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Priority</p>
-                  <span className={`px-3 py-1 rounded-full text-xs font-bold border ${getRiskColorClass(likelihood, severity)} shadow-sm`}>
-                    {getRiskLabelText(likelihood, severity)}
-                  </span>
-                </div>
-
-                <div className="pt-4 border-t border-border/50">
-                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-2">Pengendalian Risiko</p>
-                  <p className="text-sm text-foreground leading-relaxed">{mitigationText}</p>
+                <div>
+                  <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">Severity</p>
+                  <p className="font-bold text-foreground">{analysis.severity || '-'}</p>
                 </div>
               </div>
-            );
-          })}
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Priority</p>
+                <span className={`px-3 py-1 rounded-full text-xs font-bold border ${getRiskColorClass(analysis.frequensi, analysis.severity)} shadow-sm`}>
+                  {getRiskLabelText(analysis.frequensi, analysis.severity)}
+                </span>
+              </div>
+              <div className="pt-4 border-t border-border/50">
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-2">Pengendalian Risiko</p>
+                <p className="text-sm text-foreground leading-relaxed">{analysis.mitigasi || '-'}</p>
+              </div>
+            </div>
+          ))}
         </div>
 
         {/* Pagination Controls */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between mt-4 pt-4 border-t">
-            <p className="text-sm text-muted-foreground">
+          <div className="flex flex-col md:flex-row items-center justify-between mt-8 pt-6 border-t gap-4">
+            <p className="text-sm text-muted-foreground font-medium">
               Menampilkan {startIndex + 1}-{Math.min(endIndex, hazardAnalyses.length)} dari {hazardAnalyses.length} data
             </p>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-center gap-2">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={handlePrevPage}
                 disabled={currentPage === 1}
+                className="h-9 px-4 rounded-lg"
               >
                 <ChevronLeft className="w-4 h-4 mr-1" />
                 Sebelumnya
               </Button>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5">
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
                   <Button
                     key={page}
                     variant={currentPage === page ? "default" : "outline"}
                     size="sm"
-                    onClick={() => setCurrentPage(page)}
-                    className="min-w-[40px]"
+                    onClick={() => handlePageSelect(page)}
+                    className={`h-9 w-9 p-0 rounded-lg transition-all ${visitedPages.has(page) ? 'border-primary/30' : ''}`}
                   >
                     {page}
                   </Button>
@@ -291,6 +241,7 @@ const getRiskLabelText = (likelihood, severity) => {
                 size="sm"
                 onClick={handleNextPage}
                 disabled={currentPage === totalPages}
+                className="h-9 px-4 rounded-lg"
               >
                 Selanjutnya
                 <ChevronRight className="w-4 h-4 ml-1" />
@@ -305,19 +256,33 @@ const getRiskLabelText = (likelihood, severity) => {
           <AlertTriangle className="w-5 h-5 text-primary" />
           Catatan Penting
         </h3>
-        <p className="text-sm text-muted-foreground">
-            Hierarki Pengendalian Risiko berdasarkan OHSAS 18001: Eliminasi =
-            Menghilangkan sumber bahaya sepenuhnya, Substitusi = Mengganti dengan alternatif yang
-            lebih aman, Perancangan = Modifikasi desain atau rekayasa teknik, Administrasi =
-            Pengendalian melalui prosedur dan peraturan kerja, APD = Alat Pelindung Diri sebagai
-            lapisan perlindungan terakhir
+        <p className="text-sm text-muted-foreground leading-relaxed">
+            Hierarki Pengendalian Risiko berdasarkan OHSAS 18001: <b>Eliminasi</b> =
+            Menghilangkan sumber bahaya sepenuhnya, <b>Substitusi</b> = Mengganti dengan alternatif yang
+            lebih aman, <b>Perancangan</b> = Modifikasi desain atau rekayasa teknik, <b>Administrasi</b> =
+            Pengendalian melalui prosedur dan peraturan kerja, <b>APD</b> = Alat Pelindung Diri sebagai
+            lapisan perlindungan terakhir.
         </p>
       </div>
 
-      <div className="flex justify-center pt-4">
-        <Button onClick={onContinue} size="lg" className="min-w-[200px]">
-          Lanjutkan ke Checklist Peralatan
+      <div className="flex flex-col items-center gap-4 pt-6">
+        <Button 
+          onClick={currentPage < totalPages ? handleNextPage : onContinue} 
+          size="lg" 
+          disabled={currentPage === totalPages && !allPagesVisited}
+          className="min-w-[280px] h-12 text-base font-bold shadow-xl shadow-primary/20 rounded-xl"
+        >
+          {currentPage < totalPages 
+            ? "Lihat Halaman Berikutnya" 
+            : allPagesVisited 
+              ? "Lanjutkan ke Checklist Peralatan" 
+              : `Lihat Semua Halaman (${visitedPages.size}/${totalPages})`}
         </Button>
+        {currentPage === totalPages && !allPagesVisited && totalPages > 1 && (
+          <p className="text-xs text-red-500 font-medium italic animate-pulse">
+            * Anda melewatkan beberapa halaman. Silakan periksa kembali halaman sebelumnya.
+          </p>
+        )}
       </div>
     </div>
   );

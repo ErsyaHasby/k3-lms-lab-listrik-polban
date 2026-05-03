@@ -29,10 +29,22 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+        
+        if ($user) {
+            // Safely load and append only if user exists
+            if ($user->role === 'student' && (!$user->jurusan_id || !$user->program_studi_id || !$user->angkatan)) {
+                $user->syncStudentProfileData();
+            }
+            
+            $user->load(['jurusan', 'programStudi']);
+            $user->append(['logbook_count', 'recent_logbooks']);
+        }
+
         return [
             ...parent::share($request),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user,
             ],
         ];
     }

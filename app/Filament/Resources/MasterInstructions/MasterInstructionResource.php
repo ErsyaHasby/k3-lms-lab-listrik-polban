@@ -22,6 +22,8 @@ class MasterInstructionResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedQueueList;
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Master K3';
+
     protected static ?string $recordTitleAttribute = 'text';
 
     public static function form(Schema $schema): Schema

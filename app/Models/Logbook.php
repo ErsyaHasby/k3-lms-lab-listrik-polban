@@ -12,6 +12,7 @@ class Logbook extends Model
         'practicum_id',
         'student_name',
         'student_nim',
+        'keterangan_komponen',
     ];
 
     public function practicum(): BelongsTo
@@ -22,5 +23,10 @@ class Logbook extends Model
     public function entries(): HasMany
     {
         return $this->hasMany(LogbookEntry::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'student_nim', 'nim_nip');
     }
 }

@@ -1,18 +1,36 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Beaker, FlaskConical, Microscope, Shield, BookOpen, CheckCircle2, QrCode, FileText, Download } from "lucide-react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Navbar } from "@/Components/Navbar";
+import { Beaker, FlaskConical, Microscope, Shield, BookOpen, CheckCircle2, FileText, Download, Users, ChevronRight, Zap, Lock } from "lucide-react";
+import { Badge } from "@spa/components/ui/badge";
 import { Button } from "@spa/components/ui/button";
-import QRScanner from "@spa/components/QRScanner";
 import DarkVeil from "@spa/components/backgrounds/DarkVeil";
 import ExportLogbookModal from "@spa/components/ExportLogbookModal";
-import { labsApi, practicumsApi } from "@spa/lib/api";
+import { authApi, labsApi, practicumsApi, contentApi } from "@spa/lib/api";
 import { useQuery } from "@tanstack/react-query";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@spa/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "@spa/components/ui/avatar";
+import { LogOut, Settings, LayoutDashboard } from "lucide-react";
 
 const iconMap: Record<string, any> = {
   Beaker,
   FlaskConical,
   Microscope,
   Shield,
+  BookOpen,
+  CheckCircle2,
+  FileText,
+  Download,
+  Users,
+  Zap,
+  Lock,
 };
 
 const features = [
@@ -58,8 +76,8 @@ const safetyVideos = [
 const howItWorksSteps = [
   {
     step: "01",
-    title: "Pindai QR di laboratorium",
-    description: "Gunakan kamera ponsel untuk memindai QR di pintu lab atau meja praktikum.",
+    title: "Pilih laboratorium",
+    description: "Pilih laboratorium tujuan Anda dari daftar yang tersedia di sistem.",
   },
   {
     step: "02",
@@ -73,22 +91,54 @@ const howItWorksSteps = [
   },
 ];
 
+
+
 const Labs = () => {
-  const [showQRScanner, setShowQRScanner] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
+  // Fetch current user
+  const { data: userData } = useQuery({
+    queryKey: ['user'],
+    queryFn: authApi.getUser,
+    retry: false,
+  });
+
+  const user = userData;
+
+  // Handle post-login export redirect
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 24);
-    };
+    if (searchParams.get('export') === '1' && user) {
+      setShowExportModal(true);
+      // Clean up URL parameter
+      const newParams = new URLSearchParams(searchParams);
+      newParams.delete('export');
+      setSearchParams(newParams, { replace: true });
+    }
+  }, [searchParams, !!user, setSearchParams]);
+  // Inject user to window for the shared Navbar component fallback
+  useEffect(() => {
+    if (user) window.auth = { user };
+  }, [user]);
 
-    window.addEventListener("scroll", handleScroll);
-    handleScroll();
-
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  const handleLogout = () => {
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '/logout';
+    
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+    if (csrfToken) {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = '_token';
+      input.value = csrfToken;
+      form.appendChild(input);
+    }
+    
+    document.body.appendChild(form);
+    form.submit();
+  };
 
   // Fetch labs from API
   const { data: labsData, isLoading, error } = useQuery({
@@ -105,6 +155,22 @@ const Labs = () => {
   const labs = labsData?.data || [];
   const randomPracticums = randomPracticumsData?.data || [];
 
+  // Fetch landing content
+  const { data: landingContent } = useQuery({
+    queryKey: ['landing-content'],
+    queryFn: contentApi.getLandingContent,
+    retry: false,
+  });
+
+  const dynamicFeatures = landingContent?.features?.length > 0 
+    ? landingContent.features.map((f: any) => ({ ...f, icon: iconMap[f.icon] || Shield }))
+    : features;
+
+  const dynamicVideos = landingContent?.videos?.length > 0 ? landingContent.videos : safetyVideos;
+  const dynamicSteps = landingContent?.steps?.length > 0 ? landingContent.steps : howItWorksSteps;
+  const dynamicFiles = landingContent?.files || [];
+  const dynamicSettings = landingContent?.settings || {};
+
   const totalLabs = labs.length;
   const totalPracticumsPreview = randomPracticums.length;
 
@@ -112,7 +178,7 @@ const Labs = () => {
   const displayedLabs = labs.slice(0, 6);
   const displayedPracticums = randomPracticums.slice(0, 6);
   const nextPracticum = displayedPracticums[0];
-  const [featuredVideo, ...otherVideos] = safetyVideos;
+  const [featuredVideo, ...otherVideos] = dynamicVideos;
 
   const scrollToId = (id: string) => {
     const el = document.getElementById(id);
@@ -121,99 +187,10 @@ const Labs = () => {
     }
   };
 
-  const handleQRScanSuccess = (decodedText: string) => {
-    console.log("QR Code scanned:", decodedText);
-
-    // Cek apakah QR mengarah ke halaman praktikum
-    const practicumMatch = decodedText.match(/\/practicum\/(\d+)/);
-    if (practicumMatch) {
-      const practicumId = practicumMatch[1];
-      navigate(`/practicum/${practicumId}`);
-      return;
-    }
-
-    // Atau ke halaman lab
-    const labMatch = decodedText.match(/\/lab\/(\d+)/);
-    if (labMatch) {
-      const labId = labMatch[1];
-      navigate(`/lab/${labId}`);
-    }
-  };
-
   return (
     <div className="min-h-screen bg-background scroll-smooth font-sans text-foreground">
-      {/* Navbar */}
-      <nav
-        className={`fixed top-0 z-50 w-full transition-all duration-300 ${isScrolled
-          ? "bg-background/95 backdrop-blur-xl border-b border-border shadow-sm"
-          : "bg-transparent border-transparent"
-          }`}
-      >
-        <div className="container mx-auto max-w-7xl px-4">
-          <div className="flex items-center justify-between h-16">
-            <Link to="/" className="flex items-center space-x-3">
-              <img
-                src="/images/LOGO_JTE.png"
-                alt="Logo JTE"
-                className="w-auto h-10 md:h-20 object-contain"
-              />
-              <span
-                className={`font-semibold text-base md:text-lg tracking-tight transition-colors ${isScrolled ? "text-foreground" : "text-foreground"
-                  }`}
-              >
-                Department Of Electrical Engineering
-              </span>
-            </Link>
+      <Navbar isSPA onScrollToId={scrollToId} />
 
-            <div className="hidden md:flex items-center gap-8 text-xs md:text-sm font-medium">
-              <button
-                type="button"
-                onClick={() => scrollToId("hero")}
-                className="text-muted-foreground hover:text-primary transition-colors"
-              >
-                Beranda
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToId("how-it-works")}
-                className="text-muted-foreground hover:text-primary transition-colors"
-              >
-                Cara Kerja
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToId("labs")}
-                className="text-muted-foreground hover:text-primary transition-colors"
-              >
-                Laboratorium
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToId("videos")}
-                className="text-muted-foreground hover:text-primary transition-colors"
-              >
-                Video Safety
-              </button>
-            </div>
-
-            <div className="flex items-center gap-5">
-              <img
-                src="/images/MASTER-LOGO-POLBAN.png"
-                alt="Logo Polban"
-                className="w-10 h-10 object-contain hidden sm:block"
-              />
-              <Button
-                size="sm"
-                className="hidden sm:flex bg-primary text-white hover:bg-primary/90 shadow-lg shadow-primary/20"
-                onClick={() => setShowExportModal(true)}
-              >
-                <Download className="mr-2 w-4 h-4" />
-                Ekspor Logbook
-              </Button>
-            </div>
-          </div>
-        </div>
-      </nav>
 
       {/* Hero Section — K3/Index.tsx style */}
       <header id="hero" className="relative isolate overflow-hidden min-h-screen flex items-center justify-center pt-16 md:pt-0">
@@ -227,124 +204,137 @@ const Labs = () => {
           <div className="grid md:grid-cols-2 gap-10 lg:gap-16 items-center">
             <div className="space-y-8">
               {/* Badge */}
-              <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-xs font-medium text-primary border border-primary/20">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-                </span>
-                Sistem K3 Terintegrasi
+              <div className="flex justify-center md:justify-start mt-10 md:mt-0">
+                <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-xs font-medium text-primary border border-primary/20">
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                  </span>
+                  {dynamicSettings.hero_badge || "Sistem K3 Terintegrasi"}
+                </div>
               </div>
 
               {/* Title */}
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-foreground leading-[1.1]">
-                Keselamatan Anda <br />
+                {dynamicSettings.hero_title_1 || "Keselamatan Anda"} <br />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-primary/70">
-                  Prioritas Utama Kami
+                  {dynamicSettings.hero_title_2 || "Prioritas Utama Kami"}
                 </span>
               </h1>
 
               {/* Description */}
               <p className="text-lg text-muted-foreground leading-relaxed max-w-lg">
-                Platform digital untuk memastikan setiap prosedur praktikum di laboratorium dilakukan dengan aman, terstandarisasi, dan tercatat.
+                {dynamicSettings.hero_description || "Platform digital untuk memastikan setiap prosedur praktikum di laboratorium dilakukan dengan aman, terstandarisasi, dan tercatat."}
               </p>
 
               {/* Buttons */}
-              <div className="flex flex-wrap gap-4">
+              <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 mt-6 md:mt-0">
                 <Button
                   size="lg"
-                  onClick={() => setShowQRScanner(true)}
-                  className="bg-primary text-white hover:bg-primary/90 shadow-lg shadow-primary/20"
+                  onClick={() => {
+                    if (!user) {
+                      // Set intended URL for post-login redirect
+                      document.cookie = `intended_url=${encodeURIComponent('/?export=1')}; path=/; max-age=3600`;
+                      window.location.href = '/login';
+                      return;
+                    }
+                    setShowExportModal(true);
+                  }}
+                  className="bg-primary text-white hover:bg-primary/90 shadow-lg shadow-primary/20 px-8 w-full sm:w-auto"
                 >
-                  <QrCode className="mr-2 w-5 h-5" />
-                  Pindai QR Code
+                  <Download className="mr-2 w-5 h-5" />
+                  Ekspor Logbook
                 </Button>
                 <Button
                   size="lg"
                   variant="outline"
-                  className="border-input bg-background hover:bg-accent hover:text-accent-foreground"
+                  className="border-input bg-background hover:bg-accent hover:text-accent-foreground px-8 w-full sm:w-auto"
                   onClick={() => scrollToId("labs")}
                 >
+                  <Microscope className="mr-2 w-5 h-5" />
                   Jelajahi Lab
                 </Button>
               </div>
-
-              {/* Download Dokumen K3 */}
-              <div className="flex flex-col sm:flex-row gap-3">
-                <a
-                  href="/images/SOP_Praktikum_Lab_Instalasi.pdf"
-                  download="SOP_Praktikum_Lab_Instalasi.pdf"
-                  className="inline-flex"
-                >
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="border-input text-muted-foreground hover:text-foreground"
-                  >
-                    <FileText className="mr-2 w-4 h-4" />
-                    Download SOP Praktikum
-                  </Button>
-                </a>
-                <a
-                  href="/images/WorkPermit_Lab_Listrik_Polban.pdf"
-                  download="WorkPermit_Lab_Listrik_Polban.pdf"
-                  className="inline-flex"
-                >
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="border-input text-muted-foreground hover:text-foreground"
-                  >
-                    <Download className="mr-2 w-4 h-4" />
-                    Download Work Permit
-                  </Button>
-                </a>
-              </div>
             </div>
 
-            {/* Right Side — Floating Card (K3/Index.tsx style) */}
+            {/* Right Side — Document Downloads */}
             <div className="relative mt-8 md:mt-0 lg:pl-10">
               <div className="relative w-full max-w-md ml-auto">
-                <div className="rounded-3xl bg-card border border-border/50 backdrop-blur-sm p-8 shadow-xl relative z-10">
-                  <p className="text-xs font-bold tracking-widest text-primary uppercase mb-4">
-                    Alur Praktikum
+                <div className="rounded-[2.5rem] bg-card border border-border/50 backdrop-blur-xl p-10 shadow-2xl relative z-10 overflow-hidden">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+                  
+                  <p className="text-xs font-bold tracking-[0.2em] text-primary uppercase mb-6">
+                    Dokumen K3
                   </p>
-                  <h3 className="text-xl font-semibold text-foreground mb-6">
-                    Mulai dengan 3 Langkah Aman
+                  <h3 className="text-2xl font-bold text-foreground mb-8 leading-tight">
+                    Panduan & <br />Izin Kerja Resmi
                   </h3>
 
-                  <ul className="space-y-6">
-                    {[
-                      "Pindai QR di meja praktikum",
-                      "Baca & pahami instruksi K3",
-                      "Isi Logbook & mulai praktek"
-                    ].map((step, idx) => (
-                      <li key={idx} className="flex items-start gap-4">
-                        <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">
-                          {idx + 1}
-                        </div>
-                        <span className="text-muted-foreground pt-1">{step}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <div className="space-y-4">
+                    {dynamicFiles.length > 0 ? (
+                      dynamicFiles.map((file: any) => (
+                        <a
+                          key={file.id}
+                          href={file.path.startsWith('http') ? file.path : `/storage/${file.path}`}
+                          download={file.filename || file.title}
+                          className="block group"
+                        >
+                          <div className="flex items-center gap-4 p-4 rounded-2xl bg-secondary/50 border border-border/50 hover:bg-primary/5 hover:border-primary/20 transition-all duration-300">
+                            <div className="w-12 h-12 rounded-xl bg-white dark:bg-gray-800 flex items-center justify-center text-primary shadow-sm group-hover:scale-110 transition-transform">
+                              <FileText className="w-6 h-6" />
+                            </div>
+                            <div className="flex-1">
+                              <p className="text-sm font-bold text-foreground">{file.title}</p>
+                              <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-0.5">{file.category || 'Download PDF'}</p>
+                            </div>
+                            <Download className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                          </div>
+                        </a>
+                      ))
+                    ) : (
+                      <>
+                        <a
+                          href="/images/SOP_Praktikum_Lab_Instalasi.pdf"
+                          download="SOP_Praktikum_Lab_Instalasi.pdf"
+                          className="block group"
+                        >
+                          <div className="flex items-center gap-4 p-4 rounded-2xl bg-secondary/50 border border-border/50 hover:bg-primary/5 hover:border-primary/20 transition-all duration-300">
+                            <div className="w-12 h-12 rounded-xl bg-white dark:bg-gray-800 flex items-center justify-center text-primary shadow-sm group-hover:scale-110 transition-transform">
+                              <FileText className="w-6 h-6" />
+                            </div>
+                            <div className="flex-1">
+                              <p className="text-sm font-bold text-foreground">SOP Praktikum</p>
+                              <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-0.5">Download PDF</p>
+                            </div>
+                            <Download className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                          </div>
+                        </a>
 
-                  {nextPracticum && (
-                    <div className="mt-8 pt-6 border-t border-border">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                          <Shield className="w-5 h-5" />
-                        </div>
-                        <div>
-                          <p className="text-xs font-medium text-foreground">Siap Praktikum?</p>
-                          <p className="text-xs text-muted-foreground line-clamp-1">{nextPracticum.title}</p>
-                        </div>
-                      </div>
-                    </div>
-                  )}
+                        <a
+                          href="/images/WorkPermit_Lab_Listrik_Polban.pdf"
+                          download="WorkPermit_Lab_Listrik_Polban.pdf"
+                          className="block group"
+                        >
+                          <div className="flex items-center gap-4 p-4 rounded-2xl bg-secondary/50 border border-border/50 hover:bg-primary/5 hover:border-primary/20 transition-all duration-300">
+                            <div className="w-12 h-12 rounded-xl bg-white dark:bg-gray-800 flex items-center justify-center text-amber-500 shadow-sm group-hover:scale-110 transition-transform">
+                              <Shield className="w-6 h-6" />
+                            </div>
+                            <div className="flex-1">
+                              <p className="text-sm font-bold text-foreground">Work Permit</p>
+                              <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-0.5">Izin Kerja Lab</p>
+                            </div>
+                            <Download className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                          </div>
+                        </a>
+                      </>
+                    )}
+                  </div>
+
                 </div>
 
-                {/* Decorative blob behind card */}
-                <div className="absolute -top-10 -right-10 w-40 h-40 bg-primary/5 rounded-full blur-3xl -z-10"></div>
-                <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-primary/5 rounded-full blur-3xl -z-10"></div>
+                {/* Decorative blobs */}
+                <div className="absolute -top-12 -right-12 w-48 h-48 bg-primary/10 rounded-full blur-[80px] -z-10 animate-pulse"></div>
+                <div className="absolute -bottom-12 -left-12 w-48 h-48 bg-amber-500/10 rounded-full blur-[80px] -z-10 animate-pulse" style={{ animationDelay: '1s' }}></div>
               </div>
             </div>
           </div>
@@ -355,13 +345,17 @@ const Labs = () => {
       <section className="py-16 bg-background">
         <div className="container mx-auto max-w-7xl px-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {features.map((feature, index) => (
+            {dynamicFeatures.map((feature: any, index: number) => (
               <div
                 key={index}
                 className="flex flex-col items-center text-center space-y-4 p-6 rounded-2xl bg-card hover:bg-muted/50 transition-colors border border-border/50"
               >
                 <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-                  <feature.icon className="w-6 h-6" />
+                  {typeof feature.icon === 'string' ? (
+                    <Shield className="w-6 h-6" />
+                  ) : (
+                    <feature.icon className="w-6 h-6" />
+                  )}
                 </div>
                 <h3 className="text-lg font-semibold text-foreground">{feature.title}</h3>
                 <p className="text-muted-foreground text-sm">{feature.description}</p>
@@ -388,14 +382,14 @@ const Labs = () => {
               </p>
 
               <div className="mt-6 space-y-4">
-                {howItWorksSteps.map((step) => (
+                {dynamicSteps.map((step: any) => (
                   <div
-                    key={step.step}
+                    key={step.id || step.step}
                     className="flex gap-4 p-4 rounded-2xl border border-border/50 hover:border-border hover:bg-muted/50 transition-all duration-300"
                   >
                     <div className="flex flex-col items-center">
                       <span className="text-xs font-semibold text-primary">Langkah</span>
-                      <span className="text-lg font-bold text-foreground">{step.step}</span>
+                      <span className="text-lg font-bold text-foreground">{step.step_number || step.step}</span>
                     </div>
                     <div className="space-y-1">
                       <p className="font-semibold text-small md:text-base">{step.title}</p>
@@ -422,7 +416,7 @@ const Labs = () => {
                     {nextPracticum.course?.lab?.name || 'Laboratorium'}
                   </p>
                   <p className="text-xs text-muted-foreground mt-2">
-                    Praktikum ini dapat langsung Anda mulai dengan memindai QR atau memilihnya dari daftar.
+                    Praktikum ini dapat langsung Anda mulai dengan memilihnya dari daftar.
                   </p>
                 </>
               ) : (
@@ -487,24 +481,45 @@ const Labs = () => {
             const IconComponent = iconMap[lab.code] || Beaker;
             return (
               <Link key={lab.id} to={`/lab/${lab.id}`} className="block group">
-                <article className="rounded-2xl bg-card hover:bg-muted/50 transition-all duration-300 h-full border border-border/50 hover:border-border p-6 cursor-pointer">
-                  <div className="flex flex-col h-full gap-5">
-                    <div className="flex items-start justify-between">
-                      <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform duration-300">
-                        <IconComponent className="w-6 h-6" />
+                <article className="rounded-3xl bg-card hover:bg-muted/50 transition-all duration-300 h-full border border-border/50 hover:border-primary/50 cursor-pointer overflow-hidden group shadow-sm hover:shadow-xl hover:shadow-primary/5">
+                  {/* Lab Image */}
+                  <div className="aspect-[16/9] w-full overflow-hidden relative">
+                    {lab.image_url ? (
+                      <img 
+                        src={lab.image_url} 
+                        alt={lab.name} 
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-primary/5 flex items-center justify-center">
+                        <IconComponent className="w-12 h-12 text-primary/20" />
                       </div>
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-secondary text-secondary-foreground">
-                        Laboratorium
-                      </span>
+                    )}
+                    <div className="absolute top-4 right-4">
+                      <Badge className="bg-background/80 backdrop-blur-md text-foreground border-border/50 font-black text-[9px] uppercase tracking-widest px-3 py-1">
+                        {lab.code}
+                      </Badge>
                     </div>
+                  </div>
 
+                  <div className="p-6 flex flex-col gap-4">
                     <div className="space-y-2">
-                      <h2 className="text-lg font-semibold text-foreground group-hover:text-primary transition-colors">
+                      <h2 className="text-xl font-bold text-foreground group-hover:text-primary transition-colors leading-tight">
                         {lab.name}
                       </h2>
-                      <p className="text-muted-foreground text-sm line-clamp-2">
+                      <p className="text-muted-foreground text-sm line-clamp-2 leading-relaxed">
                         {lab.description}
                       </p>
+                    </div>
+
+                    <div className="pt-4 mt-auto border-t border-border/30 flex items-center justify-between">
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
+                        <Users className="w-3.5 h-3.5 text-primary" />
+                        Kapasitas: {lab.capacity}
+                      </div>
+                      <div className="text-xs font-black text-primary flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                        PILIH LAB <ChevronRight className="w-3.5 h-3.5" />
+                      </div>
                     </div>
                   </div>
                 </article>
@@ -627,12 +642,6 @@ const Labs = () => {
           </div>
         </div>
       </footer>
-
-      <QRScanner
-        open={showQRScanner}
-        onClose={() => setShowQRScanner(false)}
-        onScanSuccess={handleQRScanSuccess}
-      />
 
       <ExportLogbookModal
         isOpen={showExportModal}
