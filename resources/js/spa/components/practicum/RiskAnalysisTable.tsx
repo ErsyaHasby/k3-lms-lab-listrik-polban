@@ -64,22 +64,55 @@ const RiskAnalysisTable = ({ hazardAnalyses, onContinue }: RiskAnalysisTableProp
 
   const allPagesVisited = visitedPages.size >= totalPages;
 
-  const getRiskLevel = (likelihood: number, severity: number) => {
-    return likelihood * severity;
+  // Risk Matrix based on AS/NZS 4360:2004
+  const riskMatrix: { [key: number]: { [key: number]: string } } = {
+    1: { 1: 'L', 2: 'L', 3: 'L', 4: 'M', 5: 'H' }, // A - Sangat Kecil
+    2: { 1: 'L', 2: 'L', 3: 'M', 4: 'H', 5: 'V' }, // B - Kecil
+    3: { 1: 'L', 2: 'M', 3: 'H', 4: 'H', 5: 'V' }, // C - Sedang
+    4: { 1: 'L', 2: 'M', 3: 'H', 4: 'V', 5: 'E' }, // D - Besar
+    5: { 1: 'M', 2: 'M', 3: 'H', 4: 'V', 5: 'E' }, // E - Sangat Besar
   };
 
-  const getRiskColorClass = (likelihood: number, severity: number) => {
-    const score = getRiskLevel(likelihood, severity);
-    if (score >= 15) return "bg-red-100 text-red-700 border-red-200";
-    if (score >= 8) return "bg-amber-100 text-amber-700 border-amber-200";
-    return "bg-green-100 text-green-700 border-green-200";
+  // Convert likelihood letter to number (A=1, B=2, C=3, D=4, E=5)
+  const convertLikelihood = (value: any): number => {
+    if (typeof value === 'string') {
+      const letterMap: { [key: string]: number } = { 'A': 1, 'B': 2, 'C': 3, 'D': 4, 'E': 5 };
+      return letterMap[value.toUpperCase()] || parseInt(value) || 0;
+    }
+    return Number(value) || 0;
   };
 
-  const getRiskLabelText = (likelihood: number, severity: number) => {
-    const score = getRiskLevel(likelihood, severity);
-    if (score >= 15) return "HIGH RISK";
-    if (score >= 8) return "MODERATE";
-    return "LOW RISK";
+  const getRiskLevel = (likelihood: any, severity: any): string => {
+    const l = convertLikelihood(likelihood);
+    const s = Number(severity) || 0;
+
+    if (!l || !s || l < 1 || l > 5 || s < 1 || s > 5) return '-';
+
+    return riskMatrix[l]?.[s] || '-';
+  };
+
+  const getRiskColorClass = (likelihood: any, severity: any) => {
+    const rating = getRiskLevel(likelihood, severity);
+    switch (rating) {
+      case 'E': return "bg-red-700 text-white border-red-800"; // Extreme
+      case 'V': return "bg-red-300 text-red-900 border-red-500"; // Very High
+      case 'H': return "bg-red-100 text-red-700 border-red-300"; // High
+      case 'M': return "bg-yellow-100 text-yellow-700 border-yellow-300"; // Moderate
+      case 'L': return "bg-green-100 text-green-700 border-green-300"; // Low
+      default: return "bg-gray-100 text-gray-700 border-gray-300";
+    }
+  };
+
+  const getRiskLabelText = (likelihood: any, severity: any) => {
+    const rating = getRiskLevel(likelihood, severity);
+    switch (rating) {
+      case 'E': return "EXTREME";
+      case 'V': return "VERY HIGH";
+      case 'H': return "HIGH";
+      case 'M': return "MODERATE";
+      case 'L': return "LOW";
+      default: return "UNKNOWN";
+    }
   };
 
   return (
@@ -154,8 +187,8 @@ const RiskAnalysisTable = ({ hazardAnalyses, onContinue }: RiskAnalysisTableProp
             </TableHeader>
             <TableBody>
               {currentData.map((analysis, index) => {
-                const likelihood = analysis.frequensi; 
-                const severity = analysis.severity;     
+                const likelihood = analysis.frequensi;
+                const severity = analysis.severity;
                 return (
                   <TableRow key={analysis.id || index}>
                     <TableCell className="font-medium leading-relaxed">{analysis.potensi_bahaya || '-'}</TableCell>
@@ -266,16 +299,16 @@ const RiskAnalysisTable = ({ hazardAnalyses, onContinue }: RiskAnalysisTableProp
       </div>
 
       <div className="flex flex-col items-center gap-4 pt-6">
-        <Button 
-          onClick={currentPage < totalPages ? handleNextPage : onContinue} 
-          size="lg" 
+        <Button
+          onClick={currentPage < totalPages ? handleNextPage : onContinue}
+          size="lg"
           disabled={currentPage === totalPages && !allPagesVisited}
           className="min-w-[280px] h-12 text-base font-bold shadow-xl shadow-primary/20 rounded-xl"
         >
-          {currentPage < totalPages 
-            ? "Lihat Halaman Berikutnya" 
-            : allPagesVisited 
-              ? "Lanjutkan ke Checklist Peralatan" 
+          {currentPage < totalPages
+            ? "Lihat Halaman Berikutnya"
+            : allPagesVisited
+              ? "Lanjutkan ke Checklist Peralatan"
               : `Lihat Semua Halaman (${visitedPages.size}/${totalPages})`}
         </Button>
         {currentPage === totalPages && !allPagesVisited && totalPages > 1 && (

@@ -195,9 +195,4 @@ class User extends Authenticatable implements MustVerifyEmail, FilamentUser
             'has_completed_pretest' => 'boolean',
         ];
     }
-
-    public function canAccessPanel(Panel $panel): bool
-    {
-        return true;
-    }
 }

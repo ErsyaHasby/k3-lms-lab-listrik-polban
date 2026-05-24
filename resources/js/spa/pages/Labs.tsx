@@ -126,7 +126,7 @@ const Labs = () => {
     const form = document.createElement('form');
     form.method = 'POST';
     form.action = '/logout';
-    
+
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
     if (csrfToken) {
       const input = document.createElement('input');
@@ -135,7 +135,7 @@ const Labs = () => {
       input.value = csrfToken;
       form.appendChild(input);
     }
-    
+
     document.body.appendChild(form);
     form.submit();
   };
@@ -162,7 +162,7 @@ const Labs = () => {
     retry: false,
   });
 
-  const dynamicFeatures = landingContent?.features?.length > 0 
+  const dynamicFeatures = landingContent?.features?.length > 0
     ? landingContent.features.map((f: any) => ({ ...f, icon: iconMap[f.icon] || Shield }))
     : features;
 
@@ -262,7 +262,7 @@ const Labs = () => {
               <div className="relative w-full max-w-md ml-auto">
                 <div className="rounded-[2.5rem] bg-card border border-border/50 backdrop-blur-xl p-10 shadow-2xl relative z-10 overflow-hidden">
                   <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
-                  
+
                   <p className="text-xs font-bold tracking-[0.2em] text-primary uppercase mb-6">
                     Dokumen K3
                   </p>
@@ -444,20 +444,36 @@ const Labs = () => {
               </div>
             </div>
 
-            <div className="max-w-4xl mx-auto">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-7xl mx-auto">
               <article className="rounded-2xl overflow-hidden bg-card border border-border shadow-sm">
                 <div className="aspect-video bg-black">
                   <iframe
-                    src={featuredVideo.url}
-                    title={featuredVideo.title}
+                    src="https://www.youtube.com/embed/ccSNDVam8YU"
+                    title="Video Keselamatan Kerja 1"
                     className="w-full h-full"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
                   />
                 </div>
                 <div className="p-6">
-                  <h3 className="text-xl font-bold mb-2">{featuredVideo.title}</h3>
-                  <p className="text-muted-foreground">{featuredVideo.description}</p>
+                  <h3 className="text-xl font-bold mb-2">Video Keselamatan Kerja 1</h3>
+                  <p className="text-muted-foreground">Panduan keselamatan kerja di laboratorium</p>
+                </div>
+              </article>
+
+              <article className="rounded-2xl overflow-hidden bg-card border border-border shadow-sm">
+                <div className="aspect-video bg-black">
+                  <iframe
+                    src="https://www.youtube.com/embed/T0uzHiQ96Fw?si=uHHj8fkamlFIhVJJ"
+                    title="Video Keselamatan Kerja 2"
+                    className="w-full h-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                  />
+                </div>
+                <div className="p-6">
+                  <h3 className="text-xl font-bold mb-2">Video Keselamatan Kerja 2</h3>
+                  <p className="text-muted-foreground">Panduan keselamatan kerja di laboratorium</p>
                 </div>
               </article>
             </div>
@@ -485,9 +501,9 @@ const Labs = () => {
                   {/* Lab Image */}
                   <div className="aspect-[16/9] w-full overflow-hidden relative">
                     {lab.image_url ? (
-                      <img 
-                        src={lab.image_url} 
-                        alt={lab.name} 
+                      <img
+                        src={lab.image_url}
+                        alt={lab.name}
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                       />
                     ) : (

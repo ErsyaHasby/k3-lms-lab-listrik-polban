@@ -41,7 +41,7 @@ export default function About() {
                     <div className="flex flex-wrap justify-center md:justify-start gap-4">
                         <div className="flex items-center gap-2 text-xs font-bold px-4 py-2 rounded-xl bg-white/10 border border-white/10">
                             <GraduationCap className="w-3.5 h-3.5 text-primary" />
-                            TUGAS AKHIR 2024
+                            TUGAS AKHIR 2026
                         </div>
                     </div>
                 </div>
