@@ -27,6 +27,7 @@ class LabForm
                 FileUpload::make('image_path')
                     ->label('Foto Laboratorium')
                     ->image()
+                    ->disk('public')
                     ->directory('labs')
                     ->visibility('public')
                     ->columnSpanFull(),
