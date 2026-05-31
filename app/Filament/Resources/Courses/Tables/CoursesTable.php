@@ -20,7 +20,7 @@ class CoursesTable
                     ->sortable(),
                 TextColumn::make('name')
                     ->searchable(),
-                TextColumn::make('course_code')
+                TextColumn::make('code')
                     ->searchable(),
                 TextColumn::make('created_at')
                     ->dateTime()

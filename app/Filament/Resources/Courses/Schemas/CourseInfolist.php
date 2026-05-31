@@ -14,7 +14,7 @@ class CourseInfolist
                 TextEntry::make('lab_id')
                     ->numeric(),
                 TextEntry::make('name'),
-                TextEntry::make('course_code'),
+                TextEntry::make('code'),
                 TextEntry::make('created_at')
                     ->dateTime()
                     ->placeholder('-'),

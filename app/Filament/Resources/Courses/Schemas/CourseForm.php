@@ -13,11 +13,11 @@ class CourseForm
         return $schema
             ->components([
                 Select::make('lab_id')
-                ->relationship('lab', 'name') // Menampilkan nama lab di dropdown
-                ->required(),
+                    ->relationship('lab', 'name') // Menampilkan nama lab di dropdown
+                    ->required(),
                 TextInput::make('name')
                     ->required(),
-                TextInput::make('course_code')
+                TextInput::make('code')
                     ->required(),
             ]);
     }
