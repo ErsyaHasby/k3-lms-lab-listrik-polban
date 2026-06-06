@@ -9,6 +9,7 @@ class PretestResult extends Model
 {
     protected $fillable = [
         'student_id',
+        'practicum_id',
         'score',
         'passed',
         'total_questions',

@@ -78,7 +78,11 @@ const Pretest = () => {
       setResult(res);
       // Save to localStorage if passed so PretestGate auto-verifies next time
       if (res.passed) {
-        localStorage.setItem('k3_verified_student', JSON.stringify({ nim, name }));
+        // Store per practicum - include practicum_id in key
+        const storageKey = practicumId
+          ? `k3_verified_student_practicum_${practicumId}`
+          : 'k3_verified_student';
+        localStorage.setItem(storageKey, JSON.stringify({ nim, name, practicum_id: practicumId }));
         // Invalidate user query to force refetch with updated has_completed_pretest
         queryClient.invalidateQueries({ queryKey: ['user'] });
       }

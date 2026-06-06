@@ -55,13 +55,15 @@ const Practicum = () => {
       return;
     }
 
-    // 2. Check localStorage for recent pretest completion (fallback)
-    const verifiedStudent = localStorage.getItem('k3_verified_student');
-    const hasJustPassed = verifiedStudent && user ?
+    // 2. Check localStorage for recent pretest completion for THIS SPECIFIC PRACTICUM
+    const storageKey = id ? `k3_verified_student_practicum_${id}` : 'k3_verified_student';
+    const verifiedStudent = localStorage.getItem(storageKey);
+    const hasJustPassedThisPracticum = verifiedStudent && user ?
       JSON.parse(verifiedStudent).nim === user.nim_nip : false;
 
-    // 3. If logged in but not passed pretest AND not in localStorage, redirect to pretest page
-    if (user && !user.has_completed_pretest && !hasJustPassed) {
+    // 3. If logged in but not passed pretest for THIS PRACTICUM, redirect to pretest page
+    // IMPORTANT: Always require pretest per practicum
+    if (user && !hasJustPassedThisPracticum) {
       navigate(`/pretest?nim=${user.nim_nip}&name=${encodeURIComponent(user.name)}&redirect=/practicum/${id}`);
       return;
     }

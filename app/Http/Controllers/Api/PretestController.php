@@ -131,10 +131,11 @@ class PretestController extends Controller
             ['name' => $request->name]
         );
 
-        // Check if already passed
-        if ($student->hasPassedPretest()) {
+        // Check if already passed FOR THIS SPECIFIC PRACTICUM
+        $practicumId = $request->input('practicum_id');
+        if ($student->hasPassedPretest($practicumId)) {
             return response()->json([
-                'message' => 'Anda sudah lulus pre-test sebelumnya.',
+                'message' => 'Anda sudah lulus pre-test untuk praktikum ini sebelumnya.',
                 'passed' => true,
                 'score' => 100,
             ]);
@@ -187,9 +188,10 @@ class PretestController extends Controller
 
         $passed = $score >= 70;
 
-        // Save the result
+        // Save the result with practicum_id
         PretestResult::create([
             'student_id' => $student->id,
+            'practicum_id' => $practicumId, // Store practicum_id
             'score' => $score,
             'passed' => $passed,
             'total_questions' => $totalQuestions,
@@ -197,9 +199,13 @@ class PretestController extends Controller
         ]);
 
         if ($passed) {
-            $user = \App\Models\User::where('nim_nip', $student->nim)->first();
-            if ($user) {
-                $user->update(['has_completed_pretest' => true]);
+            // Only update user.has_completed_pretest if NO practicum specified (general pretest)
+            // For practicum-specific pretest, we don't update the user flag
+            if (!$practicumId) {
+                $user = \App\Models\User::where('nim_nip', $student->nim)->first();
+                if ($user) {
+                    $user->update(['has_completed_pretest' => true]);
+                }
             }
         }
 
