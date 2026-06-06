@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/Components/ui/button";
 import { pretestApi } from "@spa/lib/api";
 import {
@@ -26,6 +27,7 @@ interface Question {
 const Pretest = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const nim = searchParams.get("nim") || "";
   const name = searchParams.get("name") || "";
   const redirectTo = searchParams.get("redirect") || "/";
@@ -77,6 +79,8 @@ const Pretest = () => {
       // Save to localStorage if passed so PretestGate auto-verifies next time
       if (res.passed) {
         localStorage.setItem('k3_verified_student', JSON.stringify({ nim, name }));
+        // Invalidate user query to force refetch with updated has_completed_pretest
+        queryClient.invalidateQueries({ queryKey: ['user'] });
       }
     } catch (err: any) {
       console.error("Failed to submit:", err);
@@ -98,7 +102,9 @@ const Pretest = () => {
     setResult(null);
   };
 
-  const handleProceed = () => {
+  const handleProceed = async () => {
+    // Ensure user query is refetched before navigating
+    await queryClient.refetchQueries({ queryKey: ['user'] });
     navigate(redirectTo);
   };
 

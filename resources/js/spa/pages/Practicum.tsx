@@ -55,13 +55,18 @@ const Practicum = () => {
       return;
     }
 
-    // 2. If logged in but not passed pretest, redirect to pretest page
-    if (user && !user.has_completed_pretest) {
+    // 2. Check localStorage for recent pretest completion (fallback)
+    const verifiedStudent = localStorage.getItem('k3_verified_student');
+    const hasJustPassed = verifiedStudent && user ?
+      JSON.parse(verifiedStudent).nim === user.nim_nip : false;
+
+    // 3. If logged in but not passed pretest AND not in localStorage, redirect to pretest page
+    if (user && !user.has_completed_pretest && !hasJustPassed) {
       navigate(`/pretest?nim=${user.nim_nip}&name=${encodeURIComponent(user.name)}&redirect=/practicum/${id}`);
       return;
     }
 
-    // 3. If everything ok, set info and allow access
+    // 4. If everything ok, set info and allow access
     if (user) {
       setStudentInfo({ nim: user.nim_nip, name: user.name });
       setIsVerified(true);
@@ -95,12 +100,12 @@ const Practicum = () => {
               <ArrowLeft className="w-4 h-4 mr-1.5 md:mr-2" />
               Kembali ke Beranda
             </Link>
-            
+
             <div className="space-y-4 md:space-y-5">
               <h1 className="text-2xl md:text-5xl font-bold text-foreground tracking-tight leading-snug md:leading-tight">
                 {practicum.title}
               </h1>
-              
+
               <div className="flex flex-col sm:flex-row sm:flex-wrap items-start sm:items-center gap-2.5 md:gap-3 text-[13px] md:text-sm">
                 <div className="flex items-center gap-2.5 px-3 md:px-3.5 py-1.5 md:py-2 rounded-lg bg-card border border-border/60 shadow-sm transition-colors hover:border-border w-full sm:w-auto">
                   <span className="relative flex h-2 w-2 md:h-2.5 md:w-2.5 flex-shrink-0">
@@ -165,10 +170,10 @@ const Practicum = () => {
             )}
 
             {currentView === "logbook" && (
-              <LogbookForm 
-                practicumId={id!} 
-                practicumTitle={practicum.title} 
-                studentNim={studentInfo?.nim} 
+              <LogbookForm
+                practicumId={id!}
+                practicumTitle={practicum.title}
+                studentNim={studentInfo?.nim}
                 studentName={studentInfo?.name}
                 keteranganKomponen={komponenNotes}
               />
