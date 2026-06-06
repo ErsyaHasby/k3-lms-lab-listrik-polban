@@ -29,7 +29,7 @@ const Pretest = () => {
   const nim = searchParams.get("nim") || "";
   const name = searchParams.get("name") || "";
   const redirectTo = searchParams.get("redirect") || "/";
-  
+
   // Extract practicum_id from redirect URL (e.g., /practicum/9 -> 9)
   const practicumId = redirectTo.match(/\/practicum\/(\d+)/)?.[1] || null;
 

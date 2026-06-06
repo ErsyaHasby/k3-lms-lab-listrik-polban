@@ -94,12 +94,12 @@ class PretestController extends Controller
 
         if ($practicumId) {
             // Get questions specific to this practicum OR general questions (practicum_id = null)
-            $questions = PretestQuestion::where(function($query) use ($practicumId) {
+            $questions = PretestQuestion::where(function ($query) use ($practicumId) {
                 $query->where('practicum_id', $practicumId)
-                      ->orWhereNull('practicum_id');
+                    ->orWhereNull('practicum_id');
             })
-            ->orderBy('order')
-            ->get();
+                ->orderBy('order')
+                ->get();
         } else {
             // Get only general questions
             $questions = PretestQuestion::whereNull('practicum_id')
@@ -142,12 +142,12 @@ class PretestController extends Controller
 
         // Get questions with correct answers based on practicum
         $practicumId = $request->input('practicum_id');
-        
+
         if ($practicumId) {
             // Get questions specific to this practicum OR general questions
-            $questions = PretestQuestion::where(function($query) use ($practicumId) {
+            $questions = PretestQuestion::where(function ($query) use ($practicumId) {
                 $query->where('practicum_id', $practicumId)
-                      ->orWhereNull('practicum_id');
+                    ->orWhereNull('practicum_id');
             })->get();
         } else {
             // Get only general questions
