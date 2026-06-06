@@ -13,7 +13,7 @@ class PretestController extends Controller
 {
     /**
      * Check if a student (by NIM) has already passed the pre-test.
-     * 
+     *
      * Logic:
      * - NIM is the PRIMARY identifier
      * - If NIM exists in DB:
@@ -126,10 +126,27 @@ class PretestController extends Controller
         $questions = PretestQuestion::all();
         $totalQuestions = $questions->count();
         $correctCount = 0;
+        $answers = $request->answers; // Get answers once
+
+        \Log::debug('Pretest Submit Debug', [
+            'received_answers' => $answers,
+            'total_questions' => $totalQuestions,
+        ]);
 
         foreach ($questions as $question) {
-            $submittedAnswer = strtoupper($request->answers[$question->id] ?? '');
-            if ($submittedAnswer === strtoupper($question->correct_answer)) {
+            // Try both string and integer keys since JSON keys come as strings
+            $submittedAnswer = $answers[$question->id] ?? $answers[(string)$question->id] ?? '';
+            $submittedAnswer = strtoupper(trim($submittedAnswer));
+            $correctAnswer = strtoupper(trim($question->correct_answer));
+
+            \Log::debug('Question Check', [
+                'question_id' => $question->id,
+                'submitted' => $submittedAnswer,
+                'correct' => $correctAnswer,
+                'match' => $submittedAnswer === $correctAnswer,
+            ]);
+
+            if ($submittedAnswer === $correctAnswer) {
                 $correctCount++;
             }
         }

@@ -8,6 +8,7 @@ import DarkVeil from "@spa/components/backgrounds/DarkVeil";
 import ExportLogbookModal from "@spa/components/ExportLogbookModal";
 import { authApi, labsApi, practicumsApi, contentApi } from "@spa/lib/api";
 import { useQuery } from "@tanstack/react-query";
+import { ExternalLink } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -294,25 +295,27 @@ const Labs = () => {
                     ) : (
                       <>
                         <a
-                          href="/images/SOP_Praktikum_Lab_Instalasi.pdf"
-                          download="SOP_Praktikum_Lab_Instalasi.pdf"
-                          className="block group"
-                        >
-                          <div className="flex items-center gap-4 p-4 rounded-2xl bg-secondary/50 border border-border/50 hover:bg-primary/5 hover:border-primary/20 transition-all duration-300">
-                            <div className="w-12 h-12 rounded-xl bg-white dark:bg-gray-800 flex items-center justify-center text-primary shadow-sm group-hover:scale-110 transition-transform">
-                              <FileText className="w-6 h-6" />
-                            </div>
-                            <div className="flex-1">
-                              <p className="text-sm font-bold text-foreground">SOP Praktikum</p>
-                              <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-0.5">Download PDF</p>
-                            </div>
-                            <Download className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                          </div>
-                        </a>
+        href="https://drive.google.com/drive/folders/1ZaFx03DY3kgpv4hqVHIU2WP37tETQc7P"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="block group"
+      >
+        <div className="flex items-center gap-4 p-4 rounded-2xl bg-secondary/50 border border-border/50 hover:bg-primary/5 hover:border-primary/20 transition-all duration-300">
+          <div className="w-12 h-12 rounded-xl bg-white dark:bg-gray-800 flex items-center justify-center text-primary shadow-sm group-hover:scale-110 transition-transform">
+            <FileText className="w-6 h-6" />
+          </div>
+          <div className="flex-1">
+            <p className="text-sm font-bold text-foreground">SOP K3 Laboratorium</p>
+            <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-0.5">Buka Folder Google Drive</p>
+          </div>
+          <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+        </div>
+      </a>
 
                         <a
-                          href="/images/WorkPermit_Lab_Listrik_Polban.pdf"
-                          download="WorkPermit_Lab_Listrik_Polban.pdf"
+                          href="https://drive.google.com/drive/folders/1qwNeWsdpJzmA4t9QLQOiKfHF9elUwkui"
+                          target="_blank"
+                          rel="noopener noreferrer"
                           className="block group"
                         >
                           <div className="flex items-center gap-4 p-4 rounded-2xl bg-secondary/50 border border-border/50 hover:bg-primary/5 hover:border-primary/20 transition-all duration-300">
@@ -323,7 +326,7 @@ const Labs = () => {
                               <p className="text-sm font-bold text-foreground">Work Permit</p>
                               <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-0.5">Izin Kerja Lab</p>
                             </div>
-                            <Download className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                            <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
                           </div>
                         </a>
                       </>
@@ -432,52 +435,141 @@ const Labs = () => {
       {/* Safety Videos — K3/Index.tsx style */}
       {featuredVideo && (
         <section id="videos" className="py-16 bg-muted/20">
-          <div className="container mx-auto max-w-7xl px-4">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-              <div className="space-y-2">
-                <h2 className="text-3xl font-bold tracking-tight">
-                  Video Keselamatan
-                </h2>
-                <p className="text-muted-foreground text-lg max-w-2xl">
-                  Panduan visual prosedur keselamatan kerja di laboratorium
-                </p>
-              </div>
-            </div>
+    <div className="container mx-auto max-w-7xl px-4">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div className="space-y-2">
+            <h2 className="text-3xl font-bold tracking-tight">
+            Video Keselamatan
+            </h2>
+            <p className="text-muted-foreground text-lg max-w-2xl">
+            Panduan visual prosedur keselamatan kerja di laboratorium
+            </p>
+        </div>
+        </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-7xl mx-auto">
-              <article className="rounded-2xl overflow-hidden bg-card border border-border shadow-sm">
-                <div className="aspect-video bg-black">
-                  <iframe
-                    src="https://www.youtube.com/embed/ccSNDVam8YU"
-                    title="Video Keselamatan Kerja 1"
-                    className="w-full h-full"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowFullScreen
-                  />
-                </div>
-                <div className="p-6">
-                  <h3 className="text-xl font-bold mb-2">Video Keselamatan Kerja 1</h3>
-                  <p className="text-muted-foreground">Panduan keselamatan kerja di laboratorium</p>
-                </div>
-              </article>
+        {/* Grid 3 kolom untuk layar medium ke atas - SEMUA 7 VIDEO */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto">
 
-              <article className="rounded-2xl overflow-hidden bg-card border border-border shadow-sm">
-                <div className="aspect-video bg-black">
-                  <iframe
-                    src="https://www.youtube.com/embed/T0uzHiQ96Fw?si=uHHj8fkamlFIhVJJ"
-                    title="Video Keselamatan Kerja 2"
-                    className="w-full h-full"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowFullScreen
-                  />
-                </div>
-                <div className="p-6">
-                  <h3 className="text-xl font-bold mb-2">Video Keselamatan Kerja 2</h3>
-                  <p className="text-muted-foreground">Panduan keselamatan kerja di laboratorium</p>
-                </div>
-              </article>
+        {/* Video 1 - Original 1 */}
+        <article className="rounded-2xl overflow-hidden bg-card border border-border shadow-sm">
+            <div className="aspect-video bg-black">
+            <iframe
+                src="https://www.youtube.com/embed/ccSNDVam8YU"
+                title="Panduan Keselamatan Umum Lab"
+                className="w-full h-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+            />
             </div>
-          </div>
+            <div className="p-4">
+            <h3 className="text-lg font-bold mb-1">Panduan Keselamatan Umum Lab</h3>
+            <p className="text-muted-foreground text-sm">Prosedur dasar keselamatan kerja di laboratorium</p>
+            </div>
+        </article>
+
+        {/* Video 2 - Original 2 */}
+        <article className="rounded-2xl overflow-hidden bg-card border border-border shadow-sm">
+            <div className="aspect-video bg-black">
+            <iframe
+                src="https://www.youtube.com/embed/T0uzHiQ96Fw"
+                title="Panduan Keselamatan Lanjutan"
+                className="w-full h-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+            />
+            </div>
+            <div className="p-4">
+            <h3 className="text-lg font-bold mb-1">Panduan Keselamatan Lanjutan</h3>
+            <p className="text-muted-foreground text-sm">Teknik keselamatan tingkat lanjut di laboratorium</p>
+            </div>
+        </article>
+
+        {/* Video 3 - Safety Induction */}
+        <article className="rounded-2xl overflow-hidden bg-card border border-border shadow-sm">
+            <div className="aspect-video bg-black">
+            <iframe
+                src="https://www.youtube.com/embed/K7SSCLHwiqQ"
+                title="Safety Induction Laboratorium"
+                className="w-full h-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+            />
+            </div>
+            <div className="p-4">
+            <h3 className="text-lg font-bold mb-1">Safety Induction Laboratorium</h3>
+            <p className="text-muted-foreground text-sm">Pengenalan prosedur keselamatan di lab mesin listrik</p>
+            </div>
+        </article>
+
+        {/* Video 4 - Tanggap Darurat Gempa */}
+        <article className="rounded-2xl overflow-hidden bg-card border border-border shadow-sm">
+            <div className="aspect-video bg-black">
+            <iframe
+                src="https://www.youtube.com/embed/HbjvYaLVQgw"
+                title="Tanggap Darurat Gempa Bumi"
+                className="w-full h-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+            />
+            </div>
+            <div className="p-4">
+            <h3 className="text-lg font-bold mb-1">Tanggap Darurat Gempa Bumi</h3>
+            <p className="text-muted-foreground text-sm">Prosedur evakuasi dan keselamatan saat gempa bumi</p>
+            </div>
+        </article>
+
+        {/* Video 5 - Tubuh Terjepit */}
+        <article className="rounded-2xl overflow-hidden bg-card border border-border shadow-sm">
+            <div className="aspect-video bg-black">
+            <iframe
+                src="https://www.youtube.com/embed/MlKFg9uxlyI"
+                title="Tanggap Darurat Tubuh Terjepit"
+                className="w-full h-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+            />
+            </div>
+            <div className="p-4">
+            <h3 className="text-lg font-bold mb-1">Tanggap Darurat Tubuh Terjepit</h3>
+            <p className="text-muted-foreground text-sm">Penanganan pertama saat tubuh terjepit mesin</p>
+            </div>
+        </article>
+
+        {/* Video 6 - Pencegahan Kecelakaan */}
+        <article className="rounded-2xl overflow-hidden bg-card border border-border shadow-sm">
+            <div className="aspect-video bg-black">
+            <iframe
+                src="https://www.youtube.com/embed/GFkkfO1Xi7s"
+                title="Pencegahan Kecelakaan Kerja"
+                className="w-full h-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+            />
+            </div>
+            <div className="p-4">
+            <h3 className="text-lg font-bold mb-1">Pencegahan Kecelakaan Kerja</h3>
+            <p className="text-muted-foreground text-sm">Langkah antisipasi kecelakaan di area kerja</p>
+            </div>
+        </article>
+
+        {/* Video 7 - Penggunaan APD */}
+        <article className="rounded-2xl overflow-hidden bg-card border border-border shadow-sm">
+            <div className="aspect-video bg-black">
+            <iframe
+                src="https://www.youtube.com/embed/18-Ykh-Z6Zk"
+                title="Penggunaan APD"
+                className="w-full h-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+            />
+            </div>
+            <div className="p-4">
+            <h3 className="text-lg font-bold mb-1">Penggunaan APD (Alat Pelindung Diri)</h3>
+            <p className="text-muted-foreground text-sm">Panduan lengkap penggunaan APD yang benar</p>
+            </div>
+        </article>
+        </div>
+    </div>
         </section>
       )}
 
