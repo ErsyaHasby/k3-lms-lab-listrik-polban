@@ -85,10 +85,27 @@ class PretestController extends Controller
 
     /**
      * Get all pre-test questions (without correct answers).
+     * If practicum_id is provided, get questions specific to that practicum + general questions.
+     * Otherwise, get all general questions (practicum_id = null).
      */
-    public function questions(): JsonResponse
+    public function questions(Request $request): JsonResponse
     {
-        $questions = PretestQuestion::orderBy('order')->get();
+        $practicumId = $request->input('practicum_id');
+
+        if ($practicumId) {
+            // Get questions specific to this practicum OR general questions (practicum_id = null)
+            $questions = PretestQuestion::where(function($query) use ($practicumId) {
+                $query->where('practicum_id', $practicumId)
+                      ->orWhereNull('practicum_id');
+            })
+            ->orderBy('order')
+            ->get();
+        } else {
+            // Get only general questions
+            $questions = PretestQuestion::whereNull('practicum_id')
+                ->orderBy('order')
+                ->get();
+        }
 
         return response()->json([
             'data' => $questions,
@@ -105,6 +122,7 @@ class PretestController extends Controller
             'nim' => 'required|string|size:9',
             'name' => 'required|string|max:255',
             'answers' => 'required|array',
+            'practicum_id' => 'nullable|exists:practicums,id',
         ]);
 
         // Find or create student
@@ -122,8 +140,19 @@ class PretestController extends Controller
             ]);
         }
 
-        // Get all questions with correct answers
-        $questions = PretestQuestion::all();
+        // Get questions with correct answers based on practicum
+        $practicumId = $request->input('practicum_id');
+        
+        if ($practicumId) {
+            // Get questions specific to this practicum OR general questions
+            $questions = PretestQuestion::where(function($query) use ($practicumId) {
+                $query->where('practicum_id', $practicumId)
+                      ->orWhereNull('practicum_id');
+            })->get();
+        } else {
+            // Get only general questions
+            $questions = PretestQuestion::whereNull('practicum_id')->get();
+        }
         $totalQuestions = $questions->count();
         $correctCount = 0;
         $answers = $request->answers; // Get answers once

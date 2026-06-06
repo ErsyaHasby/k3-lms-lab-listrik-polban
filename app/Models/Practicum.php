@@ -46,6 +46,11 @@ class Practicum extends Model
             ->withPivot('quantity', 'specifications', 'required');
     }
 
+    public function pretestQuestions()
+    {
+        return $this->hasMany(PretestQuestion::class);
+    }
+
     public function masterHazardAnalyses(): BelongsToMany
     {
         return $this->belongsToMany(MasterHazardAnalysis::class, 'practicum_hazard_analysis');

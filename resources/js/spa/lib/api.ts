@@ -76,7 +76,10 @@ export const safetyChecklistApi = {
 export const pretestApi = {
   checkNim: (nim: string, name: string, confirmName?: boolean) =>
     api.post('/pretest/check-nim', { nim, name, confirm_name: confirmName || false }),
-  getQuestions: () => api.get('/pretest/questions'),
+  getQuestions: (practicumId?: string | null) => {
+    const params = practicumId ? `?practicum_id=${practicumId}` : '';
+    return api.get(`/pretest/questions${params}`);
+  },
   submit: (data: any) => api.post('/pretest/submit', data),
 };
 

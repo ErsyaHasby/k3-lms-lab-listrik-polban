@@ -29,6 +29,9 @@ const Pretest = () => {
   const nim = searchParams.get("nim") || "";
   const name = searchParams.get("name") || "";
   const redirectTo = searchParams.get("redirect") || "/";
+  
+  // Extract practicum_id from redirect URL (e.g., /practicum/9 -> 9)
+  const practicumId = redirectTo.match(/\/practicum\/(\d+)/)?.[1] || null;
 
   const [questions, setQuestions] = useState<Question[]>([]);
   const [answers, setAnswers] = useState<Record<number, string>>({});
@@ -53,7 +56,7 @@ const Pretest = () => {
 
   const loadQuestions = async () => {
     try {
-      const res = await pretestApi.getQuestions();
+      const res = await pretestApi.getQuestions(practicumId);
       setQuestions(res.data || []);
     } catch (err) {
       console.error("Failed to load questions:", err);
@@ -69,7 +72,7 @@ const Pretest = () => {
   const handleSubmit = async () => {
     setIsSubmitting(true);
     try {
-      const res = await pretestApi.submit({ nim, name, answers });
+      const res = await pretestApi.submit({ nim, name, answers, practicum_id: practicumId });
       setResult(res);
       // Save to localStorage if passed so PretestGate auto-verifies next time
       if (res.passed) {
