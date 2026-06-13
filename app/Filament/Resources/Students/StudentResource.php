@@ -76,6 +76,8 @@ class StudentResource extends Resource
                         'A' => 'Kelas A',
                         'B' => 'Kelas B',
                         'C' => 'Kelas C',
+                        'D' => 'Kelas D',
+                        'E' => 'Kelas E',
                     ]),
                 TextInput::make('password')
                     ->password()

@@ -580,7 +580,7 @@ const Labs = () => {
             Pilih Laboratorium
           </h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Pilih laboratorium untuk memulai praktikum dengan instruksi keselamatan kerja
+            Pilih laboratorium untuk memulai praktikum dengan instruksi keselamatan kerjaas
           </p>
         </div>
 

@@ -157,6 +157,8 @@ export default function Register() {
                             <SelectItem value="A">Kelas A</SelectItem>
                             <SelectItem value="B">Kelas B</SelectItem>
                             <SelectItem value="C">Kelas C</SelectItem>
+                            <SelectItem value="D">Kelas D</SelectItem>
+                            <SelectItem value="E">Kelas E</SelectItem>
                         </SelectContent>
                     </Select>
                     {errors.kelas && <p className="text-sm text-red-500">{errors.kelas}</p>}
@@ -210,7 +212,7 @@ export default function Register() {
                         required
                     />
                 </div>
-                <p className="text-xs text-blue-600 dark:text-blue-400 font-medium">Dianjurkan menggunakan email institusi (@polban.ac.id)</p>
+                <p className="text-xs text-blue-600 dark:text-blue-400 font-medium">Dianjurkan menggunakan email pribadi</p>
                 {errors.email && <p className="text-sm text-red-500">{errors.email}</p>}
             </div>
 

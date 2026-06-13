@@ -161,13 +161,13 @@ export default function About() {
                                 name: "Dr. Ir. Toto Tohir, S.T., M.T., IPM., ASEAN Eng",
                                 role: "Dosen Pembimbing Utama",
                                 image: "/images/profiles/toto.jpeg",
-                                desc: "Dosen Jurusan Teknik Elektro Politeknik Negeri Bandung dengan kepakaran di bidang Teknik Listrik dan Manajemen Energi."
+                                desc: "Dosen Jurusan Teknik Elektro Politeknik Negeri Bandung dengan kepakaran di bidang Ketenagalistrikan dan Manajemen Energi."
                             },
                             {
                                 name: "Ir. Yudi Prana Hikmat, S.T., M.T.",
                                 role: "Dosen Pembimbing Pendamping",
                                 image: "/images/profiles/yudi.jpeg",
-                                desc: "Dosen Jurusan Teknik Elektro Politeknik Negeri Bandung yang aktif dalam pengembangan sistem kendali dan distribusi listrik."
+                                desc: "Dosen Pembimbing Pendamping: Dosen Jurusan Teknik Elektro Politeknik Negeri Bandung dengan kepakaran di bidang Ketenagalistrikan dan Distribusi Listrik."
                             }
                         ].map((supervisor, i) => (
                             <div key={i} className="group p-8 rounded-[3rem] bg-white dark:bg-card border border-border/50 shadow-sm hover:border-primary/30 transition-all duration-500 flex flex-col gap-8 items-center text-center">
