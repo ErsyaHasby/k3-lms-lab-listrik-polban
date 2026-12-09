@@ -78,10 +78,7 @@ const LogbookForm = ({ practicumId, practicumTitle, studentNim, studentName, ket
     );
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    // Validate NIM is exactly 9 digits
+  const saveLogbookWithStatus = async (targetStatus: 'draft' | 'submitted') => {
     if (nim.length !== 9 || !/^\d{9}$/.test(nim)) {
       toast({
         title: "Validasi Gagal",
@@ -91,67 +88,42 @@ const LogbookForm = ({ practicumId, practicumTitle, studentNim, studentName, ket
       return;
     }
 
-    // Convert validasi boolean to string for backend
-    const formattedLogbookRows = logbookRows.map(row => ({
-      ...row,
-      validasi: row.validasi ? "Valid" : ""
-    }));
-
-    console.log('Submitting logbook:', {
-      practicumId,
-      student_name: name,
-      student_nim: nim,
-      logbook_data: formattedLogbookRows
-    });
-
     setIsSubmitting(true);
 
+    const formattedLogbookRows = logbookRows.map(row => ({
+      tanggal: row.tanggal,
+      pertemuan: row.pertemuan,
+      kegiatan: row.kegiatan,
+      evaluasi: row.evaluasi,
+      keterangan: row.keterangan,
+      solusi: row.solusi,
+      validasi: row.validasi ? "Sesuai" : "Belum Divalidasi"
+    }));
+
     try {
-      const response = await practicumsApi.submitLogbook(practicumId, {
+      await practicumsApi.submitLogbook(practicumId, {
         student_name: name,
         student_nim: nim,
         keterangan_komponen: keteranganKomponen,
+        status: targetStatus,
         logbook_data: formattedLogbookRows,
       });
 
-      console.log('Logbook submitted successfully:', response);
-
-      // Show success message based on whether it's a new logbook or additional entry
-      if (response.data?.is_new_logbook) {
-        console.log('Created new logbook with entries');
-      } else {
-        console.log('Added entries to existing logbook');
-      }
-
-      // Show success animation regardless of response structure
-      // If we got here without error, it means the request was successful
-      setShowSuccess(true);
-
-      // Navigate back to home after animation
-      setTimeout(() => {
-        navigate("/");
-      }, 3000);
-
-    } catch (error: any) {
-      console.error('Error submitting logbook:', error);
-
-      // Check if error message contains success indicators
-      const isActuallySuccess =
-        error.message?.includes('201') ||
-        error.message?.includes('Created') ||
-        error.message?.toLowerCase().includes('success');
-
-      if (isActuallySuccess) {
-        setShowSuccess(true);
-        setTimeout(() => {
-          navigate("/");
-        }, 3000);
+      if (targetStatus === 'draft') {
+        toast({
+          title: "Draft Tersimpan",
+          description: "Progres logbook disimpan sementara dan dapat dipantau dosen.",
+        });
+        setIsSubmitting(false);
         return;
       }
 
-      // Only show error if it's a real error
+      setShowSuccess(true);
+      setTimeout(() => {
+        window.location.href = "/dashboard";
+      }, 2500);
+    } catch (error: any) {
       let errorMessage = "Gagal menyimpan logbook. Silakan coba lagi.";
-
       if (error.response?.data?.message) {
         errorMessage = error.response.data.message;
       } else if (error.message && !error.message.includes('API Error')) {
@@ -166,6 +138,11 @@ const LogbookForm = ({ practicumId, practicumTitle, studentNim, studentName, ket
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await saveLogbookWithStatus('submitted');
   };
 
   // Success Animation Overlay
@@ -384,19 +361,31 @@ const LogbookForm = ({ practicumId, practicumTitle, studentNim, studentName, ket
           </div>
         </div>
 
-        <Button
-          type="submit"
-          size="lg"
-          className="w-full"
-          disabled={isSubmitting || !isAllFieldsFilled()}
-        >
-          {isSubmitting
-            ? "Menyimpan..."
-            : !isAllFieldsFilled()
-              ? "Lengkapi Semua Data Logbook"
-              : "Selesai & Simpan Logbook"
-          }
-        </Button>
+        <div className="flex flex-col sm:flex-row gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            onClick={() => saveLogbookWithStatus('draft')}
+            disabled={isSubmitting}
+            className="min-h-[44px] flex-1 border-zinc-300 text-zinc-900 hover:bg-zinc-100 font-semibold"
+          >
+            {isSubmitting ? "Menyimpan..." : "Simpan Sementara (Draft)"}
+          </Button>
+          <Button
+            type="submit"
+            size="lg"
+            className="min-h-[44px] flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold"
+            disabled={isSubmitting || !isAllFieldsFilled()}
+          >
+            {isSubmitting
+              ? "Menyimpan..."
+              : !isAllFieldsFilled()
+                ? "Lengkapi Data untuk Mengumpulkan"
+                : "Kumpulkan Logbook"
+            }
+          </Button>
+        </div>
       </form>
     </div>
   );

@@ -13,6 +13,16 @@ class Logbook extends Model
         'student_name',
         'student_nim',
         'keterangan_komponen',
+        'status',
+        'score',
+        'lecturer_notes',
+        'submitted_at',
+        'graded_at',
+    ];
+
+    protected $casts = [
+        'submitted_at' => 'datetime',
+        'graded_at' => 'datetime',
     ];
 
     public function practicum(): BelongsTo

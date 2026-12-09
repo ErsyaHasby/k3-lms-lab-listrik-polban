@@ -186,7 +186,7 @@ class PretestController extends Controller
             ? round(($correctCount / $totalQuestions) * 100)
             : 0;
 
-        $passed = $score >= 70;
+        $passed = $score > 90;
 
         // Save the result with practicum_id
         PretestResult::create([
@@ -215,8 +215,8 @@ class PretestController extends Controller
             'correct_answers' => $correctCount,
             'total_questions' => $totalQuestions,
             'message' => $passed
-                ? 'Selamat! Anda telah lulus Pre-Test K3.'
-                : 'Maaf, skor Anda belum mencukupi. Minimum skor kelulusan adalah 70. Silakan coba lagi.',
+                ? 'Selamat! Skor Anda di atas 90. Access Card K3 Anda telah diterbitkan.'
+                : 'Skor Anda belum mencukupi. Syarat kelulusan adalah di atas 90 (> 90). Silakan ulangi pre-test.',
         ]);
     }
 }

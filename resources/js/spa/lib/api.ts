@@ -66,6 +66,8 @@ export const practicumsApi = {
   getAll: () => api.get('/practicums'),
   getRandom: () => api.get('/practicums/random'),
   getById: (id: string) => api.get(`/practicums/${id}`),
+  getK3Status: (id: string) => api.get(`/practicums/${id}/k3-status`),
+  saveWorkPermit: (id: string, data: any) => api.post(`/practicums/${id}/work-permit`, data),
   submitLogbook: (id: string, data: any) => api.post(`/practicums/${id}/logbook`, data),
 };
 

@@ -37,10 +37,10 @@ export default function AuthenticatedLayout({ header, children }) {
     }, [sidebarOpen]);
 
     const mainNav = [
-        { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, inertia: true },
-        { name: 'Daftar Praktikum', href: '/practicums', icon: ClipboardList, inertia: false },
-        { name: 'Laboratorium', href: '/#labs', icon: FlaskConical, inertia: false },
-        { name: 'Dokumentasi K3', href: '/dokumentasi', icon: FileText, inertia: true },
+        { name: 'Dashboard & Jadwal', href: '/dashboard', icon: LayoutDashboard, inertia: true },
+        { name: 'Kelas Pembelajaran', href: '/kelas-pembelajaran', icon: FileText, inertia: true },
+        { name: 'Laboratorium', href: '/practicums', icon: FlaskConical, inertia: false },
+        { name: 'Dokumentasi K3', href: '/dokumentasi', icon: ClipboardList, inertia: true },
     ];
 
     const accountNav = [
@@ -60,18 +60,17 @@ export default function AuthenticatedLayout({ header, children }) {
         const classes = cn(
             'flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
             active
-                ? 'bg-red-50 text-red-800 font-semibold border border-red-200/80'
-                : 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900'
+                ? 'bg-red-600 text-white font-semibold'
+                : 'text-zinc-300 hover:bg-zinc-900 hover:text-white'
         );
 
         const content = (
             <>
                 <item.icon
-                    className={cn('h-4 w-4 shrink-0', active ? 'text-red-600' : 'text-zinc-500')}
+                    className={cn('h-4 w-4 shrink-0', active ? 'text-white' : 'text-zinc-400')}
                     aria-hidden="true"
                 />
                 <span>{item.name}</span>
-                {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-red-600" aria-hidden="true" />}
             </>
         );
 
@@ -91,20 +90,20 @@ export default function AuthenticatedLayout({ header, children }) {
     };
 
     const SidebarContent = () => (
-        <div className="flex h-full flex-col bg-white">
+        <div className="flex h-full flex-col bg-zinc-950 text-white">
             {/* Brand Header */}
-            <div className="flex h-16 items-center justify-between border-b border-zinc-200 px-4">
+            <div className="flex h-16 items-center justify-between border-b border-zinc-800 px-4">
                 <a href="/" className="flex items-center gap-2.5">
                     <img
                         src="/images/LOGO_JTE.png"
                         alt="Logo JTE Polban"
                         width={36}
                         height={36}
-                        className="h-9 w-auto object-contain"
+                        className="h-9 w-auto object-contain rounded-md bg-white p-0.5"
                     />
                     <div className="leading-tight">
-                        <p className="font-heading text-sm font-bold text-zinc-900">K3 Lab Listrik</p>
-                        <p className="text-[11px] font-medium text-zinc-500">Polban</p>
+                        <p className="font-heading text-sm font-bold text-white">K3 Lab Listrik</p>
+                        <p className="text-[11px] font-medium text-zinc-400">Polban</p>
                     </div>
                 </a>
                 <button
@@ -114,7 +113,7 @@ export default function AuthenticatedLayout({ header, children }) {
                         triggerRef.current?.focus();
                     }}
                     aria-label="Tutup menu samping"
-                    className="flex h-11 w-11 items-center justify-center rounded-lg text-zinc-600 hover:bg-zinc-100 lg:hidden"
+                    className="flex h-11 w-11 items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-900 hover:text-white lg:hidden"
                 >
                     <X className="h-5 w-5" aria-hidden="true" />
                 </button>
@@ -128,7 +127,7 @@ export default function AuthenticatedLayout({ header, children }) {
                         setSidebarOpen(false);
                         setIsScannerOpen(true);
                     }}
-                    className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700 active:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2"
+                    className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700 active:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
                 >
                     <QrCode className="h-4 w-4" aria-hidden="true" />
                     <span>Scan QR Lab</span>
@@ -150,21 +149,21 @@ export default function AuthenticatedLayout({ header, children }) {
 
             {/* User Footer */}
             {user && (
-                <div className="border-t border-zinc-200 p-3">
-                    <div className="mb-2 flex items-center gap-3 rounded-lg bg-zinc-50 px-3 py-2.5 border border-zinc-200/70">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-50 text-xs font-bold text-red-700 border border-red-200">
+                <div className="border-t border-zinc-800 p-3">
+                    <div className="mb-2 flex items-center gap-3 rounded-lg bg-zinc-900 px-3 py-2.5 border border-zinc-800">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-600 text-xs font-bold text-white">
                             {user.name?.split(' ').map((n) => n[0]).join('').toUpperCase().substring(0, 2) || 'U'}
                         </div>
                         <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-semibold text-zinc-900">{user.name}</p>
-                            <p className="truncate text-xs text-zinc-500">{user.nim_nip || user.email}</p>
+                            <p className="truncate text-sm font-semibold text-white">{user.name}</p>
+                            <p className="truncate text-xs text-zinc-400">{user.nim_nip || user.email}</p>
                         </div>
                     </div>
                     <Link
                         href="/logout"
                         method="post"
                         as="button"
-                        className="flex min-h-[44px] w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold text-red-800 hover:bg-red-50 transition-colors"
+                        className="flex min-h-[44px] w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold text-red-400 hover:bg-zinc-900 hover:text-red-300 transition-colors"
                     >
                         <LogOut className="h-4 w-4" aria-hidden="true" />
                         <span>Keluar Akun</span>
@@ -175,9 +174,9 @@ export default function AuthenticatedLayout({ header, children }) {
     );
 
     return (
-        <div className="min-h-screen bg-[#F8FAFC] text-zinc-900 flex">
+        <div className="min-h-screen bg-[#F4F4F5] text-zinc-950 flex">
             {/* Desktop Sidebar */}
-            <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block lg:w-64 lg:border-r lg:border-zinc-200 lg:bg-white">
+            <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block lg:w-64 lg:border-r lg:border-zinc-800 lg:bg-zinc-950">
                 <SidebarContent />
             </aside>
 
@@ -185,13 +184,13 @@ export default function AuthenticatedLayout({ header, children }) {
             {sidebarOpen && (
                 <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu Navigasi">
                     <div
-                        className="fixed inset-0 bg-zinc-950/40"
+                        className="fixed inset-0 bg-zinc-950/60"
                         onClick={() => {
                             setSidebarOpen(false);
                             triggerRef.current?.focus();
                         }}
                     />
-                    <aside className="fixed inset-y-0 left-0 w-72 max-w-[85vw] border-r border-zinc-200 bg-white shadow-xl">
+                    <aside className="fixed inset-y-0 left-0 w-72 max-w-[85vw] border-r border-zinc-800 bg-zinc-950 shadow-xl">
                         <SidebarContent />
                     </aside>
                 </div>

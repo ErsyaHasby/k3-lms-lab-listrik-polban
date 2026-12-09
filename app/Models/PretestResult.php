@@ -24,4 +24,9 @@ class PretestResult extends Model
     {
         return $this->belongsTo(Student::class);
     }
+
+    public function practicum(): BelongsTo
+    {
+        return $this->belongsTo(Practicum::class);
+    }
 }

@@ -113,17 +113,6 @@ const PracticumsList = () => {
             <p className="text-sm text-zinc-600">
               &copy; 2026 K3 Lab System - Jurusan Teknik Elektro Polban.
             </p>
-            <p className="text-xs text-zinc-500">
-              Developed by{" "}
-              <a 
-                href="https://jejak-zaidan.vercel.app" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="font-semibold text-zinc-700 hover:text-red-600 transition-colors underline"
-              >
-                Jejak Creative
-              </a>
-            </p>
           </div>
         </div>
       </footer>

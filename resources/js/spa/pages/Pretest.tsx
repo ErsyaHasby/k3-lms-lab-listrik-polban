@@ -256,17 +256,17 @@ const Pretest = () => {
   return (
     <div className="min-h-screen bg-white font-sans">
       {/* Top Bar */}
-      <div className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-zinc-200">
+      <div className="sticky top-0 z-40 bg-zinc-950 text-white border-b border-zinc-800">
         <div className="mx-auto max-w-3xl px-4 py-3">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <Shield className="w-5 h-5 text-red-600" aria-hidden="true" />
-              <span className="font-heading font-bold text-zinc-900 text-sm md:text-base">Pre-Test K3</span>
+              <Shield className="w-5 h-5 text-red-500" aria-hidden="true" />
+              <span className="font-heading font-bold text-white text-sm md:text-base">Pre-Test K3</span>
             </div>
 
-            <div className="flex items-center gap-2.5 text-xs md:text-sm text-zinc-600">
-              <span className="hidden sm:inline font-medium text-zinc-800">{name}</span>
-              <span className="font-numeric bg-zinc-100 border border-zinc-200 px-2.5 py-1 rounded-md text-zinc-800">{nim}</span>
+            <div className="flex items-center gap-2.5 text-xs md:text-sm text-zinc-300">
+              <span className="hidden sm:inline font-medium text-white">{name}</span>
+              <span className="font-numeric bg-zinc-900 border border-zinc-700 px-2.5 py-1 rounded-md text-white">{nim}</span>
             </div>
           </div>
 
@@ -278,7 +278,7 @@ const Pretest = () => {
               aria-valuemin={0}
               aria-valuemax={100}
               aria-label="Progres pengerjaan pre-test"
-              className="h-2 bg-zinc-100 rounded-full overflow-hidden"
+              className="h-2 bg-zinc-800 rounded-full overflow-hidden"
             >
               <div
                 className="h-full bg-red-600 rounded-full transition-all duration-300 ease-out"
@@ -286,10 +286,10 @@ const Pretest = () => {
               />
             </div>
             <div className="flex justify-between mt-1.5">
-              <span className="text-xs text-zinc-600 font-numeric">
+              <span className="text-xs text-zinc-300 font-numeric">
                 {answeredCount} dari {questions.length} terjawab
               </span>
-              <span className="text-xs font-semibold text-red-700 font-numeric">
+              <span className="text-xs font-semibold text-red-400 font-numeric">
                 {Math.round(progress)}%
               </span>
             </div>

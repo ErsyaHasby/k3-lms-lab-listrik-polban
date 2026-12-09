@@ -24,10 +24,43 @@ class DashboardController extends Controller
 
     private function studentDashboard(User $user): Response
     {
+        $schedules = \App\Models\PracticumSchedule::with(['practicum:id,title', 'lab:id,name'])
+            ->where('is_active', true)
+            ->orderBy('schedule_date')
+            ->orderBy('start_time')
+            ->get();
+
+        $todaySchedules = $schedules->filter(function ($item) {
+            return $item->schedule_date && $item->schedule_date->isToday();
+        })->values();
+
+        $studentRecord = \App\Models\Student::where('nim', $user->nim_nip)->first();
+        $passedPretests = $studentRecord
+            ? \App\Models\PretestResult::where('student_id', $studentRecord->id)
+                ->where('passed', true)
+                ->with('practicum:id,title')
+                ->latest()
+                ->get()
+            : collect();
+
+        $logbooks = Logbook::where('student_nim', $user->nim_nip)
+            ->with(['practicum:id,title', 'entries'])
+            ->latest()
+            ->get();
+
+        $practicums = \App\Models\Practicum::with(['course.lab:id,name'])
+            ->select('id', 'title', 'course_id')
+            ->get();
+
         return Inertia::render('Dashboard', [
             'auth' => [
                 'user' => $user,
             ],
+            'schedules' => $schedules,
+            'todaySchedules' => $todaySchedules,
+            'passedPretests' => $passedPretests,
+            'studentLogbooks' => $logbooks,
+            'practicums' => $practicums,
         ]);
     }
 
@@ -146,6 +179,52 @@ class DashboardController extends Controller
                 ];
             });
 
+        $schedules = \App\Models\PracticumSchedule::with(['practicum:id,title', 'lab:id,name'])
+            ->where('is_active', true)
+            ->orderBy('schedule_date')
+            ->orderBy('start_time')
+            ->get();
+
+        $studentPretestStatus = \App\Models\PretestResult::with(['student:id,nim,name', 'practicum:id,title'])
+            ->latest()
+            ->take(100)
+            ->get()
+            ->map(function ($res) {
+                return [
+                    'id' => $res->id,
+                    'student_name' => $res->student->name ?? '-',
+                    'student_nim' => $res->student->nim ?? '-',
+                    'practicum_id' => $res->practicum_id,
+                    'practicum_title' => $res->practicum->title ?? 'Pre-Test Umum K3',
+                    'score' => $res->score,
+                    'passed' => (bool) $res->passed,
+                    'has_access_card' => (bool) $res->passed,
+                    'taken_at' => $res->created_at?->toIso8601String(),
+                ];
+            });
+
+        $studentLogbooks = Logbook::with(['practicum:id,title', 'user:id,name,nim_nip,angkatan,program_studi_id,kelas'])
+            ->withCount('entries')
+            ->latest('updated_at')
+            ->take(60)
+            ->get()
+            ->map(function ($lb) {
+                return [
+                    'id' => $lb->id,
+                    'student_name' => $lb->student_name,
+                    'student_nim' => $lb->student_nim,
+                    'student_kelas' => $lb->user->full_kelas ?? '-',
+                    'practicum_id' => $lb->practicum_id,
+                    'practicum_title' => $lb->practicum->title ?? 'Praktikum',
+                    'status' => $lb->status ?? 'draft',
+                    'score' => $lb->score,
+                    'lecturer_notes' => $lb->lecturer_notes,
+                    'entries_count' => $lb->entries_count,
+                    'submitted_at' => $lb->submitted_at?->toIso8601String(),
+                    'updated_at' => $lb->updated_at?->toIso8601String(),
+                ];
+            });
+
         return Inertia::render('Dashboard', [
             'auth' => [
                 'user' => $user,
@@ -164,6 +243,9 @@ class DashboardController extends Controller
             'availableClasses' => $availableClasses,
             'allEntries' => $allEntries,
             'practicums' => \App\Models\Practicum::select('id', 'title')->get(),
+            'schedules' => $schedules,
+            'studentPretestStatus' => $studentPretestStatus,
+            'studentLogbooks' => $studentLogbooks,
         ]);
     }
 }

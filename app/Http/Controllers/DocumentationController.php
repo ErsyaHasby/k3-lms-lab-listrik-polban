@@ -25,6 +25,15 @@ class DocumentationController extends Controller
         ]);
     }
 
+    public function helpCenter(): Response
+    {
+        $faqs = Faq::where('is_active', true)->orderBy('order')->get();
+
+        return Inertia::render('HelpCenter', [
+            'faqs' => $faqs,
+        ]);
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([

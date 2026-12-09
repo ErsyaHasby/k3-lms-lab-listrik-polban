@@ -17,6 +17,10 @@ Route::get('/', function () {
 
 Route::get('/dokumentasi', [DocumentationController::class, 'index'])->name('dokumentasi.index');
 Route::post('/dokumentasi', [DocumentationController::class, 'store'])->name('dokumentasi.store');
+Route::get('/pusat-bantuan', [DocumentationController::class, 'helpCenter'])->name('pusat-bantuan');
+Route::get('/video-safety', function () {
+    return view('spa');
+})->name('video-safety');
 Route::get('/about', function () {
     return Inertia::render('About');
 })->name('about');
@@ -61,6 +65,19 @@ Route::middleware('auth')->group(function () {
     // QR Code download route
     Route::get('/practicum/{id}/qr/download', [QRCodeDownloadController::class, 'download'])->name('practicum.qr.download');
     Route::get('/lab/{id}/qr/download', [QRCodeDownloadController::class, 'downloadLab'])->name('lab.qr.download');
+
+    // K3 Document PDF downloads (Access Card, Work Permit, Ceklis Peralatan)
+    Route::get('/k3/access-card/{practicum}/pdf', [\App\Http\Controllers\K3DocumentController::class, 'downloadAccessCard'])->name('k3.access-card.pdf');
+    Route::get('/k3/work-permit/{practicum}/pdf', [\App\Http\Controllers\K3DocumentController::class, 'downloadWorkPermit'])->name('k3.work-permit.pdf');
+    Route::get('/k3/equipment-checklist/{practicum}/pdf', [\App\Http\Controllers\K3DocumentController::class, 'downloadEquipmentChecklist'])->name('k3.equipment-checklist.pdf');
+
+    // Kelas Pembelajaran (Mahasiswa, Dosen, Admin)
+    Route::get('/kelas-pembelajaran', [\App\Http\Controllers\LearningMaterialController::class, 'index'])->name('kelas-pembelajaran.index');
+    Route::post('/kelas-pembelajaran', [\App\Http\Controllers\LearningMaterialController::class, 'store'])->name('kelas-pembelajaran.store');
+    Route::delete('/kelas-pembelajaran/{material}', [\App\Http\Controllers\LearningMaterialController::class, 'destroy'])->name('kelas-pembelajaran.destroy');
+
+    // Penilaian Logbook Dosen
+    Route::post('/lecturer/logbook/{logbook}/grade', [\App\Http\Controllers\LecturerController::class, 'gradeLogbook'])->name('lecturer.logbook.grade');
 });
 
 // API routes for SPA (with session access)
@@ -68,6 +85,9 @@ Route::middleware('auth')->prefix('api/v1')->group(function () {
     Route::get('/user', function (Illuminate\Http\Request $request) {
         return $request->user()->append(['profile_photo_url', 'full_kelas']);
     });
+
+    Route::get('/practicums/{practicum}/k3-status', [\App\Http\Controllers\K3DocumentController::class, 'status']);
+    Route::post('/practicums/{practicum}/work-permit', [\App\Http\Controllers\K3DocumentController::class, 'storeWorkPermit']);
 
     // Logbook Export
     Route::post('/logbook/practicums', [\App\Http\Controllers\Api\LogbookExportController::class, 'practicums']);

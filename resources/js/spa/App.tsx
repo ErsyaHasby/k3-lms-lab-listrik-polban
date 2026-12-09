@@ -12,6 +12,7 @@ const Modules = lazy(() => import("./pages/Modules"));
 const Practicum = lazy(() => import("./pages/Practicum"));
 const PracticumsList = lazy(() => import("./pages/PracticumsList"));
 const Pretest = lazy(() => import("./pages/Pretest"));
+const VideoSafety = lazy(() => import("./pages/VideoSafety"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient({
@@ -46,6 +47,7 @@ const App = () => (
             <Route path="/practicum/:id" element={<Practicum />} />
             <Route path="/practicums" element={<PracticumsList />} />
             <Route path="/pretest" element={<Pretest />} />
+            <Route path="/video-safety" element={<VideoSafety />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

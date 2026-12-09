@@ -61,6 +61,7 @@ class PracticumController extends Controller
                 'student_name' => 'required|string|max:255',
                 'student_nim' => 'required|string|max:50',
                 'keterangan_komponen' => 'nullable|string',
+                'status' => 'nullable|in:draft,submitted',
                 'logbook_data' => 'nullable|array',
                 'logbook_data.*.tanggal' => 'nullable|date',
                 'logbook_data.*.pertemuan' => 'nullable|string',
@@ -96,6 +97,8 @@ class PracticumController extends Controller
                 'logbook_id' => $logbook?->id
             ]);
 
+            $targetStatus = $validated['status'] ?? 'submitted';
+
             // If logbook doesn't exist, create new one
             if (!$logbook) {
                 $logbook = Logbook::create([
@@ -103,12 +106,19 @@ class PracticumController extends Controller
                     'student_name' => $validated['student_name'],
                     'student_nim' => $validated['student_nim'],
                     'keterangan_komponen' => $validated['keterangan_komponen'] ?? null,
+                    'status' => $targetStatus,
+                    'submitted_at' => $targetStatus === 'submitted' ? now() : null,
                 ]);
                 $isNewLogbook = true;
                 \Log::info('Created new logbook', ['logbook_id' => $logbook->id]);
             } else {
-                // Update student name or component notes if different
-                $updates = [];
+                // Update student name, component notes, or status
+                $updates = [
+                    'status' => $targetStatus,
+                ];
+                if ($targetStatus === 'submitted' && !$logbook->submitted_at) {
+                    $updates['submitted_at'] = now();
+                }
                 if ($logbook->student_name !== $validated['student_name']) {
                     $updates['student_name'] = $validated['student_name'];
                 }
@@ -116,9 +126,7 @@ class PracticumController extends Controller
                     $updates['keterangan_komponen'] = $validated['keterangan_komponen'];
                 }
 
-                if (!empty($updates)) {
-                    $logbook->update($updates);
-                }
+                $logbook->update($updates);
                 $isNewLogbook = false;
                 \Log::info('Using existing logbook', ['logbook_id' => $logbook->id]);
             }

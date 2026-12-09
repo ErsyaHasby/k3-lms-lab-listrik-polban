@@ -1,211 +1,489 @@
 import { useState, useEffect } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { practicumsApi, authApi } from "@spa/lib/api";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Loader2,
+  CreditCard,
+  ShieldAlert,
+  ClipboardCheck,
+  BookOpen,
+  Download,
+  CheckCircle2,
+  Lock,
+} from "lucide-react";
 import { Navbar } from "@/Components/Navbar";
+import K3MobileBottomNav from "@/Components/K3MobileBottomNav";
 import NotFound from "./NotFound";
 import StepperInstructions from "@spa/components/practicum/StepperInstructions";
 import HazardCards from "@spa/components/practicum/HazardCards";
 import RiskAnalysisTable from "@spa/components/practicum/RiskAnalysisTable";
-import EquipmentChecklist from "@spa/components/practicum/EquipmentChecklist";
 import LogbookForm from "@spa/components/practicum/LogbookForm";
-import ComponentChecklist from "@spa/components/practicum/ComponentChecklist";
+import { Button } from "@/Components/ui/button";
+import { Textarea } from "@/Components/ui/textarea";
+import { useToast } from "@spa/hooks/use-toast";
 
-type ViewType = "stepper" | "hazards" | "riskAnalysis" | "checklist" | "components" | "logbook";
+type StepKey = "access_card" | "jsa" | "work_permit" | "logbook";
 
 const Practicum = () => {
-  const [currentView, setCurrentView] = useState<ViewType>("stepper");
-  const [isVerified, setIsVerified] = useState(false);
-  const [studentInfo, setStudentInfo] = useState<{ nim: string; name: string } | null>(null);
-  const [komponenNotes, setKomponenNotes] = useState("");
   const { id } = useParams();
   const navigate = useNavigate();
+  const { toast } = useToast();
 
-  // Fetch current user
-  const { data: user } = useQuery({
-    queryKey: ['user'],
+  const [currentStep, setCurrentStep] = useState<StepKey>("access_card");
+  const [jsaConfirmed, setJsaConfirmed] = useState(false);
+  const [workPermitSaved, setWorkPermitSaved] = useState(false);
+  const [checkedItems, setCheckedItems] = useState<number[]>([]);
+  const [checkedComponents, setCheckedComponents] = useState<number[]>([]);
+  const [permitNotes, setPermitNotes] = useState("");
+  const [isSavingPermit, setIsSavingPermit] = useState(false);
+
+  const { data: user, isLoading: isUserLoading } = useQuery({
+    queryKey: ["user"],
     queryFn: authApi.getUser,
     retry: false,
   });
 
-  // Inject user to window for the shared Navbar component fallback
   useEffect(() => {
     if (user) window.auth = { user };
   }, [user]);
 
-  // Fetch practicum details
   const { data: practicumData, isLoading: isPracticumLoading } = useQuery({
-    queryKey: ['practicum', id],
+    queryKey: ["practicum", id],
     queryFn: () => practicumsApi.getById(id!),
     enabled: !!id,
   });
 
+  const { data: k3Status, isLoading: isK3Loading } = useQuery({
+    queryKey: ["k3-status", id],
+    queryFn: () => practicumsApi.getK3Status(id!),
+    enabled: !!id && !!user,
+    retry: false,
+  });
+
   const practicum = practicumData?.data;
 
-  // Handle Authorization & Pretest Redirection
   useEffect(() => {
-    if (isPracticumLoading) return;
+    if (isUserLoading || isPracticumLoading || isK3Loading) return;
 
-    // 1. If guest, store intended URL in cookie and redirect to login
-    if (!user && !isPracticumLoading) {
+    if (!user) {
       const currentPath = window.location.pathname;
       document.cookie = `intended_url=${encodeURIComponent(currentPath)}; path=/; max-age=3600`;
-      window.location.href = '/login';
+      window.location.href = "/login";
       return;
     }
 
-    // 2. Check localStorage for recent pretest completion for THIS SPECIFIC PRACTICUM
-    const storageKey = id ? `k3_verified_student_practicum_${id}` : 'k3_verified_student';
-    const verifiedStudent = localStorage.getItem(storageKey);
-    const hasJustPassedThisPracticum = verifiedStudent && user ?
-      JSON.parse(verifiedStudent).nim === user.nim_nip : false;
+    const storageKey = id ? `k3_verified_student_practicum_${id}` : "k3_verified_student";
+    const localVerified = localStorage.getItem(storageKey);
+    const localPassed = localVerified ? JSON.parse(localVerified).nim === user.nim_nip : false;
 
-    // 3. If logged in but not passed pretest for THIS PRACTICUM, redirect to pretest page
-    // IMPORTANT: Always require pretest per practicum
-    if (user && !hasJustPassedThisPracticum) {
-      navigate(`/pretest?nim=${user.nim_nip}&name=${encodeURIComponent(user.name)}&redirect=/practicum/${id}`);
-      return;
+    if (user.role === "student" && !k3Status?.has_access_card && !localPassed) {
+      navigate(
+        `/pretest?nim=${user.nim_nip}&name=${encodeURIComponent(user.name)}&redirect=/practicum/${id}`
+      );
     }
+  }, [user, isUserLoading, isPracticumLoading, isK3Loading, k3Status, id, navigate]);
 
-    // 4. If everything ok, set info and allow access
-    if (user) {
-      setStudentInfo({ nim: user.nim_nip, name: user.name });
-      setIsVerified(true);
+  useEffect(() => {
+    if (k3Status?.work_permit) {
+      setCheckedItems(k3Status.work_permit.checked_items || []);
+      setCheckedComponents(k3Status.work_permit.checked_components || []);
+      setPermitNotes(k3Status.work_permit.notes || "");
+      setWorkPermitSaved(true);
+      setJsaConfirmed(true);
     }
-  }, [user, isPracticumLoading, id, navigate]);
+  }, [k3Status]);
 
-  if (isPracticumLoading || !user || !isVerified) {
+  if (isUserLoading || isPracticumLoading || isK3Loading || !user) {
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center space-y-4">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="text-sm text-muted-foreground animate-pulse">Memverifikasi akses...</p>
+      <div className="min-h-screen bg-white flex flex-col items-center justify-center space-y-3">
+        <Loader2 className="h-8 w-8 animate-spin text-red-600" aria-hidden="true" />
+        <p className="text-sm text-zinc-600">Memverifikasi akses K3...</p>
       </div>
     );
   }
 
   if (!practicum) return <NotFound />;
 
+  const toggleId = (list: number[], setList: (v: number[]) => void, itemId: number) => {
+    setList(list.includes(itemId) ? list.filter((x) => x !== itemId) : [...list, itemId]);
+  };
+
+  const handleSaveWorkPermit = async () => {
+    setIsSavingPermit(true);
+    try {
+      await practicumsApi.saveWorkPermit(id!, {
+        checked_items: checkedItems,
+        checked_components: checkedComponents,
+        notes: permitNotes,
+      });
+      setWorkPermitSaved(true);
+      toast({
+        title: "Work Permit & Ceklis Tersimpan",
+        description: "Silakan unduh PDF untuk peminjaman alat atau lanjut ke Logbook.",
+      });
+    } catch (err: any) {
+      toast({
+        title: "Gagal Menyimpan",
+        description: err?.message || "Terjadi kesalahan saat menyimpan Work Permit.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSavingPermit(false);
+    }
+  };
+
+  const steps: { key: StepKey; label: string; icon: any; unlocked: boolean }[] = [
+    { key: "access_card", label: "1. Access Card", icon: CreditCard, unlocked: true },
+    { key: "jsa", label: "2. Job Safety Analysis", icon: ShieldAlert, unlocked: true },
+    {
+      key: "work_permit",
+      label: "3. Work Permit & Alat",
+      icon: ClipboardCheck,
+      unlocked: jsaConfirmed || user.role !== "student",
+    },
+    {
+      key: "logbook",
+      label: "4. Logbook",
+      icon: BookOpen,
+      unlocked: workPermitSaved || user.role !== "student",
+    },
+  ];
+
+  const cardCode = `K3-${user.nim_nip || user.id}-${String(practicum.id).padStart(4, "0")}`;
+
   return (
-    <div className="min-h-screen bg-background font-sans text-foreground">
-      <Navbar isSPA />
+    <div className="min-h-screen bg-[#F4F4F5] font-sans text-zinc-950">
+      <Navbar isSPA user={user} />
 
-      {/* Main Content Area */}
-      <main className="pt-24 md:pt-32 pb-16 min-h-[calc(100vh-80px)]">
-        <div className="container mx-auto px-4 max-w-5xl">
-          <div className="mb-8 md:mb-10">
-            {/* Elegant Breadcrumb */}
-            <Link
-              to="/"
-              className="inline-flex items-center text-xs md:text-sm font-medium text-muted-foreground hover:text-primary transition-all duration-300 mb-6 md:mb-8 bg-secondary/50 hover:bg-primary/5 px-3 md:px-4 py-2 rounded-full border border-border/50 hover:border-primary/20 hover:shadow-sm"
+      <main className="mx-auto max-w-[1280px] px-4 sm:px-6 pt-24 pb-24 lg:pb-14">
+        {/* Top Breadcrumb & Title */}
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <a
+              href="/dashboard"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-600 hover:text-red-600 mb-2"
             >
-              <ArrowLeft className="w-4 h-4 mr-1.5 md:mr-2" />
-              Kembali ke Beranda
-            </Link>
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              Kembali ke Dashboard
+            </a>
+            <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-zinc-950">
+              {practicum.title}
+            </h1>
+            <p className="text-sm text-zinc-600 mt-0.5">
+              {practicum.course?.name || "Mata Kuliah"} · {practicum.course?.lab?.name || "Lab Listrik"}
+            </p>
+          </div>
+        </div>
 
-            <div className="space-y-4 md:space-y-5">
-              <h1 className="text-2xl md:text-5xl font-bold text-foreground tracking-tight leading-snug md:leading-tight">
-                {practicum.title}
-              </h1>
+        {/* 4-Step Sequential Stepper */}
+        <div className="mb-6 grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {steps.map((s) => {
+            const active = currentStep === s.key;
+            return (
+              <button
+                type="button"
+                key={s.key}
+                disabled={!s.unlocked}
+                onClick={() => s.unlocked && setCurrentStep(s.key)}
+                className={`flex min-h-[52px] items-center gap-2.5 rounded-xl border px-4 py-3 text-left text-sm font-semibold transition-colors ${
+                  active
+                    ? "border-red-600 bg-zinc-950 text-white"
+                    : s.unlocked
+                    ? "border-zinc-200 bg-white text-zinc-800 hover:border-red-300"
+                    : "border-zinc-200 bg-zinc-100 text-zinc-400"
+                }`}
+              >
+                {s.unlocked ? (
+                  <s.icon className={`h-4 w-4 shrink-0 ${active ? "text-red-500" : "text-red-600"}`} aria-hidden="true" />
+                ) : (
+                  <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
+                )}
+                <span className="truncate">{s.label}</span>
+              </button>
+            );
+          })}
+        </div>
 
-              <div className="flex flex-col sm:flex-row sm:flex-wrap items-start sm:items-center gap-2.5 md:gap-3 text-[13px] md:text-sm">
-                <div className="flex items-center gap-2.5 px-3 md:px-3.5 py-1.5 md:py-2 rounded-lg bg-card border border-border/60 shadow-sm transition-colors hover:border-border w-full sm:w-auto">
-                  <span className="relative flex h-2 w-2 md:h-2.5 md:w-2.5 flex-shrink-0">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary/40 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 md:h-2.5 md:w-2.5 bg-primary"></span>
-                  </span>
-                  <span className="font-medium text-foreground truncate">
-                    {practicum.mata_kuliah?.nama || practicum.course?.name || 'Mata Kuliah Umum'}
-                  </span>
+        {/* STEP 1: ACCESS CARD */}
+        {currentStep === "access_card" && (
+          <section className="rounded-2xl border border-zinc-200 bg-white p-6 sm:p-8 space-y-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold text-green-700 uppercase tracking-wider">
+                  Tahap 1 Selesai · Pre-Test Lulus (&gt; 90)
+                </p>
+                <h2 className="font-heading text-2xl font-bold text-zinc-950 mt-1">
+                  Access Card Keselamatan Kerja (K3)
+                </h2>
+                <p className="text-sm text-zinc-600 mt-1">
+                  Kartu ini menandai Anda telah memahami prosedur K3 dan berhak mengikuti praktikum. Status Anda juga tercatat otomatis di dashboard dosen.
+                </p>
+              </div>
+              <a
+                href={`/k3/access-card/${id}/pdf`}
+                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-lg bg-zinc-950 px-5 text-sm font-semibold text-white hover:bg-zinc-800 transition-colors"
+              >
+                <Download className="h-4 w-4 text-red-400" aria-hidden="true" />
+                Unduh Access Card (PDF)
+              </a>
+            </div>
+
+            {/* Digital Access Card Preview */}
+            <div className="max-w-xl rounded-xl border-2 border-zinc-950 overflow-hidden">
+              <div className="bg-zinc-950 text-white px-5 py-4 border-b-4 border-red-600 flex items-center justify-between">
+                <div>
+                  <p className="font-heading text-sm font-bold">ACCESS CARD K3 LAB LISTRIK</p>
+                  <p className="text-xs text-zinc-400">Politeknik Negeri Bandung</p>
                 </div>
-
-                <div className="flex items-center gap-2.5 px-3 md:px-3.5 py-1.5 md:py-2 rounded-lg bg-card border border-border/60 shadow-sm transition-colors hover:border-border w-full sm:w-auto">
-                  <span className="relative flex h-2 w-2 md:h-2.5 md:w-2.5 flex-shrink-0">
-                    <span className="relative inline-flex rounded-full h-2 w-2 md:h-2.5 md:w-2.5 bg-accent ring-4 ring-accent/20"></span>
-                  </span>
-                  <span className="font-medium text-foreground truncate">
-                    {practicum.ruangan?.nama || practicum.course?.lab?.name || 'Laboratorium'}
-                  </span>
+                <span className="rounded-md bg-[#F0FDF4] px-2.5 py-1 text-xs font-bold text-green-700">
+                  LULUS K3
+                </span>
+              </div>
+              <div className="bg-white p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <div>
+                  <p className="text-xs text-zinc-500">Nama Mahasiswa</p>
+                  <p className="font-semibold text-zinc-950">{user.name}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-zinc-500">NIM / Kode Kartu</p>
+                  <p className="font-numeric font-semibold text-zinc-950">{user.nim_nip} · {cardCode}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-zinc-500">Praktikum</p>
+                  <p className="font-semibold text-zinc-950">{practicum.title}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-zinc-500">Skor Pre-Test</p>
+                  <p className="font-numeric font-bold text-red-600">
+                    {k3Status?.pretest_score ?? "Terverifikasi"} / 100
+                  </p>
                 </div>
               </div>
             </div>
-          </div>
 
-          <div className={`mt-8 transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 ${currentView === "riskAnalysis" || currentView === "checklist" || currentView === "components" || currentView === "logbook" ? "" : ""}`}>
-            {currentView === "stepper" && (
-              <StepperInstructions
-                instructions={practicum.master_instructions || []}
-                practicumTitle={practicum.title}
-                onComplete={() => setCurrentView("hazards")}
-              />
-            )}
+            <div className="pt-2">
+              <Button
+                type="button"
+                onClick={() => setCurrentStep("jsa")}
+                className="min-h-[44px] bg-red-600 hover:bg-red-700 text-white font-semibold px-6"
+              >
+                Lanjut ke Job Safety Analysis (JSA)
+              </Button>
+            </div>
+          </section>
+        )}
 
-            {currentView === "hazards" && (
-              <HazardCards
-                hazards={practicum.master_hazards || []}
-                onContinue={() => setCurrentView("riskAnalysis")}
-              />
-            )}
+        {/* STEP 2: JOB SAFETY ANALYSIS (BACAAN) */}
+        {currentStep === "jsa" && (
+          <section className="rounded-2xl border border-zinc-200 bg-white p-6 sm:p-8 space-y-8">
+            <div>
+              <p className="text-xs font-semibold text-red-700 uppercase tracking-wider">
+                Tahap 2 · Bacaan Wajib
+              </p>
+              <h2 className="font-heading text-2xl font-bold text-zinc-950 mt-1">
+                Job Safety Analysis (JSA) & Instruksi Kerja
+              </h2>
+              <p className="text-sm text-zinc-600 mt-1">
+                Bacalah seluruh potensi bahaya dan langkah pengendalian risiko di bawah ini sebelum mengisi Work Permit.
+              </p>
+            </div>
 
-            {currentView === "riskAnalysis" && (
-              <RiskAnalysisTable
-                hazardAnalyses={practicum.master_hazard_analyses || []}
-                onContinue={() => setCurrentView("checklist")}
-              />
-            )}
+            <HazardCards hazards={practicum.master_hazards || []} />
+            <RiskAnalysisTable analyses={practicum.master_hazard_analyses || []} />
+            <StepperInstructions instructions={practicum.master_instructions || []} />
 
-            {currentView === "checklist" && (
-              <EquipmentChecklist
-                items={practicum.master_items || []}
-                onContinue={() => setCurrentView("components")}
-              />
-            )}
-
-            {currentView === "components" && (
-              <ComponentChecklist
-                items={practicum.master_components || []}
-                onContinue={(notes) => {
-                  setKomponenNotes(notes);
-                  setCurrentView("logbook");
+            <div className="border-t border-zinc-200 pt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setCurrentStep("access_card")}
+                className="min-h-[44px] border-zinc-300"
+              >
+                Kembali ke Access Card
+              </Button>
+              <Button
+                type="button"
+                onClick={() => {
+                  setJsaConfirmed(true);
+                  setCurrentStep("work_permit");
                 }}
-              />
-            )}
+                className="min-h-[44px] bg-red-600 hover:bg-red-700 text-white font-semibold px-6 gap-2"
+              >
+                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                Saya Sudah Membaca JSA, Lanjut ke Work Permit
+              </Button>
+            </div>
+          </section>
+        )}
 
-            {currentView === "logbook" && (
-              <LogbookForm
-                practicumId={id!}
-                practicumTitle={practicum.title}
-                studentNim={studentInfo?.nim}
-                studentName={studentInfo?.name}
-                keteranganKomponen={komponenNotes}
+        {/* STEP 3: WORK PERMIT & CEKLIS PERALATAN */}
+        {currentStep === "work_permit" && (
+          <section className="rounded-2xl border border-zinc-200 bg-white p-6 sm:p-8 space-y-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold text-red-700 uppercase tracking-wider">
+                  Tahap 3 · Izin Kerja & Peminjaman Alat
+                </p>
+                <h2 className="font-heading text-2xl font-bold text-zinc-950 mt-1">
+                  Work Permit & Ceklis Peralatan
+                </h2>
+                <p className="text-sm text-zinc-600 mt-1">
+                  Ceklis peralatan dan komponen yang Anda butuhkan, simpan, lalu unduh/cetak PDF untuk peminjaman alat.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                <a
+                  href={`/k3/work-permit/${id}/pdf`}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-900 hover:border-red-300 hover:bg-red-50 hover:text-red-700 transition-colors"
+                >
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  Work Permit (PDF)
+                </a>
+                <a
+                  href={`/k3/equipment-checklist/${id}/pdf`}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-zinc-950 px-4 text-sm font-semibold text-white hover:bg-zinc-800 transition-colors"
+                >
+                  <Download className="h-4 w-4 text-red-400" aria-hidden="true" />
+                  Ceklis Alat (PDF)
+                </a>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Daftar Peralatan */}
+              <div className="rounded-xl border border-zinc-200 p-5 space-y-3">
+                <h3 className="font-heading text-base font-bold text-zinc-950">Peralatan Praktikum</h3>
+                {(practicum.master_items || []).length === 0 ? (
+                  <p className="text-sm text-zinc-500">Tidak ada peralatan khusus terdaftar.</p>
+                ) : (
+                  <div className="space-y-2">
+                    {practicum.master_items.map((item: any) => {
+                      const checked = checkedItems.includes(item.id);
+                      return (
+                        <label
+                          key={item.id}
+                          className={`flex min-h-[44px] items-center justify-between gap-3 rounded-lg border p-3 transition-colors ${
+                            checked ? "border-red-500 bg-red-50/50" : "border-zinc-200 hover:bg-zinc-50"
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => toggleId(checkedItems, setCheckedItems, item.id)}
+                              className="h-4 w-4 rounded border-zinc-300 text-red-600 focus:ring-red-500"
+                            />
+                            <span className="text-sm font-medium text-zinc-900">{item.name}</span>
+                          </div>
+                          <span className="font-numeric text-xs font-semibold text-zinc-600">
+                            {item.pivot?.quantity || 1} unit
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Daftar Komponen */}
+              <div className="rounded-xl border border-zinc-200 p-5 space-y-3">
+                <h3 className="font-heading text-base font-bold text-zinc-950">Komponen & Bahan</h3>
+                {(practicum.master_components || []).length === 0 ? (
+                  <p className="text-sm text-zinc-500">Tidak ada komponen khusus terdaftar.</p>
+                ) : (
+                  <div className="space-y-2">
+                    {practicum.master_components.map((comp: any) => {
+                      const checked = checkedComponents.includes(comp.id);
+                      return (
+                        <label
+                          key={comp.id}
+                          className={`flex min-h-[44px] items-center justify-between gap-3 rounded-lg border p-3 transition-colors ${
+                            checked ? "border-red-500 bg-red-50/50" : "border-zinc-200 hover:bg-zinc-50"
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => toggleId(checkedComponents, setCheckedComponents, comp.id)}
+                              className="h-4 w-4 rounded border-zinc-300 text-red-600 focus:ring-red-500"
+                            />
+                            <span className="text-sm font-medium text-zinc-900">{comp.name}</span>
+                          </div>
+                          <span className="font-numeric text-xs font-semibold text-zinc-600">
+                            {comp.pivot?.quantity || 1} {comp.pivot?.unit || ""}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="permit-notes" className="block text-sm font-medium text-zinc-800 mb-1.5">
+                Catatan Tambahan / Kebutuhan Khusus (Opsional)
+              </label>
+              <Textarea
+                id="permit-notes"
+                value={permitNotes}
+                onChange={(e) => setPermitNotes(e.target.value)}
+                placeholder="Contoh: Memerlukan tambahan kabel jumper atau multimeter cadangan..."
+                rows={3}
+                className="border-zinc-300 focus-visible:ring-red-500"
               />
-            )}
-          </div>
-        </div>
+            </div>
+
+            <div className="border-t border-zinc-200 pt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setCurrentStep("jsa")}
+                className="min-h-[44px] border-zinc-300"
+              >
+                Kembali ke JSA
+              </Button>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <Button
+                  type="button"
+                  onClick={handleSaveWorkPermit}
+                  disabled={isSavingPermit}
+                  className="min-h-[44px] bg-zinc-950 hover:bg-zinc-800 text-white font-semibold px-6"
+                >
+                  {isSavingPermit ? "Menyimpan..." : "Simpan Work Permit & Ceklis"}
+                </Button>
+                <Button
+                  type="button"
+                  disabled={!workPermitSaved && user.role === "student"}
+                  onClick={() => setCurrentStep("logbook")}
+                  className="min-h-[44px] bg-red-600 hover:bg-red-700 text-white font-semibold px-6"
+                >
+                  Lanjut ke Logbook Praktikum
+                </Button>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* STEP 4: LOGBOOK PRAKTIKUM */}
+        {currentStep === "logbook" && (
+          <section className="rounded-2xl border border-zinc-200 bg-white p-6 sm:p-8">
+            <LogbookForm
+              practicumId={id!}
+              practicumTitle={practicum.title}
+              studentNim={user.nim_nip}
+              studentName={user.name}
+              keteranganKomponen={permitNotes}
+            />
+          </section>
+        )}
       </main>
 
-      {/* Footer */}
-      <footer className="bg-card border-t border-border">
-        <div className="container mx-auto max-w-7xl px-4 py-8">
-          <div className="text-center space-y-3">
-            <p className="text-sm text-muted-foreground">
-              &copy; 2025 K3 Lab System. Sistem Instruksi Keselamatan Kerja Laboratorium.
-            </p>
-            <p className="text-xs text-muted-foreground/70">
-              Developed with ❤️ by{" "}
-              <a
-                href="https://jejak-zaidan.vercel.app"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold hover:text-primary transition-colors underline"
-              >
-                Jejak Creative
-              </a>
-              {" "}© 2025
-            </p>
-          </div>
-        </div>
-      </footer>
+      <K3MobileBottomNav user={user} />
     </div>
   );
 };

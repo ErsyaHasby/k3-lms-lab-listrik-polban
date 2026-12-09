@@ -29,26 +29,16 @@ import { cn } from '@/lib/utils';
  * Navbar Content - The "Dumb" component that just renders the UI
  */
 const NavbarContent = ({ user, isScrolled, isSPA, onScrollToId, mobileMenuOpen, setMobileMenuOpen }) => {
-    const [infoOpen, setInfoOpen] = useState(false);
-    
     const navLinks = [
-        { name: 'Beranda', id: 'hero', href: '/' },
-        { name: 'Cara Kerja', id: 'how-it-works', href: '/#how-it-works' },
-        { name: 'Video Safety', id: 'videos', href: '/#videos' },
-        { name: 'Laboratorium', id: 'labs', href: '/#labs' },
+        { name: 'Beranda', href: '/' },
+        { name: 'Video Safety', href: '/video-safety' },
+        { name: 'Dokumentasi', href: '/dokumentasi' },
+        { name: 'Pusat Bantuan', href: '/pusat-bantuan' },
+        { name: 'Tentang', href: '/about' },
     ];
 
-    const infoLinks = [
-        { name: 'Tentang', href: '/about', icon: Info },
-        { name: 'Pusat Bantuan', href: '/dokumentasi', icon: HelpIcon },
-    ];
-
-    const handleNavClick = (e, link) => {
-        if (isSPA && onScrollToId && link.id) {
-            e.preventDefault();
-            onScrollToId(link.id);
-            setMobileMenuOpen(false);
-        }
+    const handleNavClick = () => {
+        setMobileMenuOpen(false);
     };
 
     const pathname = typeof window !== 'undefined' ? window.location.pathname : '/';
@@ -57,8 +47,8 @@ const NavbarContent = ({ user, isScrolled, isSPA, onScrollToId, mobileMenuOpen, 
         <nav
             aria-label="Navigasi Utama"
             className={cn(
-                "fixed top-0 z-50 w-full border-b border-zinc-200 bg-white/90 backdrop-blur-md transition-all duration-300",
-                isScrolled ? "py-2 shadow-sm" : "py-3"
+                "fixed top-0 z-50 w-full border-b border-zinc-800 bg-zinc-950/95 text-white backdrop-blur-md transition-all duration-300",
+                isScrolled ? "py-2 shadow-md" : "py-3"
             )}
         >
             <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
@@ -70,32 +60,32 @@ const NavbarContent = ({ user, isScrolled, isSPA, onScrollToId, mobileMenuOpen, 
                             alt="Logo Jurusan Teknik Elektro Polban"
                             width={48}
                             height={48}
-                            className="h-10 w-auto md:h-12 object-contain transition-transform duration-200 group-hover:scale-105"
+                            className="h-10 w-auto md:h-11 object-contain rounded-md bg-white p-0.5 transition-transform duration-200 group-hover:scale-105"
                         />
                         <div className="flex flex-col leading-tight sm:flex-row sm:items-center sm:gap-1.5">
-                            <span className="font-heading font-bold text-xs sm:text-sm md:text-base tracking-tight text-zinc-900">
+                            <span className="font-heading font-bold text-xs sm:text-sm md:text-base tracking-tight text-white">
                                 K3 Lab Listrik
                             </span>
-                            <span className="font-medium text-[11px] sm:text-sm text-zinc-600">
+                            <span className="font-medium text-[11px] sm:text-sm text-zinc-400">
                                 Polban
                             </span>
                         </div>
                     </a>
 
                     {/* Desktop Navigation */}
-                    <div className="hidden lg:flex items-center gap-7 text-sm font-medium">
+                    <div className="hidden lg:flex items-center gap-6 text-sm font-medium">
                         {navLinks.map((link) => {
-                            const active = link.href === '/' && pathname === '/';
+                            const active = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
                             return (
                                 <a
                                     key={link.name}
                                     href={link.href}
-                                    onClick={(e) => handleNavClick(e, link)}
+                                    onClick={handleNavClick}
                                     className={cn(
                                         "relative py-2 transition-colors",
                                         active
-                                            ? "font-semibold text-red-600"
-                                            : "text-zinc-600 hover:text-red-600"
+                                            ? "font-semibold text-white"
+                                            : "text-zinc-300 hover:text-white"
                                     )}
                                 >
                                     {link.name}
@@ -105,42 +95,6 @@ const NavbarContent = ({ user, isScrolled, isSPA, onScrollToId, mobileMenuOpen, 
                                 </a>
                             );
                         })}
-
-                        {/* Information Dropdown */}
-                        <DropdownMenu open={infoOpen} onOpenChange={setInfoOpen} modal={false}>
-                            <DropdownMenuTrigger asChild>
-                                <button
-                                    type="button"
-                                    className={cn(
-                                        "flex items-center gap-1 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 rounded-md px-1",
-                                        pathname === '/about' || pathname === '/dokumentasi'
-                                            ? "font-semibold text-red-600"
-                                            : "text-zinc-600 hover:text-red-600"
-                                    )}
-                                >
-                                    Informasi
-                                    <ChevronDown className={cn("h-3.5 w-3.5 transition-transform duration-200", infoOpen && "rotate-180")} aria-hidden="true" />
-                                </button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent className="w-56 p-1.5 rounded-xl shadow-lg border border-zinc-200 bg-white" align="start">
-                                <DropdownMenuLabel className="text-xs font-semibold text-zinc-500 px-3 py-1.5">
-                                    Pusat Informasi
-                                </DropdownMenuLabel>
-                                <DropdownMenuSeparator className="bg-zinc-100" />
-                                <div className="p-1 space-y-1">
-                                    {infoLinks.map((link) => (
-                                        <DropdownMenuItem key={link.name} asChild className="rounded-lg cursor-pointer py-2 focus:bg-red-50 focus:text-red-700">
-                                            <a href={link.href} className="flex items-center w-full">
-                                                <div className="h-8 w-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center mr-3">
-                                                    <link.icon className="h-4 w-4" aria-hidden="true" />
-                                                </div>
-                                                <span className="font-medium text-sm text-zinc-800">{link.name}</span>
-                                            </a>
-                                        </DropdownMenuItem>
-                                    ))}
-                                </div>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
                     </div>
 
                     {/* User Actions */}
@@ -148,22 +102,22 @@ const NavbarContent = ({ user, isScrolled, isSPA, onScrollToId, mobileMenuOpen, 
                         {user ? (
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                    <button className="flex items-center gap-2 p-1 pr-3 rounded-full border border-border/50 bg-background/50 backdrop-blur-sm hover:border-primary/30 transition-all shadow-sm group">
-                                        <Avatar className="h-8 w-8 md:h-9 md:w-9 border border-primary/10">
+                                    <button className="flex items-center gap-2 p-1 pr-3 rounded-full border border-zinc-700 bg-zinc-900 hover:border-red-500 transition-all group">
+                                        <Avatar className="h-8 w-8 md:h-9 md:w-9 border border-zinc-700">
                                             <AvatarImage src={user.profile_photo_url} alt={user.name} />
-                                            <AvatarFallback className="bg-primary/10 text-primary font-bold text-xs">
+                                            <AvatarFallback className="bg-red-600 text-white font-bold text-xs">
                                                 {user.name?.split(' ').map((n) => n[0]).join('').toUpperCase().substring(0, 2) || 'U'}
                                             </AvatarFallback>
                                         </Avatar>
                                         <div className="hidden sm:flex flex-col items-start leading-none">
-                                            <span className="text-[11px] font-black text-foreground">{user.name?.split(' ')[0]}</span>
-                                            <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider">
-                                                {user.role === 'student' ? 'Mahasiswa Aktif' : 
-                                                 user.role === 'lecturer' ? 'Dosen Pengampu' : 
-                                                 user.role === 'admin' ? 'Admin Sistem' : user.role}
+                                            <span className="text-[11px] font-bold text-white">{user.name?.split(' ')[0]}</span>
+                                            <span className="text-[9px] font-medium text-zinc-400 uppercase tracking-wider">
+                                                {user.role === 'student' ? 'Mahasiswa' : 
+                                                 user.role === 'lecturer' ? 'Dosen' : 
+                                                 user.role === 'admin' ? 'Admin' : user.role}
                                             </span>
                                         </div>
-                                        <ChevronDown className="h-3 w-3 text-muted-foreground group-hover:text-primary transition-colors" />
+                                        <ChevronDown className="h-3 w-3 text-zinc-400 group-hover:text-white transition-colors" />
                                     </button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent className="w-64 mt-2 p-2 rounded-2xl shadow-2xl border-border/50 bg-background/95 backdrop-blur-xl" align="end">
@@ -240,11 +194,10 @@ const NavbarContent = ({ user, isScrolled, isSPA, onScrollToId, mobileMenuOpen, 
                         ) : (
                             <a href="/login">
                                 <Button 
-                                    variant="outline" 
                                     size="sm" 
-                                    className="font-semibold px-4 sm:px-5 rounded-lg border-red-200 text-red-700 bg-red-50 hover:bg-red-600 hover:text-white hover:border-red-600 transition-colors text-xs h-10"
+                                    className="font-semibold px-4 sm:px-5 rounded-lg bg-red-600 text-white hover:bg-red-700 transition-colors text-xs h-10"
                                 >
-                                    Masuk / Daftar
+                                    Masuk
                                 </Button>
                             </a>
                         )}
@@ -254,7 +207,7 @@ const NavbarContent = ({ user, isScrolled, isSPA, onScrollToId, mobileMenuOpen, 
                             alt="Logo Polban"
                             width={36}
                             height={36}
-                            className="hidden sm:block w-8 h-8 md:w-9 md:h-9 object-contain ml-1"
+                            className="hidden sm:block w-8 h-8 md:w-9 md:h-9 object-contain ml-1 rounded-md bg-white p-0.5"
                         />
 
                         {/* Mobile Menu Toggle */}
@@ -264,7 +217,7 @@ const NavbarContent = ({ user, isScrolled, isSPA, onScrollToId, mobileMenuOpen, 
                             size="icon" 
                             aria-label={mobileMenuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
                             aria-expanded={mobileMenuOpen}
-                            className="lg:hidden h-11 w-11 text-zinc-700 hover:bg-red-50 hover:text-red-700"
+                            className="lg:hidden h-11 w-11 text-white hover:bg-zinc-800 hover:text-white"
                             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                         >
                             {mobileMenuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
@@ -275,36 +228,28 @@ const NavbarContent = ({ user, isScrolled, isSPA, onScrollToId, mobileMenuOpen, 
 
             {/* Mobile Navigation Menu */}
             <div className={cn(
-                "fixed inset-x-0 top-[61px] md:top-[69px] bg-white border-b border-zinc-200 shadow-lg p-5 lg:hidden transition-all duration-200 origin-top",
+                "fixed inset-x-0 top-[61px] md:top-[65px] bg-zinc-950 border-b border-zinc-800 shadow-xl p-5 lg:hidden transition-all duration-200 origin-top",
                 mobileMenuOpen ? "scale-y-100 opacity-100" : "scale-y-0 opacity-0 pointer-events-none"
             )}>
                 <div className="flex flex-col gap-1.5">
-                    {navLinks.map((link) => (
-                        <a
-                            key={link.name}
-                            href={link.href}
-                            onClick={(e) => handleNavClick(e, link)}
-                            className="min-h-[44px] flex items-center text-base font-semibold text-zinc-800 hover:text-red-600 transition-colors px-3 py-2.5 rounded-lg hover:bg-red-50"
-                        >
-                            {link.name}
-                        </a>
-                    ))}
-                    
-                    <div className="pt-2 mt-2 border-t border-zinc-200">
-                        <p className="text-xs font-semibold text-zinc-500 px-3 mb-1.5">Informasi</p>
-                        {infoLinks.map((link) => (
+                    {navLinks.map((link) => {
+                        const active = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
+                        return (
                             <a
                                 key={link.name}
                                 href={link.href}
-                                className="min-h-[44px] flex items-center gap-3 text-base font-semibold text-zinc-800 hover:text-red-600 transition-colors px-3 py-2.5 rounded-lg hover:bg-red-50"
+                                onClick={handleNavClick}
+                                className={cn(
+                                    "min-h-[44px] flex items-center text-base font-semibold transition-colors px-3 py-2.5 rounded-lg",
+                                    active
+                                        ? "bg-red-600 text-white"
+                                        : "text-zinc-200 hover:text-white hover:bg-zinc-900"
+                                )}
                             >
-                                <div className="h-8 w-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center">
-                                    <link.icon className="h-4 w-4" aria-hidden="true" />
-                                </div>
                                 {link.name}
                             </a>
-                        ))}
-                    </div>
+                        );
+                    })}
                     {!user && (
                         <a href="/login" className="mt-3">
                             <Button className="w-full font-semibold rounded-lg h-11 bg-red-600 hover:bg-red-700 text-white">Masuk / Daftar</Button>

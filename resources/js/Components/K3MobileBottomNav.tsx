@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Home, FlaskConical, QrCode, ClipboardList, LayoutDashboard, LogIn } from 'lucide-react';
+import { Home, Video, QrCode, HelpCircle, LayoutDashboard, LogIn, ClipboardList } from 'lucide-react';
 import QRScannerModal from '@/Components/QRScannerModal';
 import { cn } from '@/lib/utils';
 
@@ -29,26 +29,40 @@ export function K3MobileBottomNav({ user, onOpenScanner }: K3MobileBottomNavProp
         <>
             <nav
                 aria-label="Navigasi Mobile K3"
-                className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200 bg-white/95 backdrop-blur-md lg:hidden pb-[env(safe-area-inset-bottom)]"
+                className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-800 bg-zinc-950/95 text-zinc-400 backdrop-blur-md lg:hidden pb-[env(safe-area-inset-bottom)]"
             >
                 <div className="mx-auto grid max-w-md grid-cols-5 items-end px-2 py-1.5">
                     <a
-                        href="/"
+                        href={user ? '/dashboard' : '/'}
                         className={cn(
                             "flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-[11px] font-medium transition-colors",
-                            isActive('/') ? "text-red-600 font-semibold" : "text-zinc-600 hover:text-red-600"
+                            (user ? isActive('/dashboard') : isActive('/'))
+                                ? "text-white font-semibold"
+                                : "text-zinc-400 hover:text-white"
                         )}
                     >
-                        <Home className="h-5 w-5" aria-hidden="true" />
-                        <span>Beranda</span>
+                        {user ? (
+                            <>
+                                <LayoutDashboard className={cn("h-5 w-5", isActive('/dashboard') && "text-red-500")} aria-hidden="true" />
+                                <span>Dashboard</span>
+                            </>
+                        ) : (
+                            <>
+                                <Home className={cn("h-5 w-5", isActive('/') && "text-red-500")} aria-hidden="true" />
+                                <span>Beranda</span>
+                            </>
+                        )}
                     </a>
 
                     <a
-                        href="/#labs"
-                        className="flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-[11px] font-medium text-zinc-600 transition-colors hover:text-red-600"
+                        href="/video-safety"
+                        className={cn(
+                            "flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-[11px] font-medium transition-colors",
+                            isActive('/video-safety') ? "text-white font-semibold" : "text-zinc-400 hover:text-white"
+                        )}
                     >
-                        <FlaskConical className="h-5 w-5" aria-hidden="true" />
-                        <span>Lab</span>
+                        <Video className={cn("h-5 w-5", isActive('/video-safety') && "text-red-500")} aria-hidden="true" />
+                        <span>Video</span>
                     </a>
 
                     <div className="flex flex-col items-center justify-center -mt-4">
@@ -56,46 +70,46 @@ export function K3MobileBottomNav({ user, onOpenScanner }: K3MobileBottomNavProp
                             type="button"
                             onClick={handleScanClick}
                             aria-label="Scan QR Lab"
-                            className="flex h-12 w-12 items-center justify-center rounded-full bg-red-600 text-white shadow-md ring-4 ring-white transition-colors hover:bg-red-700 active:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2"
+                            className="flex h-12 w-12 items-center justify-center rounded-full bg-red-600 text-white shadow-md ring-4 ring-zinc-950 transition-colors hover:bg-red-700 active:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
                         >
                             <QrCode className="h-5 w-5" aria-hidden="true" />
                         </button>
-                        <span className="mt-1 text-[10px] font-semibold text-red-700">Scan QR</span>
+                        <span className="mt-1 text-[10px] font-semibold text-white">Scan QR</span>
                     </div>
 
                     <a
-                        href="/practicums"
+                        href={user ? '/practicums' : '/pusat-bantuan'}
                         className={cn(
                             "flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-[11px] font-medium transition-colors",
-                            isActive('/practicums') || isActive('/practicum')
-                                ? "text-red-600 font-semibold"
-                                : "text-zinc-600 hover:text-red-600"
-                        )}
-                    >
-                        <ClipboardList className="h-5 w-5" aria-hidden="true" />
-                        <span>Praktikum</span>
-                    </a>
-
-                    <a
-                        href={user ? "/dashboard" : "/login"}
-                        className={cn(
-                            "flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-[11px] font-medium transition-colors",
-                            isActive('/dashboard') || isActive('/profile') || isActive('/login')
-                                ? "text-red-600 font-semibold"
-                                : "text-zinc-600 hover:text-red-600"
+                            (user ? isActive('/practicums') || isActive('/practicum') : isActive('/pusat-bantuan'))
+                                ? "text-white font-semibold"
+                                : "text-zinc-400 hover:text-white"
                         )}
                     >
                         {user ? (
                             <>
-                                <LayoutDashboard className="h-5 w-5" aria-hidden="true" />
-                                <span>Dashboard</span>
+                                <ClipboardList className={cn("h-5 w-5", (isActive('/practicums') || isActive('/practicum')) && "text-red-500")} aria-hidden="true" />
+                                <span>Praktikum</span>
                             </>
                         ) : (
                             <>
-                                <LogIn className="h-5 w-5" aria-hidden="true" />
-                                <span>Masuk</span>
+                                <HelpCircle className={cn("h-5 w-5", isActive('/pusat-bantuan') && "text-red-500")} aria-hidden="true" />
+                                <span>Bantuan</span>
                             </>
                         )}
+                    </a>
+
+                    <a
+                        href={user ? '/profile' : '/login'}
+                        className={cn(
+                            "flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-[11px] font-medium transition-colors",
+                            (user ? isActive('/profile') : isActive('/login'))
+                                ? "text-white font-semibold"
+                                : "text-zinc-400 hover:text-white"
+                        )}
+                    >
+                        <LogIn className={cn("h-5 w-5", (user ? isActive('/profile') : isActive('/login')) && "text-red-500")} aria-hidden="true" />
+                        <span>{user ? 'Profil' : 'Masuk'}</span>
                     </a>
                 </div>
             </nav>
