@@ -21,7 +21,9 @@ export default {
         },
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['Inter', ...defaultTheme.fontFamily.sans],
+                heading: ['Poppins', 'Inter', ...defaultTheme.fontFamily.sans],
+                numeric: ['Rubik', 'Inter', ...defaultTheme.fontFamily.sans],
             },
             colors: {
                 border: "hsl(var(--border))",

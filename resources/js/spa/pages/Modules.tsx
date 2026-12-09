@@ -21,6 +21,7 @@ import { useQuery } from "@tanstack/react-query";
 import { labsApi, coursesApi } from "@spa/lib/api";
 import { useState, useEffect } from "react";
 import { Navbar } from "@/Components/Navbar";
+import K3MobileBottomNav from "@/Components/K3MobileBottomNav";
 import NotFound from "./NotFound";
 
 const iconMap: Record<string, any> = {
@@ -224,26 +225,28 @@ const Modules = () => {
       </div>
 
       {/* Footer */}
-      <footer className="bg-card border-t border-border/50">
-        <div className="container mx-auto max-w-7xl px-4 py-12">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-8">
-            <div className="flex items-center gap-4">
-                <div className="h-10 w-10 rounded-xl bg-primary flex items-center justify-center shadow-lg shadow-primary/20">
-                    <Shield className="h-6 w-6 text-white" />
+      <footer className="bg-white border-t border-zinc-200 pb-24 lg:pb-10">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-10">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="flex items-center gap-3">
+                <div className="h-9 w-9 rounded-lg bg-red-600 flex items-center justify-center">
+                    <Shield className="h-5 w-5 text-white" aria-hidden="true" />
                 </div>
-                <span className="font-black text-xl text-foreground tracking-tight uppercase">Sistem K3 Lab</span>
+                <span className="font-heading font-bold text-lg text-zinc-900">K3 Lab Listrik Polban</span>
             </div>
-            <div className="text-center md:text-right space-y-2">
-                <p className="text-sm font-bold text-muted-foreground">
-                    &copy; 2024 Politeknik Negeri Bandung.
+            <div className="text-center md:text-right space-y-1">
+                <p className="text-sm font-medium text-zinc-600">
+                    &copy; 2026 Politeknik Negeri Bandung.
                 </p>
-                <p className="text-xs text-muted-foreground/60 font-medium tracking-wide">
-                    Electrical Engineering Department · Power Distribution & Installation Lab
+                <p className="text-xs text-zinc-500">
+                    Jurusan Teknik Elektro · Laboratorium K3
                 </p>
             </div>
           </div>
         </div>
       </footer>
+
+      <K3MobileBottomNav />
     </div>
   );
 };

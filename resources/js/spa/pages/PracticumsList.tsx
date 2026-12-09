@@ -5,6 +5,7 @@ import { Input } from "@/Components/ui/input";
 import { practicumsApi } from "@spa/lib/api";
 import { useQuery } from "@tanstack/react-query";
 import { Navbar } from "@/Components/Navbar";
+import K3MobileBottomNav from "@/Components/K3MobileBottomNav";
 import { authApi } from "@spa/lib/api";
 
 const PracticumsList = () => {
@@ -106,27 +107,28 @@ const PracticumsList = () => {
       </div>
 
       {/* Footer — clean neutral */}
-      <footer className="bg-card border-t border-border mt-20">
-        <div className="container mx-auto max-w-7xl px-4 py-8">
-          <div className="text-center space-y-3">
-            <p className="text-sm text-muted-foreground">
-              &copy; 2025 K3 Lab System. Sistem Instruksi Keselamatan Kerja Laboratorium.
+      <footer className="bg-white border-t border-zinc-200 mt-16 pb-24 lg:pb-8">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-8">
+          <div className="text-center space-y-2">
+            <p className="text-sm text-zinc-600">
+              &copy; 2026 K3 Lab System - Jurusan Teknik Elektro Polban.
             </p>
-            <p className="text-xs text-muted-foreground/70">
-              Developed with ❤️ by{" "}
+            <p className="text-xs text-zinc-500">
+              Developed by{" "}
               <a 
                 href="https://jejak-zaidan.vercel.app" 
                 target="_blank" 
                 rel="noopener noreferrer"
-                className="font-semibold hover:text-primary transition-colors underline"
+                className="font-semibold text-zinc-700 hover:text-red-600 transition-colors underline"
               >
                 Jejak Creative
               </a>
-              {" "}© 2025
             </p>
           </div>
         </div>
       </footer>
+
+      <K3MobileBottomNav user={user} />
     </div>
   );
 };

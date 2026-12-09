@@ -1,24 +1,14 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Navbar } from "@/Components/Navbar";
-import { Beaker, FlaskConical, Microscope, Shield, BookOpen, CheckCircle2, FileText, Download, Users, ChevronRight, Zap, Lock } from "lucide-react";
+import K3MobileBottomNav from "@/Components/K3MobileBottomNav";
+import QRScannerModal from "@/Components/QRScannerModal";
+import { Beaker, FlaskConical, Microscope, Shield, BookOpen, CheckCircle2, FileText, Download, Users, ChevronRight, Zap, Lock, QrCode, AlertTriangle, Loader2, ExternalLink } from "lucide-react";
 import { Badge } from "@spa/components/ui/badge";
 import { Button } from "@spa/components/ui/button";
-import DarkVeil from "@spa/components/backgrounds/DarkVeil";
 import ExportLogbookModal from "@spa/components/ExportLogbookModal";
 import { authApi, labsApi, practicumsApi, contentApi } from "@spa/lib/api";
 import { useQuery } from "@tanstack/react-query";
-import { ExternalLink } from 'lucide-react';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@spa/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback, AvatarImage } from "@spa/components/ui/avatar";
-import { LogOut, Settings, LayoutDashboard } from "lucide-react";
 
 const iconMap: Record<string, any> = {
   Beaker,
@@ -96,6 +86,7 @@ const howItWorksSteps = [
 
 const Labs = () => {
   const [showExportModal, setShowExportModal] = useState(false);
+  const [isScannerOpen, setIsScannerOpen] = useState(false);
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -189,89 +180,95 @@ const Labs = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background scroll-smooth font-sans text-foreground">
+    <div className="min-h-screen bg-white scroll-smooth font-sans text-zinc-900">
       <Navbar isSPA onScrollToId={scrollToId} />
 
+      {/* Hero Section: Clean white canvas with subtle Safety Red radial glow */}
+      <header
+        id="hero"
+        className="relative overflow-hidden bg-white pt-28 pb-16 md:pt-32 md:pb-24 border-b border-zinc-200/80"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(circle at 75% 40%, rgba(220, 38, 38, 0.06) 0%, rgba(255, 255, 255, 0) 60%)",
+          }}
+        />
 
-      {/* Hero Section — K3/Index.tsx style */}
-      <header id="hero" className="relative isolate overflow-hidden min-h-screen flex items-center justify-center pt-16 md:pt-0">
-        {/* DarkVeil Background */}
-        <div className="absolute inset-0 -z-10 bg-background overflow-hidden">
-          <DarkVeil hueShift={234} className="w-full h-full opacity-[0.80] mix-blend-multiply" />
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/20 to-background pointer-events-none" />
-        </div>
-
-        <div className="relative container mx-auto max-w-7xl px-4">
-          <div className="grid md:grid-cols-2 gap-10 lg:gap-16 items-center">
-            <div className="space-y-8">
-              {/* Badge */}
-              <div className="flex justify-center md:justify-start mt-10 md:mt-0">
-                <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-xs font-medium text-primary border border-primary/20">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-                  </span>
-                  {dynamicSettings.hero_badge || "Sistem K3 Terintegrasi"}
-                </div>
-              </div>
-
+        <div className="relative mx-auto max-w-[1280px] px-4 sm:px-6">
+          <div className="grid items-center gap-10 md:grid-cols-2 lg:gap-16">
+            <div className="space-y-6 text-center md:text-left">
               {/* Title */}
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-foreground leading-[1.1]">
-                {dynamicSettings.hero_title_1 || "Keselamatan Anda"} <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-primary/70">
-                  {dynamicSettings.hero_title_2 || "Prioritas Utama Kami"}
+              <h1 className="font-heading text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-zinc-900 leading-[1.15]">
+                {dynamicSettings.hero_title_1 || "Keselamatan Praktikum"}{" "}
+                <span className="text-red-600">
+                  {dynamicSettings.hero_title_2 || "Prioritas Utama di Lab Listrik"}
                 </span>
               </h1>
 
               {/* Description */}
-              <p className="text-lg text-muted-foreground leading-relaxed max-w-lg">
-                {dynamicSettings.hero_description || "Platform digital untuk memastikan setiap prosedur praktikum di laboratorium dilakukan dengan aman, terstandarisasi, dan tercatat."}
+              <p className="mx-auto md:mx-0 max-w-xl text-base sm:text-lg text-zinc-600 leading-relaxed">
+                {dynamicSettings.hero_description ||
+                  "Platform digital K3 Teknik Listrik Polban untuk memastikan setiap prosedur praktikum dilakukan aman, terstandarisasi, dan tercatat."}
               </p>
 
-              {/* Buttons */}
-              <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 mt-6 md:mt-0">
+              {/* Primary & Secondary CTAs */}
+              <div className="flex flex-col sm:flex-row items-center justify-center md:justify-start gap-3 pt-2">
                 <Button
+                  type="button"
                   size="lg"
-                  onClick={() => {
-                    if (!user) {
-                      // Set intended URL for post-login redirect
-                      document.cookie = `intended_url=${encodeURIComponent('/?export=1')}; path=/; max-age=3600`;
-                      window.location.href = '/login';
-                      return;
-                    }
-                    setShowExportModal(true);
-                  }}
-                  className="bg-primary text-white hover:bg-primary/90 shadow-lg shadow-primary/20 px-8 w-full sm:w-auto"
+                  onClick={() => setIsScannerOpen(true)}
+                  className="min-h-[44px] w-full sm:w-auto rounded-[var(--radius)] bg-red-600 px-7 text-white hover:bg-red-700 active:bg-red-800 shadow-sm font-semibold"
                 >
-                  <Download className="mr-2 w-5 h-5" />
-                  Ekspor Logbook
+                  <QrCode className="mr-2 h-5 w-5" aria-hidden="true" />
+                  Scan QR Lab
                 </Button>
                 <Button
+                  type="button"
                   size="lg"
                   variant="outline"
-                  className="border-input bg-background hover:bg-accent hover:text-accent-foreground px-8 w-full sm:w-auto"
+                  className="min-h-[44px] w-full sm:w-auto rounded-[var(--radius)] border-zinc-300 bg-white px-7 text-zinc-800 hover:border-red-300 hover:bg-red-50 hover:text-red-700 font-semibold"
                   onClick={() => scrollToId("labs")}
                 >
-                  <Microscope className="mr-2 w-5 h-5" />
-                  Jelajahi Lab
+                  <Microscope className="mr-2 h-5 w-5" aria-hidden="true" />
+                  Lihat Praktikum
                 </Button>
               </div>
             </div>
 
-            {/* Right Side — Document Downloads */}
-            <div className="relative mt-8 md:mt-0 lg:pl-10">
-              <div className="relative w-full max-w-md ml-auto">
-                <div className="rounded-[2.5rem] bg-card border border-border/50 backdrop-blur-xl p-10 shadow-2xl relative z-10 overflow-hidden">
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+            {/* Right Side — Document Downloads & Logbook */}
+            <div className="relative lg:pl-8">
+              <div className="relative mx-auto w-full max-w-md md:ml-auto">
+                <div className="rounded-2xl border border-zinc-200 bg-white p-6 sm:p-8 shadow-sm">
+                  <div className="flex items-center justify-between gap-3 mb-5">
+                    <div>
+                      <p className="text-xs font-semibold text-red-700">Dokumen Resmi K3</p>
+                      <h2 className="font-heading text-xl font-bold text-zinc-900 mt-0.5">
+                        Panduan & Izin Kerja
+                      </h2>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        if (!user) {
+                          document.cookie = `intended_url=${encodeURIComponent('/?export=1')}; path=/; max-age=3600`;
+                          window.location.href = '/login';
+                          return;
+                        }
+                        setShowExportModal(true);
+                      }}
+                      className="min-h-[40px] border-red-200 bg-red-50 text-red-700 hover:bg-red-600 hover:text-white font-semibold"
+                    >
+                      <Download className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                      Ekspor Logbook
+                    </Button>
+                  </div>
 
-                  <p className="text-xs font-bold tracking-[0.2em] text-primary uppercase mb-6">
-                    Dokumen K3
-                  </p>
-                  <h3 className="text-2xl font-bold text-foreground mb-8 leading-tight">
-                    Panduan & <br />Izin Kerja Resmi
-                  </h3>
-
-                  <div className="space-y-4">
+                  <div className="space-y-3">
                     {dynamicFiles.length > 0 ? (
                       dynamicFiles.map((file: any) => (
                         <a
@@ -334,34 +331,32 @@ const Labs = () => {
                   </div>
 
                 </div>
-
-                {/* Decorative blobs */}
-                <div className="absolute -top-12 -right-12 w-48 h-48 bg-primary/10 rounded-full blur-[80px] -z-10 animate-pulse"></div>
-                <div className="absolute -bottom-12 -left-12 w-48 h-48 bg-amber-500/10 rounded-full blur-[80px] -z-10 animate-pulse" style={{ animationDelay: '1s' }}></div>
               </div>
             </div>
           </div>
         </div>
       </header>
 
-      {/* Features — K3/Index.tsx style */}
-      <section className="py-16 bg-background">
-        <div className="container mx-auto max-w-7xl px-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+      {/* Features */}
+      <section className="py-12 md:py-16 bg-[#F8FAFC] border-b border-zinc-200/80">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {dynamicFeatures.map((feature: any, index: number) => (
               <div
                 key={index}
-                className="flex flex-col items-center text-center space-y-4 p-6 rounded-2xl bg-card hover:bg-muted/50 transition-colors border border-border/50"
+                className="flex items-start gap-4 p-5 rounded-xl bg-white border border-zinc-200 hover:border-red-300 transition-colors"
               >
-                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+                <div className="w-10 h-10 shrink-0 rounded-lg bg-red-50 border border-red-100 flex items-center justify-center text-red-600">
                   {typeof feature.icon === 'string' ? (
-                    <Shield className="w-6 h-6" />
+                    <Shield className="w-5 h-5" aria-hidden="true" />
                   ) : (
-                    <feature.icon className="w-6 h-6" />
+                    <feature.icon className="w-5 h-5" aria-hidden="true" />
                   )}
                 </div>
-                <h3 className="text-lg font-semibold text-foreground">{feature.title}</h3>
-                <p className="text-muted-foreground text-sm">{feature.description}</p>
+                <div className="space-y-1">
+                  <h3 className="font-heading text-base font-semibold text-zinc-900">{feature.title}</h3>
+                  <p className="text-zinc-600 text-sm leading-relaxed">{feature.description}</p>
+                </div>
               </div>
             ))}
           </div>
@@ -369,34 +364,32 @@ const Labs = () => {
       </section>
 
       {/* How it works */}
-      <section id="how-it-works" className="py-16 bg-background border-t border-border/50">
-        <div className="container mx-auto max-w-7xl px-4">
+      <section id="how-it-works" className="py-14 md:py-18 bg-white">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
           <div className="grid md:grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)] gap-10 items-start">
             <div>
-              <p className="text-xs font-semibold tracking-[0.25em] text-primary uppercase mb-2">
-                Alur penggunaan
+              <p className="text-xs font-semibold text-red-700 mb-2">
+                Alur Penggunaan
               </p>
-              <h2 className="text-2xl md:text-3xl font-bold mb-3 tracking-tight">
-                Mulai praktikum dengan tiga langkah sederhana
+              <h2 className="font-heading text-2xl md:text-3xl font-bold mb-3 tracking-tight text-zinc-900">
+                Mulai praktikum dengan langkah terstandarisasi
               </h2>
-              <p className="text-sm md:text-base text-muted-foreground max-w-xl">
-                Sistem ini dirancang agar mahasiswa tidak melewatkan instruksi keselamatan penting sebelum
-                praktikum dimulai.
+              <p className="text-sm md:text-base text-zinc-600 max-w-xl">
+                Sistem ini memastikan mahasiswa memeriksa instruksi keselamatan dan kelengkapan alat sebelum praktikum dimulai.
               </p>
 
-              <div className="mt-6 space-y-4">
+              <div className="mt-6 space-y-3">
                 {dynamicSteps.map((step: any) => (
                   <div
                     key={step.id || step.step}
-                    className="flex gap-4 p-4 rounded-2xl border border-border/50 hover:border-border hover:bg-muted/50 transition-all duration-300"
+                    className="flex gap-4 p-4 rounded-xl border border-zinc-200 bg-white hover:border-red-300 transition-colors"
                   >
-                    <div className="flex flex-col items-center">
-                      <span className="text-xs font-semibold text-primary">Langkah</span>
-                      <span className="text-lg font-bold text-foreground">{step.step_number || step.step}</span>
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-700 font-numeric font-bold text-sm border border-red-200/70">
+                      {step.step_number || step.step}
                     </div>
                     <div className="space-y-1">
-                      <p className="font-semibold text-small md:text-base">{step.title}</p>
-                      <p className="text-xs md:text-sm text-muted-foreground">
+                      <p className="font-heading font-semibold text-sm md:text-base text-zinc-900">{step.title}</p>
+                      <p className="text-xs md:text-sm text-zinc-600">
                         {step.description}
                       </p>
                     </div>
@@ -405,25 +398,31 @@ const Labs = () => {
               </div>
             </div>
 
-            <aside className="rounded-3xl bg-card shadow-sm p-6 border border-border/50 space-y-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-                Highlight hari ini
+            <aside className="rounded-xl bg-[#F8FAFC] p-6 border border-zinc-200 space-y-4">
+              <p className="text-xs font-semibold text-red-700">
+                Praktikum Siap Diakses
               </p>
               {nextPracticum ? (
                 <>
-                  <p className="text-sm md:text-base font-semibold text-foreground">
+                  <p className="font-heading text-base font-bold text-zinc-900">
                     {nextPracticum.title}
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-zinc-600">
                     {nextPracticum.course?.name || 'Mata kuliah'} ·{" "}
                     {nextPracticum.course?.lab?.name || 'Laboratorium'}
                   </p>
-                  <p className="text-xs text-muted-foreground mt-2">
-                    Praktikum ini dapat langsung Anda mulai dengan memilihnya dari daftar.
+                  <p className="text-xs text-zinc-600">
+                    Praktikum ini dapat langsung Anda buka dari daftar atau dengan memindai QR laboratorium.
                   </p>
+                  <Link
+                    to={`/practicum/${nextPracticum.id}`}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-red-700 hover:text-red-800"
+                  >
+                    Buka Praktikum <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
                 </>
               ) : (
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-zinc-600">
                   Praktikum akan muncul di sini ketika data sudah tersedia.
                 </p>
               )}
@@ -432,9 +431,9 @@ const Labs = () => {
         </div>
       </section>
 
-      {/* Safety Videos — K3/Index.tsx style */}
+      {/* Safety Videos */}
       {featuredVideo && (
-        <section id="videos" className="py-16 bg-muted/20">
+        <section id="videos" className="py-14 md:py-16 bg-[#F8FAFC] border-y border-zinc-200/80">
     <div className="container mx-auto max-w-7xl px-4">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
         <div className="space-y-2">
@@ -573,145 +572,161 @@ const Labs = () => {
         </section>
       )}
 
-      {/* Labs Grid — K3/Index.tsx style */}
-      <main id="labs" className="container mx-auto max-w-7xl px-4 py-16 border-t border-border/50">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 tracking-tight">
+      {/* Labs Grid */}
+      <main id="labs" className="mx-auto max-w-[1280px] px-4 sm:px-6 py-14 md:py-16 bg-white">
+        <div className="text-center mb-10">
+          <h2 className="font-heading text-2xl sm:text-3xl md:text-4xl font-bold mb-3 tracking-tight text-zinc-900">
             Pilih Laboratorium
           </h2>
-          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Pilih laboratorium untuk memulai praktikum dengan instruksi keselamatan kerjaas
+          <p className="text-zinc-600 text-base md:text-lg max-w-2xl mx-auto">
+            Pilih laboratorium untuk memulai praktikum dengan instruksi keselamatan kerja
           </p>
         </div>
 
-        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
-          {displayedLabs.map((lab: any) => {
-            const IconComponent = iconMap[lab.code] || Beaker;
-            return (
-              <Link key={lab.id} to={`/lab/${lab.id}`} className="block group">
-                <article className="rounded-3xl bg-card hover:bg-muted/50 transition-all duration-300 h-full border border-border/50 hover:border-primary/50 cursor-pointer overflow-hidden group shadow-sm hover:shadow-xl hover:shadow-primary/5">
-                  {/* Lab Image */}
-                  <div className="aspect-[16/9] w-full overflow-hidden relative">
-                    {lab.image_url ? (
-                      <img
-                        src={lab.image_url}
-                        alt={lab.name}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-primary/5 flex items-center justify-center">
-                        <IconComponent className="w-12 h-12 text-primary/20" />
-                      </div>
-                    )}
-                    <div className="absolute top-4 right-4">
-                      <Badge className="bg-background/80 backdrop-blur-md text-foreground border-border/50 font-black text-[9px] uppercase tracking-widest px-3 py-1">
-                        {lab.code}
-                      </Badge>
-                    </div>
-                  </div>
-
-                  <div className="p-6 flex flex-col gap-4">
-                    <div className="space-y-2">
-                      <h2 className="text-xl font-bold text-foreground group-hover:text-primary transition-colors leading-tight">
-                        {lab.name}
-                      </h2>
-                      <p className="text-muted-foreground text-sm line-clamp-2 leading-relaxed">
-                        {lab.description}
-                      </p>
-                    </div>
-
-                    <div className="pt-4 mt-auto border-t border-border/30 flex items-center justify-between">
-                      <div className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
-                        <Users className="w-3.5 h-3.5 text-primary" />
-                        Kapasitas: {lab.capacity}
-                      </div>
-                      <div className="text-xs font-black text-primary flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                        PILIH LAB <ChevronRight className="w-3.5 h-3.5" />
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              </Link>
-            );
-          })}
-        </section>
-
-        {/* Show 'Lihat Semua' button if there are more than 6 labs */}
-        {labs.length > 6 && (
-          <div className="flex justify-center">
-            <Button variant="outline" size="lg" asChild>
-              <Link to="/labs">Lihat Semua Laboratorium</Link>
-            </Button>
+        {isLoading ? (
+          <div className="flex flex-col items-center justify-center py-12 text-center">
+            <Loader2 className="h-8 w-8 animate-spin text-red-600 mb-3" aria-hidden="true" />
+            <p className="text-sm text-zinc-600">Memuat daftar laboratorium...</p>
           </div>
+        ) : error ? (
+          <div className="mx-auto max-w-md rounded-xl border border-red-200 bg-red-50 p-6 text-center">
+            <AlertTriangle className="mx-auto h-7 w-7 text-red-700 mb-2" aria-hidden="true" />
+            <p className="font-heading text-sm font-semibold text-red-900">Gagal memuat daftar laboratorium</p>
+            <p className="mt-1 text-xs text-red-800">Silakan muat ulang halaman atau periksa koneksi Anda.</p>
+          </div>
+        ) : displayedLabs.length === 0 ? (
+          <div className="mx-auto max-w-md rounded-xl border border-zinc-200 bg-[#F8FAFC] p-6 text-center">
+            <FlaskConical className="mx-auto h-7 w-7 text-zinc-400 mb-2" aria-hidden="true" />
+            <p className="font-heading text-sm font-semibold text-zinc-800">Belum ada laboratorium tersedia</p>
+            <p className="mt-1 text-xs text-zinc-600">Data laboratorium akan muncul setelah ditambahkan oleh admin.</p>
+          </div>
+        ) : (
+          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+            {displayedLabs.map((lab: any) => {
+              const IconComponent = iconMap[lab.code] || Beaker;
+              return (
+                <Link key={lab.id} to={`/lab/${lab.id}`} className="block group">
+                  <article className="rounded-xl bg-white transition-all duration-200 h-full border border-zinc-200 hover:border-red-300 hover:shadow-md overflow-hidden flex flex-col">
+                    {/* Lab Image */}
+                    <div className="aspect-[16/9] w-full overflow-hidden relative bg-zinc-100">
+                      {lab.image_url ? (
+                        <img
+                          src={lab.image_url}
+                          alt={lab.name}
+                          width={640}
+                          height={360}
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="w-full h-full bg-red-50/60 flex items-center justify-center">
+                          <IconComponent className="w-12 h-12 text-red-300" aria-hidden="true" />
+                        </div>
+                      )}
+                      <div className="absolute top-3 right-3">
+                        <Badge className="bg-red-50 text-red-700 border border-red-200 font-semibold text-xs px-2.5 py-0.5">
+                          {lab.code}
+                        </Badge>
+                      </div>
+                    </div>
+
+                    <div className="p-5 flex flex-col flex-1 gap-4">
+                      <div className="space-y-1.5">
+                        <h3 className="font-heading text-lg font-bold text-zinc-900 group-hover:text-red-600 transition-colors leading-snug">
+                          {lab.name}
+                        </h3>
+                        <p className="text-zinc-600 text-sm line-clamp-2 leading-relaxed">
+                          {lab.description}
+                        </p>
+                      </div>
+
+                      <div className="pt-3 mt-auto border-t border-zinc-100 flex items-center justify-between">
+                        <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-600 font-numeric">
+                          <Users className="w-3.5 h-3.5 text-red-600" aria-hidden="true" />
+                          Kapasitas: {lab.capacity}
+                        </div>
+                        <div className="text-xs font-semibold text-red-700 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                          Pilih Lab <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                </Link>
+              );
+            })}
+          </section>
         )}
       </main>
 
-      {/* Random Practicums — K3/Index.tsx style */}
+      {/* Random Practicums */}
       {randomPracticums.length > 0 && (
-        <section className="container mx-auto max-w-7xl px-4 py-16">
-          <div className="flex items-center justify-between mb-8">
-            <h2 className="text-2xl font-bold tracking-tight">
-              Praktikum Terbaru
-            </h2>
-            <Button variant="ghost" className="text-primary hover:text-primary/80" asChild>
-              <Link to="/practicums">
-                Lihat Semua <BookOpen className="ml-2 w-4 h-4" />
-              </Link>
-            </Button>
-          </div>
+        <section className="py-14 md:py-16 bg-[#F8FAFC] border-t border-zinc-200/80">
+          <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
+            <div className="flex items-center justify-between mb-8">
+              <h2 className="font-heading text-2xl font-bold tracking-tight text-zinc-900">
+                Praktikum Terbaru
+              </h2>
+              <Button variant="ghost" className="text-red-700 hover:text-red-800 hover:bg-red-50 min-h-[44px]" asChild>
+                <Link to="/practicums">
+                  Lihat Semua <BookOpen className="ml-2 w-4 h-4" aria-hidden="true" />
+                </Link>
+              </Button>
+            </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {displayedPracticums.map((practicum: any) => (
-              <Link key={practicum.id} to={`/practicum/${practicum.id}`}>
-                <article className="group rounded-2xl bg-card border border-border/50 hover:border-primary/50 transition-all duration-300 p-5 h-full hover:shadow-lg hover:shadow-primary/5">
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                      <FlaskConical className="w-5 h-5" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {displayedPracticums.map((practicum: any) => (
+                <Link key={practicum.id} to={`/practicum/${practicum.id}`}>
+                  <article className="group rounded-xl bg-white border border-zinc-200 hover:border-red-300 hover:shadow-md transition-all duration-200 p-5 h-full flex flex-col">
+                    <div className="flex items-start justify-between gap-3 mb-4">
+                      <div className="w-10 h-10 shrink-0 rounded-lg bg-red-50 border border-red-100 flex items-center justify-center text-red-600">
+                        <FlaskConical className="w-5 h-5" aria-hidden="true" />
+                      </div>
+                      <span className="text-xs font-medium text-red-700 bg-red-50 border border-red-200/70 px-2.5 py-0.5 rounded-md">
+                        {practicum.course?.lab?.name || 'Lab Listrik'}
+                      </span>
                     </div>
-                    <span className="text-xs font-medium text-muted-foreground bg-secondary px-2 py-1 rounded-md">
-                      {practicum.course?.lab?.name}
-                    </span>
-                  </div>
-                  <h3 className="font-semibold text-lg mb-2 group-hover:text-primary transition-colors line-clamp-2">
-                    {practicum.title}
-                  </h3>
-                  <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
-                    {practicum.course?.name}
-                  </p>
-                  <div className="text-xs font-medium text-primary flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                    Mulai Praktikum <CheckCircle2 className="w-3 h-3" />
-                  </div>
-                </article>
-              </Link>
-            ))}
+                    <h3 className="font-heading font-semibold text-base text-zinc-900 mb-1.5 group-hover:text-red-600 transition-colors line-clamp-2">
+                      {practicum.title}
+                    </h3>
+                    <p className="text-sm text-zinc-600 line-clamp-2 mb-4 flex-1">
+                      {practicum.course?.name}
+                    </p>
+                    <div className="text-xs font-semibold text-red-700 flex items-center gap-1 pt-3 border-t border-zinc-100">
+                      Mulai Praktikum <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    </div>
+                  </article>
+                </Link>
+              ))}
+            </div>
           </div>
         </section>
       )}
 
-      {/* Footer — Clean neutral style matching K3 pattern */}
-      <footer className="bg-card border-t border-border mt-20">
-        <div className="container mx-auto max-w-7xl px-4 py-12">
+      {/* Footer */}
+      <footer className="bg-white border-t border-zinc-200 pb-24 lg:pb-10">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-12">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
             <div>
-              <div className="flex items-center space-x-3 mb-4">
+              <div className="flex items-center space-x-3 mb-3">
                 <img
-                  src="/images/logo.png"
+                  src="/images/LOGO_JTE.png"
                   alt="K3 Lab System"
-                  className="w-10 h-10 rounded-lg object-cover"
+                  width={40}
+                  height={40}
+                  className="w-10 h-10 rounded-lg object-contain"
                 />
-                <span className="font-bold text-lg text-foreground">K3 Lab System</span>
+                <span className="font-heading font-bold text-lg text-zinc-900">K3 Lab Listrik Polban</span>
               </div>
-              <p className="text-muted-foreground text-sm">
-                Platform instruksi keselamatan kerja laboratorium untuk mahasiswa universitas.
+              <p className="text-zinc-600 text-sm leading-relaxed">
+                Platform instruksi keselamatan kerja laboratorium Jurusan Teknik Elektro Politeknik Negeri Bandung.
               </p>
             </div>
 
             <div>
-              <h3 className="font-semibold mb-4 text-foreground">Laboratorium</h3>
-              <ul className="space-y-2 text-sm text-muted-foreground">
+              <h3 className="font-heading font-semibold mb-3 text-zinc-900">Laboratorium</h3>
+              <ul className="space-y-2 text-sm text-zinc-600">
                 {labs.map((lab: any) => (
                   <li key={lab.id}>
-                    <Link to={`/lab/${lab.id}`} className="hover:text-primary transition-colors">
+                    <Link to={`/lab/${lab.id}`} className="hover:text-red-600 transition-colors">
                       {lab.name}
                     </Link>
                   </li>
@@ -720,36 +735,34 @@ const Labs = () => {
             </div>
 
             <div>
-              <h3 className="font-semibold mb-4 text-foreground">Informasi</h3>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><a href="#" className="hover:text-primary transition-colors">Panduan Pengguna</a></li>
-                <li><a href="#" className="hover:text-primary transition-colors">FAQ</a></li>
-                <li><a href="#" className="hover:text-primary transition-colors">Kontak Kami</a></li>
+              <h3 className="font-heading font-semibold mb-3 text-zinc-900">Informasi</h3>
+              <ul className="space-y-2 text-sm text-zinc-600">
+                <li><a href="/dokumentasi" className="hover:text-red-600 transition-colors">Pusat Bantuan & Dokumentasi</a></li>
+                <li><a href="/about" className="hover:text-red-600 transition-colors">Tentang Sistem K3</a></li>
+                <li><a href="/login" className="hover:text-red-600 transition-colors">Masuk Portal</a></li>
               </ul>
             </div>
           </div>
 
-          <div className="border-t border-border pt-8 space-y-4">
-            <div className="text-center text-sm text-muted-foreground">
-              <p>&copy; 2025 K3 Lab System. Sistem Instruksi Keselamatan Kerja Laboratorium.</p>
-            </div>
-            <div className="text-center text-xs text-muted-foreground/70">
-              <p>
-                Developed with ❤️ by{" "}
-                <a
-                  href="https://jejak-zaidan.vercel.app"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold hover:text-primary transition-colors underline"
-                >
-                  Jejak Creative
-                </a>
-                {" "}© 2025
-              </p>
-            </div>
+          <div className="border-t border-zinc-200 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500">
+            <p>&copy; 2026 K3 Lab System - Jurusan Teknik Elektro Polban.</p>
+            <p>
+              Developed by{" "}
+              <a
+                href="https://jejak-zaidan.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-zinc-700 hover:text-red-600 transition-colors underline"
+              >
+                Jejak Creative
+              </a>
+            </p>
           </div>
         </div>
       </footer>
+
+      <K3MobileBottomNav user={user} onOpenScanner={() => setIsScannerOpen(true)} />
+      <QRScannerModal isOpen={isScannerOpen} onClose={() => setIsScannerOpen(false)} />
 
       <ExportLogbookModal
         isOpen={showExportModal}

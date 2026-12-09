@@ -14,14 +14,12 @@ class LabSeeder extends Seeder
                 'code' => 'LAB-001',
                 'description' => 'Laboratorium untuk praktikum instalasi listrik tenaga, penerangan, industri, proteksi tegangan rendah, dan teknik perawatan & perbaikan',
                 'capacity' => 24,
-                'location' => 'Gedung A Lantai 2',
             ],
             [
                 'name' => 'Laboratorium Sistem Distribusi Tenaga Listrik',
                 'code' => 'LAB-002',
                 'description' => 'Laboratorium untuk praktikum pengukuran sistem tenaga, instalasi tegangan menengah, dan pemrograman web',
                 'capacity' => 20,
-                'location' => 'Gedung A Lantai 2',
             ],
         ];
 
