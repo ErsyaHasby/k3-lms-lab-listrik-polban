@@ -1,0 +1,234 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  LECTURER
+  ADMIN
+}
+
+enum MaterialType {
+  PDF
+  VIDEO
+  SLIDE
+  LINK
+}
+
+enum LogbookStatus {
+  DRAFT
+  SUBMITTED
+  GRADED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  nimNip       String   @unique
+  passwordHash String
+  role         Role     @default(STUDENT)
+  kelas        String?
+  angkatan     String?
+  programStudi String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  pretestAttempts   PretestAttempt[]
+  workPermits       WorkPermit[]
+  logbooks          Logbook[]
+  learningMaterials LearningMaterial[] @relation("LecturerMaterials")
+}
+
+model Lab {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  location    String
+  description String   @db.Text
+  capacity    Int      @default(24)
+  imageUrl    String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  courses   Course[]
+  schedules PracticumSchedule[]
+}
+
+model Course {
+  id          String   @id @default(cuid())
+  labId       String
+  code        String   @unique
+  title       String
+  semester    String
+  description String?  @db.Text
+  createdAt   DateTime @default(now())
+
+  lab        Lab         @relation(fields: [labId], references: [id], onDelete: Cascade)
+  practicums Practicum[]
+}
+
+model Practicum {
+  id           String   @id @default(cuid())
+  courseId     String
+  code         String   @unique
+  title        String
+  description  String   @db.Text
+  sopSummary   String?  @db.Text
+  hazards      Json?
+  components   Json?
+  instructions Json?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  course            Course              @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  schedules         PracticumSchedule[]
+  learningMaterials LearningMaterial[]
+  pretestQuestions  PretestQuestion[]
+  pretestAttempts   PretestAttempt[]
+  workPermits       WorkPermit[]
+  logbooks          Logbook[]
+}
+
+model PracticumSchedule {
+  id           String   @id @default(cuid())
+  practicumId  String
+  labId        String
+  title        String
+  scheduleDate DateTime @db.Date
+  startTime    String
+  endTime      String
+  kelas        String?
+  lecturerName String?
+  notes        String?  @db.Text
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  practicum Practicum @relation(fields: [practicumId], references: [id], onDelete: Cascade)
+  lab       Lab       @relation(fields: [labId], references: [id], onDelete: Cascade)
+}
+
+model SafetyVideo {
+  id            String   @id @default(cuid())
+  title         String
+  description   String   @db.Text
+  videoUrl      String
+  durationLabel String   @default("05:00")
+  category      String   @default("Safety Induction")
+  orderIndex    Int      @default(1)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+}
+
+model LearningMaterial {
+  id          String       @id @default(cuid())
+  practicumId String?
+  lecturerId  String?
+  title       String
+  description String?      @db.Text
+  type        MaterialType @default(PDF)
+  fileUrl     String
+  isPublished Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+
+  practicum Practicum? @relation(fields: [practicumId], references: [id], onDelete: SetNull)
+  lecturer  User?      @relation("LecturerMaterials", fields: [lecturerId], references: [id], onDelete: SetNull)
+}
+
+model PretestQuestion {
+  id            String   @id @default(cuid())
+  practicumId   String
+  question      String   @db.Text
+  optionA       String
+  optionB       String
+  optionC       String
+  optionD       String
+  correctOption String   @default("A")
+  explanation   String?  @db.Text
+  createdAt     DateTime @default(now())
+
+  practicum Practicum @relation(fields: [practicumId], references: [id], onDelete: Cascade)
+}
+
+model PretestAttempt {
+  id             String   @id @default(cuid())
+  userId         String
+  practicumId    String
+  score          Int
+  totalQuestions Int
+  correctCount   Int
+  passed         Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  practicum Practicum @relation(fields: [practicumId], references: [id], onDelete: Cascade)
+}
+
+model WorkPermit {
+  id                 String   @id @default(cuid())
+  userId             String
+  practicumId        String
+  permitNumber       String   @unique
+  apdChecked         Json
+  toolsChecked       Json
+  hazardAcknowledged Boolean  @default(false)
+  status             String   @default("APPROVED")
+  createdAt          DateTime @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  practicum Practicum @relation(fields: [practicumId], references: [id], onDelete: Cascade)
+}
+
+model Logbook {
+  id            String        @id @default(cuid())
+  userId        String
+  practicumId   String
+  status        LogbookStatus @default(DRAFT)
+  summary       String        @db.Text
+  observations  String        @db.Text
+  conclusion    String?       @db.Text
+  score         Int?
+  lecturerNotes String?       @db.Text
+  submittedAt   DateTime?
+  gradedAt      DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  practicum Practicum @relation(fields: [practicumId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, practicumId])
+}
+
+model Guideline {
+  id          String   @id @default(cuid())
+  title       String
+  category    String
+  description String   @db.Text
+  fileUrl     String?
+  orderIndex  Int      @default(1)
+  createdAt   DateTime @default(now())
+}
+
+model Faq {
+  id         String   @id @default(cuid())
+  question   String
+  answer     String   @db.Text
+  category   String   @default("Umum")
+  orderIndex Int      @default(1)
+  createdAt  DateTime @default(now())
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String   @db.Text
+  createdAt DateTime @default(now())
+}
