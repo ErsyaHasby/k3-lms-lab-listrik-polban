@@ -15,6 +15,8 @@ export default async function VideoSafetyPage() {
       <PublicNavbar
         isAuthenticated={Boolean(session)}
         userName={session?.name ?? null}
+        userEmail={session?.email ?? null}
+        userRole={session?.role ?? null}
       />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
@@ -70,7 +72,7 @@ export default async function VideoSafetyPage() {
             <div className="col-span-2 rounded-2xl border border-slate-200 bg-white p-8 text-center">
               <PlayCircle className="mx-auto h-10 w-10 text-red-600" />
               <p className="mt-3 text-sm font-medium text-slate-700">
-                Belum ada video safety yang tersedia atau database belum aktif.
+                Belum ada video safety yang tersedia.
               </p>
             </div>
           )}

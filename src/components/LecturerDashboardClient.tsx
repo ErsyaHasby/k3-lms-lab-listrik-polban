@@ -80,27 +80,27 @@ export function LecturerDashboardClient({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <p className="text-xs font-medium text-slate-500">Total Mahasiswa</p>
-          <p className="mt-2 font-mono text-2xl font-bold text-slate-900">
+          <p className="mt-1.5 font-mono text-2xl font-bold text-slate-900">
             {totalStudents}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <p className="text-xs font-medium text-slate-500">
             Access Card Terbit (Pre-Test &gt; 90)
           </p>
-          <p className="mt-2 font-mono text-2xl font-bold text-green-700">
+          <p className="mt-1.5 font-mono text-2xl font-bold text-green-700">
             {passedAccessCards}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <p className="text-xs font-medium text-slate-500">
-            Logbook Siap / Sudah Dinilai
+            Logbook Siap / Dinilai
           </p>
-          <p className="mt-2 font-mono text-2xl font-bold text-red-600">
+          <p className="mt-1.5 font-mono text-2xl font-bold text-red-600">
             {submittedLogbooks}
           </p>
         </div>
@@ -111,11 +111,11 @@ export function LecturerDashboardClient({
         <div className="flex flex-col justify-between gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center">
           <div>
             <h2 className="font-heading text-base font-bold text-slate-900">
-              Gradebook Kesiapan K3 & Logbook Mahasiswa
+              Gradebook Kesiapan K3 &amp; Logbook Mahasiswa
             </h2>
             <p className="text-xs text-slate-500">
-              Pantau status Pre-Test (&gt; 90), Access Card, Work Permit, dan beri
-              nilai Logbook.
+              Pantau status Pre-Test (&gt; 90), Access Card, Work Permit, dan
+              beri nilai Logbook.
             </p>
           </div>
           <div className="relative w-full sm:w-64">
@@ -203,7 +203,7 @@ export function LecturerDashboardClient({
                       <button
                         type="button"
                         onClick={() => openGradeModal(row)}
-                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-red-600 px-3 text-xs font-semibold text-white hover:bg-red-700"
+                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-red-600 px-3 text-xs font-semibold text-white hover:bg-red-700"
                       >
                         <ClipboardCheck className="h-3.5 w-3.5" />
                         {row.logbookStatus === "GRADED" ? "Edit Nilai" : "Nilai"}

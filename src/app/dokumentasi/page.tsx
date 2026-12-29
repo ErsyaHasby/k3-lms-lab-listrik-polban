@@ -15,20 +15,21 @@ export default async function DokumentasiPage() {
       <PublicNavbar
         isAuthenticated={Boolean(session)}
         userName={session?.name ?? null}
+        userEmail={session?.email ?? null}
+        userRole={session?.role ?? null}
       />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
         <div className="border-b border-slate-200 pb-6">
           <p className="text-xs font-semibold uppercase tracking-wider text-red-600">
-            Dokumentasi & Standar Operasional
+            Dokumentasi &amp; Standar Operasional
           </p>
           <h1 className="mt-1 font-heading text-2xl font-bold text-slate-900 sm:text-3xl">
-            SOP & Pedoman K3 Laboratorium
+            SOP &amp; Pedoman K3 Laboratorium
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-slate-600">
-            Kumpulan dokumen standar keselamatan, prosedur Job Safety Analysis
-            (JSA), serta panduan tanggap darurat di Laboratorium Teknik Elektro
-            Polban.
+            Kumpulan dokumen standar keselamatan, prosedur Work Permit, serta
+            format Logbook Laboratorium Teknik Elektro Polban.
           </p>
         </div>
 
@@ -68,7 +69,7 @@ export default async function DokumentasiPage() {
             <div className="col-span-3 rounded-2xl border border-slate-200 bg-white p-8 text-center">
               <FileText className="mx-auto h-10 w-10 text-red-600" />
               <p className="mt-3 text-sm text-slate-600">
-                Dokumen SOP akan tampil setelah database aktif dan di-seed.
+                Dokumen SOP belum tersedia.
               </p>
             </div>
           )}

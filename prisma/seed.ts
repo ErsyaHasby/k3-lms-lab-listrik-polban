@@ -230,13 +230,49 @@ async function main() {
   await prisma.safetyVideo.createMany({
     data: [
       {
-        title: "Safety Induction Umum Laboratorium Listrik Polban",
+        title: "Panduan Keselamatan Umum Lab",
         description:
-          "Pengenalan aturan dasar keselamatan kerja listrik, jalur evakuasi, penggunaan APD wajib, dan prosedur darurat sebelum memasuki laboratorium.",
-        videoUrl: "https://www.youtube.com/embed/nroMrnEDtnc?si=MDtoautudyh28uJw",
-        durationLabel: "06:45",
+          "Prosedur dasar keselamatan kerja sebelum memasuki laboratorium listrik.",
+        videoUrl: "https://www.youtube.com/embed/ccSNDVam8YU",
+        durationLabel: "05:30",
         category: "Safety Induction",
         orderIndex: 1,
+      },
+      {
+        title: "Safety Induction Laboratorium",
+        description:
+          "Pengenalan prosedur keselamatan di laboratorium mesin dan instalasi listrik.",
+        videoUrl: "https://www.youtube.com/embed/K7SSCLHwiqQ",
+        durationLabel: "06:15",
+        category: "Safety Induction",
+        orderIndex: 2,
+      },
+      {
+        title: "Penggunaan APD (Alat Pelindung Diri)",
+        description:
+          "Cara menggunakan alat pelindung diri sesuai standar K3 kelistrikan.",
+        videoUrl: "https://www.youtube.com/embed/18-Ykh-Z6Zk",
+        durationLabel: "04:45",
+        category: "APD Wajib",
+        orderIndex: 3,
+      },
+      {
+        title: "Tanggap Darurat Gempa Bumi",
+        description:
+          "Prosedur evakuasi dan titik kumpul keselamatan saat terjadi gempa bumi.",
+        videoUrl: "https://www.youtube.com/embed/HbjvYaLVQgw",
+        durationLabel: "04:10",
+        category: "Tanggap Darurat",
+        orderIndex: 4,
+      },
+      {
+        title: "Pencegahan Kecelakaan Kerja",
+        description:
+          "Langkah antisipasi bahaya listrik dan mekanik di area kerja.",
+        videoUrl: "https://www.youtube.com/embed/GFkkfO1Xi7s",
+        durationLabel: "05:20",
+        category: "Pencegahan Risiko",
+        orderIndex: 5,
       },
     ],
   });

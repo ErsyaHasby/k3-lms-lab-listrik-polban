@@ -13,6 +13,8 @@ export default async function TentangPage() {
       <PublicNavbar
         isAuthenticated={Boolean(session)}
         userName={session?.name ?? null}
+        userEmail={session?.email ?? null}
+        userRole={session?.role ?? null}
       />
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6 lg:px-8">

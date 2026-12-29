@@ -293,7 +293,10 @@ export function PracticumWorkspaceClient({
 
       {/* Right LMS Content Workspace */}
       <section className="lg:col-span-8">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div
+          key={activeStep}
+          className="animate-page-enter rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+        >
           {/* STEP 1: PRE-TEST */}
           {activeStep === 1 && (
             <div>

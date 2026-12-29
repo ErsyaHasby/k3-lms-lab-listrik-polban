@@ -1,15 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import {
-  AlertTriangle,
   ArrowRight,
-  Award,
+  Bell,
   CalendarDays,
   CheckCircle2,
   Download,
-  FileText,
   ShieldCheck,
+  X,
 } from "lucide-react";
 import { downloadAccessCardPdf } from "@/lib/pdf-export";
 import { formatShortDateId } from "@/lib/utils";
@@ -57,80 +57,111 @@ export function StudentDashboardClient({
   upcomingSchedules,
   practicums,
 }: StudentDashboardClientProps) {
+  const [alertVisible, setAlertVisible] = useState(true);
+  const firstName = studentName.split(" ")[0];
   const passedCount = practicums.filter((p) => p.passedPretest).length;
   const submittedCount = practicums.filter(
     (p) => p.logbookStatus === "SUBMITTED" || p.logbookStatus === "GRADED"
   ).length;
 
   return (
-    <div className="space-y-6">
-      {/* Alert Jadwal Hari Ini */}
-      {todaySchedules.length > 0 && (
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-5">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div className="space-y-5">
+      {/* KarirNex-style Today Schedule Alert Card */}
+      {alertVisible && todaySchedules.length > 0 && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-600 text-white">
-                <AlertTriangle className="h-5 w-5" />
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                <Bell className="h-4 w-4" />
               </span>
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-red-700">
-                  Jadwal Praktikum Hari Ini
+                <p className="text-sm font-semibold text-slate-900">
+                  Halo {firstName}, ada {todaySchedules.length} jadwal praktikum
+                  berlangsung hari ini!
                 </p>
-                <h2 className="mt-0.5 font-heading text-base font-bold text-slate-900">
-                  {todaySchedules[0].title}
-                </h2>
-                <p className="mt-0.5 text-xs text-slate-700">
-                  {todaySchedules[0].labName} · Pukul{" "}
-                  <span className="font-mono font-semibold">
-                    {todaySchedules[0].startTime} - {todaySchedules[0].endTime}
-                  </span>
+                <p className="text-xs text-slate-500">
+                  Pastikan Anda sudah lulus Pre-Test (&gt; 90) sebelum memasuki
+                  laboratorium.
                 </p>
               </div>
             </div>
-            <Link
-              href={`/praktikum/${todaySchedules[0].practicumId}`}
-              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-red-600 px-4 text-sm font-semibold text-white shadow-sm hover:bg-red-700"
+            <button
+              type="button"
+              aria-label="Tutup pengingat"
+              onClick={() => setAlertVisible(false)}
+              className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
             >
-              Isi Pre-Test & Masuk Kelas
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {todaySchedules.map((sch) => (
+              <div
+                key={sch.id}
+                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded bg-red-600 px-2 py-0.5 text-[10px] font-bold uppercase text-white">
+                      HARI INI
+                    </span>
+                    <span className="font-mono text-[11px] font-medium text-slate-600">
+                      {sch.startTime} - {sch.endTime}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-sm font-bold text-slate-900">
+                    {sch.title}
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-500">{sch.labName}</p>
+                </div>
+
+                <Link
+                  href={`/praktikum/${sch.practicumId}`}
+                  className="mt-3 inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-red-600 px-4 text-xs font-semibold text-white hover:bg-red-700"
+                >
+                  Isi Pre-Test &amp; Masuk
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            ))}
           </div>
         </div>
       )}
 
-      {/* Summary KPIs */}
+      {/* KPI Summary Strip */}
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <p className="text-xs font-medium text-slate-500">Modul Praktikum Aktif</p>
-          <p className="mt-2 font-mono text-2xl font-bold text-slate-900">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p className="text-xs font-medium text-slate-500">Modul Praktikum</p>
+          <p className="mt-1.5 font-mono text-2xl font-bold text-slate-900">
             {practicums.length}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <p className="text-xs font-medium text-slate-500">Access Card Terbit</p>
-          <p className="mt-2 font-mono text-2xl font-bold text-green-700">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p className="text-xs font-medium text-slate-500">Access Card Aktif</p>
+          <p className="mt-1.5 font-mono text-2xl font-bold text-green-700">
             {passedCount} / {practicums.length}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <p className="text-xs font-medium text-slate-500">Logbook Dikumpulkan</p>
-          <p className="mt-2 font-mono text-2xl font-bold text-slate-900">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p className="text-xs font-medium text-slate-500">Logbook Terkumpul</p>
+          <p className="mt-1.5 font-mono text-2xl font-bold text-red-600">
             {submittedCount} / {practicums.length}
           </p>
         </div>
       </div>
 
-      {/* Course / Practicum Progress Cards */}
-      <section>
-        <div className="flex items-center justify-between">
-          <h2 className="font-heading text-lg font-bold text-slate-900">
-            Kelas & Modul Praktikum K3 Anda
+      {/* Practicum Courses Grid */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 className="font-heading text-base font-bold text-slate-900">
+            Kelas &amp; Modul Praktikum K3
           </h2>
           <Link
             href="/kelas-pembelajaran"
             className="text-xs font-semibold text-red-600 hover:text-red-700"
           >
-            Lihat Semua Materi →
+            Materi Pembelajaran →
           </Link>
         </div>
 
@@ -147,7 +178,7 @@ export function StudentDashboardClient({
             return (
               <div
                 key={prac.id}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/50 p-4"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -161,65 +192,38 @@ export function StudentDashboardClient({
                       </span>
                     ) : (
                       <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
-                        Perlu Pre-Test (&gt; 90)
+                        Pre-Test (&gt; 90)
                       </span>
                     )}
                   </div>
 
-                  <h3 className="mt-3 font-heading text-base font-bold text-slate-900">
+                  <h3 className="mt-2.5 font-heading text-sm font-bold text-slate-900">
                     {prac.title}
                   </h3>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-0.5 text-xs text-slate-500">
                     {prac.courseTitle} · {prac.labName}
                   </p>
 
-                  {/* Progress Bar */}
-                  <div className="mt-4">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-slate-600">
-                        Progres K3 & Logbook
-                      </span>
+                  <div className="mt-3">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="font-medium text-slate-600">Progres K3</span>
                       <span className="font-mono font-bold text-slate-900">
                         {progressPct}%
                       </span>
                     </div>
-                    <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
                       <div
-                        className="h-full rounded-full bg-red-600 transition-all"
+                        className="h-full rounded-full bg-red-600"
                         style={{ width: `${progressPct}%` }}
                       />
                     </div>
                   </div>
-
-                  <div className="mt-4 flex flex-wrap gap-2 text-[11px]">
-                    <span className="rounded bg-slate-100 px-2 py-1 font-medium text-slate-700">
-                      Pre-Test:{" "}
-                      <strong className="font-mono">
-                        {prac.bestScore !== null ? `${prac.bestScore}/100` : "Belum"}
-                      </strong>
-                    </span>
-                    <span className="rounded bg-slate-100 px-2 py-1 font-medium text-slate-700">
-                      Work Permit: <strong>{prac.hasPermit ? "Terbit" : "Belum"}</strong>
-                    </span>
-                    <span className="rounded bg-slate-100 px-2 py-1 font-medium text-slate-700">
-                      Logbook:{" "}
-                      <strong>
-                        {prac.logbookStatus === "GRADED"
-                          ? `Dinilai (${prac.logbookScore ?? 0})`
-                          : prac.logbookStatus === "SUBMITTED"
-                            ? "Dikumpulkan"
-                            : prac.logbookStatus === "DRAFT"
-                              ? "Draft"
-                              : "Belum"}
-                      </strong>
-                    </span>
-                  </div>
                 </div>
 
-                <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
+                <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-200/70 pt-3">
                   <Link
                     href={`/praktikum/${prac.id}`}
-                    className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-red-600 px-4 text-xs font-semibold text-white hover:bg-red-700"
+                    className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-red-600 px-3 text-xs font-semibold text-white hover:bg-red-700"
                   >
                     Buka Ruang Praktikum
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -240,10 +244,10 @@ export function StudentDashboardClient({
                             : formatShortDateId(new Date()),
                         })
                       }
-                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:border-red-200 hover:text-red-700"
                     >
                       <Download className="h-3.5 w-3.5 text-red-600" />
-                      Access Card
+                      Card
                     </button>
                   )}
                 </div>
@@ -251,22 +255,29 @@ export function StudentDashboardClient({
             );
           })}
         </div>
-      </section>
+      </div>
 
-      {/* Upcoming Schedule Preview */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5">
+      {/* Upcoming Schedule Card */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <div className="flex items-center gap-2">
-            <CalendarDays className="h-4 w-4 text-red-600" />
-            <h2 className="font-heading text-sm font-bold text-slate-900">
-              Agenda Kalender Akademik Terdekat
-            </h2>
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-50 text-red-600">
+              <CalendarDays className="h-4 w-4" />
+            </span>
+            <div>
+              <h2 className="font-heading text-sm font-bold text-slate-900">
+                Kalender &amp; Agenda Praktikum
+              </h2>
+              <p className="text-[11px] text-slate-500">
+                Jadwal praktikum laboratorium terdekat
+              </p>
+            </div>
           </div>
           <Link
             href="/kalender"
             className="text-xs font-semibold text-red-600 hover:text-red-700"
           >
-            Buka Kalender Penuh →
+            Semua Jadwal →
           </Link>
         </div>
 
@@ -277,7 +288,9 @@ export function StudentDashboardClient({
               className="flex flex-col justify-between gap-2 py-3 sm:flex-row sm:items-center"
             >
               <div>
-                <p className="text-sm font-semibold text-slate-900">{sch.title}</p>
+                <p className="text-sm font-semibold text-slate-900">
+                  {sch.title}
+                </p>
                 <p className="text-xs text-slate-500">
                   {sch.labName} · {formatShortDateId(sch.scheduleDate)} ·{" "}
                   {sch.startTime} - {sch.endTime}
@@ -285,7 +298,7 @@ export function StudentDashboardClient({
               </div>
               <Link
                 href={`/praktikum/${sch.practicumId}`}
-                className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:border-red-200 hover:bg-red-50 hover:text-red-700"
               >
                 <ShieldCheck className="h-3.5 w-3.5 text-red-600" />
                 Siapkan K3
@@ -298,7 +311,7 @@ export function StudentDashboardClient({
             </p>
           )}
         </div>
-      </section>
+      </div>
     </div>
   );
 }

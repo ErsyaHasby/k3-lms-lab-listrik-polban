@@ -27,6 +27,21 @@
   }
 }
 
+@keyframes k3PageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-enter {
+  animation: k3PageEnter 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -34,4 +49,41 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+html.dark-lms,
+html.dark-lms body {
+  background-color: #09090b;
+  color: #f4f4f5;
+}
+
+html.dark-lms .bg-white {
+  background-color: #18181b !important;
+  border-color: #27272a !important;
+}
+
+html.dark-lms .bg-slate-50,
+html.dark-lms .bg-slate-50\/50,
+html.dark-lms .bg-slate-50\/70 {
+  background-color: #09090b !important;
+}
+
+html.dark-lms .bg-slate-100 {
+  background-color: #27272a !important;
+}
+
+html.dark-lms .text-slate-900,
+html.dark-lms .text-slate-800 {
+  color: #f4f4f5 !important;
+}
+
+html.dark-lms .text-slate-700,
+html.dark-lms .text-slate-600,
+html.dark-lms .text-slate-500 {
+  color: #a1a1aa !important;
+}
+
+html.dark-lms .border-slate-200,
+html.dark-lms .border-slate-100 {
+  border-color: #27272a !important;
 }

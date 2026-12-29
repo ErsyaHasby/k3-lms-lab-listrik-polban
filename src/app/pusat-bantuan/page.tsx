@@ -16,6 +16,8 @@ export default async function PusatBantuanPage() {
       <PublicNavbar
         isAuthenticated={Boolean(session)}
         userName={session?.name ?? null}
+        userEmail={session?.email ?? null}
+        userRole={session?.role ?? null}
       />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
@@ -24,7 +26,7 @@ export default async function PusatBantuanPage() {
             Pusat Bantuan K3 LMS
           </p>
           <h1 className="mt-1 font-heading text-2xl font-bold text-slate-900 sm:text-3xl">
-            Pertanyaan Umum & Layanan Bantuan
+            Pertanyaan Umum &amp; Layanan Bantuan
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-slate-600">
             Temukan jawaban seputar Pre-Test K3, penerbitan Access Card, pengisian
@@ -55,7 +57,7 @@ export default async function PusatBantuanPage() {
               <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
                 <HelpCircle className="mx-auto h-10 w-10 text-red-600" />
                 <p className="mt-3 text-sm text-slate-600">
-                  Daftar FAQ akan tampil setelah database terhubung.
+                  Daftar FAQ belum tersedia.
                 </p>
               </div>
             )}
