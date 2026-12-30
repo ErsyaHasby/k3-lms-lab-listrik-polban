@@ -12,36 +12,55 @@ export default async function KelasPembelajaranPage() {
     redirect("/login");
   }
 
-  const materials = await prisma.learningMaterial.findMany({
-    where: { isPublished: true },
-    include: {
-      practicum: { select: { title: true } },
-      lecturer: { select: { name: true } },
-    },
-    orderBy: { createdAt: "desc" },
-  });
-
-  const practicums = await prisma.practicum.findMany({
-    where: { isActive: true },
-    select: { id: true, title: true },
-    orderBy: { title: "asc" },
-  });
+  const [materials, practicums] = await Promise.all([
+    prisma.learningMaterial.findMany({
+      where: { isPublished: true },
+      include: {
+        practicum: { select: { id: true, title: true, code: true } },
+        lecturer: { select: { name: true } },
+      },
+      orderBy: { createdAt: "asc" },
+    }),
+    prisma.practicum.findMany({
+      where: { isActive: true },
+      include: {
+        course: {
+          select: {
+            id: true,
+            code: true,
+            title: true,
+            lab: { select: { id: true, name: true, imageUrl: true } },
+          },
+        },
+      },
+      orderBy: { title: "asc" },
+    }),
+  ]);
 
   return (
     <LmsShell
       user={session}
       title="Kelas Pembelajaran"
-      subtitle="Modul PDF, slide, dan video referensi praktikum K3"
+      subtitle="Akses materi video dan file bacaan praktikum K3 dalam tampilan kelas terstruktur"
     >
       <LearningClassClient
         canManage={session.role === "LECTURER" || session.role === "ADMIN"}
-        practicums={practicums}
+        practicums={practicums.map((p) => ({
+          id: p.id,
+          code: p.code,
+          title: p.title,
+          courseTitle: p.course.title,
+          labId: p.course.lab.id,
+          labName: p.course.lab.name,
+          labImageUrl: p.course.lab.imageUrl,
+        }))}
         materials={materials.map((m) => ({
           id: m.id,
           title: m.title,
           description: m.description,
           type: m.type,
           fileUrl: m.fileUrl,
+          practicumId: m.practicumId,
           practicumTitle: m.practicum?.title ?? null,
           lecturerName: m.lecturer?.name ?? null,
         }))}
