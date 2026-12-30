@@ -9,12 +9,25 @@ export async function getPublicHomeData() {
           include: {
             practicums: {
               where: { isActive: true },
-              select: { id: true, code: true, title: true },
+              select: { id: true, code: true, title: true, description: true },
             },
           },
         },
       },
       orderBy: { name: "asc" },
+    });
+
+    const practicums = await prisma.practicum.findMany({
+      where: { isActive: true },
+      include: {
+        course: {
+          select: {
+            title: true,
+            lab: { select: { name: true } },
+          },
+        },
+      },
+      orderBy: { createdAt: "desc" },
     });
 
     const upcomingSchedules = await prisma.practicumSchedule.findMany({
@@ -27,9 +40,9 @@ export async function getPublicHomeData() {
       take: 4,
     });
 
-    return { labs, upcomingSchedules, dbConnected: true };
+    return { labs, practicums, upcomingSchedules, dbConnected: true };
   } catch {
-    return { labs: [], upcomingSchedules: [], dbConnected: false };
+    return { labs: [], practicums: [], upcomingSchedules: [], dbConnected: false };
   }
 }
 

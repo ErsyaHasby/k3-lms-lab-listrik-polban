@@ -58,7 +58,7 @@ const workflowPhases = [
 
 export default async function HomePage() {
   const session = await getSession();
-  const { labs, upcomingSchedules } = await getPublicHomeData();
+  const { labs, practicums, upcomingSchedules } = await getPublicHomeData();
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50">
@@ -261,6 +261,66 @@ export default async function HomePage() {
               );
             })}
           </div>
+
+          {/* Practicum Modules Grid */}
+          {practicums.length > 0 && (
+            <div className="mt-12">
+              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-red-700">
+                    Modul Praktikum
+                  </p>
+                  <h2 className="mt-1 font-heading text-2xl font-bold text-slate-900">
+                    Praktikum Terbaru
+                  </h2>
+                </div>
+                <Link
+                  href={session ? "/dashboard" : "/login"}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-red-600 hover:text-red-700"
+                >
+                  Lihat Semua
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </div>
+
+              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {practicums.map((prac) => (
+                  <div
+                    key={prac.id}
+                    className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="rounded-md bg-red-50 px-2.5 py-1 font-mono text-[11px] font-semibold text-red-700">
+                          {prac.code}
+                        </span>
+                        <span className="truncate rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
+                          {prac.course.lab.name}
+                        </span>
+                      </div>
+
+                      <h3 className="mt-3 font-heading text-base font-bold text-slate-900">
+                        {prac.title}
+                      </h3>
+                      <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600">
+                        {prac.description}
+                      </p>
+                    </div>
+
+                    <div className="mt-4 border-t border-slate-100 pt-3">
+                      <Link
+                        href={session ? `/praktikum/${prac.id}` : "/login"}
+                        className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-semibold text-red-600 hover:text-red-700"
+                      >
+                        Mulai Praktikum
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </section>
 
         {/* 6-Step K3 Learning Path — Structured 2-Phase Sequential Flow */}

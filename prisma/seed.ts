@@ -51,15 +51,35 @@ async function main() {
   // 2. Labs
   const labInstalasi = await prisma.lab.upsert({
     where: { code: "LAB-INSTALASI" },
-    update: { imageUrl: "/images/labs/instalasi.jpeg" },
+    update: {
+      name: "Laboratorium Instalasi Listrik",
+      imageUrl: "/images/labs/instalasi.jpeg",
+    },
     create: {
       code: "LAB-INSTALASI",
-      name: "Lab Instalasi & Sistem Tenaga Listrik",
+      name: "Laboratorium Instalasi Listrik",
       location: "Gedung Teknik Elektro Lt. 1 - Ruang E102",
       description:
-        "Laboratorium praktikum instalasi listrik 1 fasa & 3 fasa, panel hubung bagi, serta proteksi sistem tenaga listrik.",
+        "Laboratorium praktikum instalasi listrik penerangan, tenaga, industri, panel hubung bagi, serta proteksi tegangan rendah.",
       capacity: 24,
       imageUrl: "/images/labs/instalasi.jpeg",
+    },
+  });
+
+  const labDistribusi = await prisma.lab.upsert({
+    where: { code: "LAB-DISTRIBUSI" },
+    update: {
+      name: "Laboratorium Sistem Distribusi Tenaga Listrik",
+      imageUrl: "/images/labs/distribusi.jpeg",
+    },
+    create: {
+      code: "LAB-DISTRIBUSI",
+      name: "Laboratorium Sistem Distribusi Tenaga Listrik",
+      location: "Gedung Teknik Elektro Lt. 1 - Ruang E104",
+      description:
+        "Laboratorium pengujian dan pengukuran sistem tenaga listrik serta instalasi jaringan distribusi tegangan menengah.",
+      capacity: 20,
+      imageUrl: "/images/labs/distribusi.jpeg",
     },
   });
 
@@ -101,6 +121,32 @@ async function main() {
       semester: "Ganjil 2026/2027",
       description:
         "Perakitan panel distribusi tegangan rendah, pengujian ELCB/RCCB, dan verifikasi tahanan isolasi.",
+    },
+  });
+
+  const courseInstalasi = await prisma.course.upsert({
+    where: { code: "EL-2201" },
+    update: {},
+    create: {
+      labId: labInstalasi.id,
+      code: "EL-2201",
+      title: "Instalasi Listrik & Proteksi Tegangan Rendah",
+      semester: "Ganjil 2026/2027",
+      description:
+        "Praktikum instalasi listrik tenaga, penerangan, industri, dan sistem proteksi tegangan rendah sesuai PUIL.",
+    },
+  });
+
+  const courseDistribusi = await prisma.course.upsert({
+    where: { code: "EL-2202" },
+    update: {},
+    create: {
+      labId: labDistribusi.id,
+      code: "EL-2202",
+      title: "Sistem Distribusi & Tegangan Menengah",
+      semester: "Ganjil 2026/2027",
+      description:
+        "Praktikum pengukuran parameter sistem tenaga dan instalasi peralatan distribusi tegangan menengah.",
     },
   });
 
@@ -188,6 +234,535 @@ async function main() {
       ],
     },
   });
+
+  const extraPracticums = [
+    {
+      code: "PRAC-ILT-01",
+      courseId: courseInstalasi.id,
+      title: "Praktikum Instalasi Listrik Tenaga",
+      description:
+        "Perakitan dan pengujian sirkit instalasi tenaga 3 fasa, PHBK utama, serta sistem pembumian sesuai standar PUIL.",
+      sopSummary:
+        "Pastikan MCB utama dan sakelar pemisah dalam posisi OFF sebelum penyambungan penghantar fasa, netral, dan PE.",
+      hazards: [
+        {
+          hazard: "Sengatan listrik 380V AC antar fasa pada panel tenaga",
+          risk: "Tinggi",
+          control: "Terapkan LOTO, gunakan sarung tangan isolasi, dan verifikasi zero-voltage.",
+        },
+        {
+          hazard: "Kesalahan urutan fasa atau terminal netral/PE longgar",
+          risk: "Sedang",
+          control: "Periksa kekencangan sekrup terminal dan uji kontinuitas sebelum energize.",
+        },
+      ],
+      components: [
+        "Panel Hubung Bagi Utama (PHBK) 3 Fasa",
+        "MCB 3 Fasa & MCCB",
+        "Kabel NYY / NYAF Berkode Warna PUIL",
+        "Busbar Netral & Terminal Pembumian (PE)",
+        "Phase Sequence Tester & Multimeter",
+      ],
+      instructions: [
+        "Gunakan APD lengkap (sepatu safety isolasi, jas lab, dan sarung tangan isolasi).",
+        "Verifikasi diagram pengawatan satu garis dan tiga garis sebelum merangkai.",
+        "Lakukan pengecekan kontinuitas serta tahanan isolasi sebelum menyalakan sumber.",
+        "Minta persetujuan dosen/teknisi saat akan menaikkan MCCB utama.",
+      ],
+      questions: [
+        {
+          question: "Warna standar penghantar pembumian (PE) sesuai PUIL pada instalasi listrik tenaga adalah...",
+          optionA: "Biru",
+          optionB: "Kuning-Hijau",
+          optionC: "Merah",
+          optionD: "Hitam",
+          correctOption: "B",
+          explanation: "Kuning-Hijau merupakan warna standar penghantar proteksi (PE).",
+        },
+        {
+          question: "Alat ukur yang digunakan untuk memastikan urutan fasa R-S-T pada panel tenaga adalah...",
+          optionA: "Luxmeter",
+          optionB: "Phase Sequence Tester",
+          optionC: "Tachometer",
+          optionD: "Anemometer",
+          correctOption: "B",
+          explanation: "Phase Sequence Tester memeriksa kesesuaian urutan fasa R, S, dan T.",
+        },
+        {
+          question: "Sebelum membuka penutup panel tenaga untuk perbaikan pengawatan, prosedur K3 wajib adalah...",
+          optionA: "Memutus sumber daya, memasang LOTO, dan uji tanpa tegangan",
+          optionB: "Langsung melepas kabel dengan tang biasa",
+          optionC: "Menyalakan seluruh beban agar arus turun",
+          optionD: "Melepas sepatu isolasi agar lebih seimbang",
+          correctOption: "A",
+          explanation: "LOTO dan zero-voltage verification wajib dilakukan sebelum menyentuh bagian aktif.",
+        },
+        {
+          question: "Fungsi utama busbar pembumian (PE) pada PHBK adalah...",
+          optionA: "Menaikkan tegangan fasa-netral",
+          optionB: "Menyalurkan arus gangguan ke tanah agar BKT tidak bertegangan berbahaya",
+          optionC: "Mengganti fungsi MCB",
+          optionD: "Menghemat daya reaktif",
+          correctOption: "B",
+          explanation: "Pembumian melindungi pengguna dari tegangan sentuh pada Bagian Konduktif Terbuka.",
+        },
+        {
+          question: "Jika ditemukan kabel berisolasi terkelupas saat inspeksi awal meja kerja, tindakan yang benar adalah...",
+          optionA: "Tetap digunakan selama tidak berasap",
+          optionB: "Melaporkan ke teknisi/dosen dan mengganti kabel sebelum praktikum dimulai",
+          optionC: "Menutupnya dengan kertas",
+          optionD: "Menggunakannya hanya untuk fasa R",
+          correctOption: "B",
+          explanation: "Kabel rusak berisiko hubung singkat dan sengatan listrik sehingga harus diganti.",
+        },
+      ],
+    },
+    {
+      code: "PRAC-PST-02",
+      courseId: courseDistribusi.id,
+      title: "Praktikum Pengukuran Sistem Tenaga",
+      description:
+        "Pengukuran besaran listrik sistem tenaga (tegangan, arus, daya aktif/reaktif, faktor daya, dan energi) menggunakan CT/PT serta power quality analyzer.",
+      sopSummary:
+        "Dilarang keras membuka sirkit sekunder Current Transformer (CT) dalam kondisi berarus karena menimbulkan tegangan tinggi berbahaya.",
+      hazards: [
+        {
+          hazard: "Tegangan induksi tinggi pada sekunder CT yang terbuka",
+          risk: "Tinggi",
+          control: "Pastikan sekunder CT selalu terhubung ke beban ukur atau di-short sebelum pemutusan.",
+        },
+        {
+          hazard: "Kesalahan batas ukur probe tegangan/arus",
+          risk: "Sedang",
+          control: "Periksa rating CAT alat ukur dan posisi selektor sebelum menghubungkan probe.",
+        },
+      ],
+      components: [
+        "Current Transformer (CT) & Potential Transformer (PT)",
+        "Power Quality Analyzer / Wattmeter 3 Fasa",
+        "Tang Ampere True-RMS",
+        "Beban Resistif & Induktif 3 Fasa",
+      ],
+      instructions: [
+        "Periksa kondisi fisik probe ukur dan rating kategori keselamatan (minimal CAT III 600V).",
+        "Pastikan rangkaian sekunder CT tertutup rapat sebelum sumber dinyalakan.",
+        "Lakukan pembacaan daya aktif (P), daya reaktif (Q), dan cos phi secara bertahap.",
+        "Matikan sumber sebelum melepas koneksi instrumen pengukuran.",
+      ],
+      questions: [
+        {
+          question: "Mengapa terminal sekunder Current Transformer (CT) tidak boleh dibiarkan terbuka saat primer berarus?",
+          optionA: "Akan muncul tegangan sangat tinggi yang berbahaya dan merusak isolasi CT",
+          optionB: "Arus primer menjadi nol",
+          optionC: "Faktor daya berubah menjadi 1",
+          optionD: "Frekuensi jaringan turun ke 0 Hz",
+          correctOption: "A",
+          explanation: "Sekunder CT terbuka menyebabkan saturasi inti dan lonjakan tegangan tinggi.",
+        },
+        {
+          question: "Kategori keselamatan (CAT) minimal alat ukur yang disarankan untuk panel distribusi 3 fasa di lab adalah...",
+          optionA: "CAT I 50V",
+          optionB: "CAT III 600V atau CAT IV",
+          optionC: "Tidak perlu standar CAT",
+          optionD: "CAT II 12V",
+          correctOption: "B",
+          explanation: "Panel distribusi memerlukan alat ukur minimal CAT III 600V untuk proteksi transien.",
+        },
+        {
+          question: "Langkah paling aman sebelum memindahkan posisi terminal ukur arus seri pada panel adalah...",
+          optionA: "Memutus sumber daya (OFF) terlebih dahulu",
+          optionB: "Memindahkan kabel saat beban penuh",
+          optionC: "Memegang ujung logam probe",
+          optionD: "Melepas APD",
+          correctOption: "A",
+          explanation: "Pengawatan ulang sirkit ukur arus harus dilakukan dalam kondisi de-energized.",
+        },
+        {
+          question: "Alat ukur yang dapat mengukur arus tanpa memutus konduktor sirkit utama adalah...",
+          optionA: "Ohmmeter",
+          optionB: "Tang Ampere (Clamp Meter)",
+          optionC: "Megger",
+          optionD: "Luxmeter",
+          correctOption: "B",
+          explanation: "Clamp meter mengukur medan magnet di sekitar konduktor tanpa memutus sirkit.",
+        },
+        {
+          question: "Jika layar alat ukur menunjukkan indikator overload (OL) saat mengukur tegangan, tindakan yang tepat adalah...",
+          optionA: "Mengubah selektor ke rentang ukur yang lebih tinggi atau memeriksa rangkaian",
+          optionB: "Menekan tombol hold terus-menerus",
+          optionC: "Membiarkan probe terpasang lebih lama",
+          optionD: "Menukar kabel fasa dan netral secara acak",
+          correctOption: "A",
+          explanation: "OL menandakan nilai melebihi batas ukur; sesuaikan rentang ukur sesuai spesifikasi.",
+        },
+      ],
+    },
+    {
+      code: "PRAC-ITM-03",
+      courseId: courseDistribusi.id,
+      title: "Praktikum Instalasi Tegangan Menengah",
+      description:
+        "Pengenalan dan prosedur keselamatan instalasi kubikel tegangan menengah, terminasi kabel TM, pemutus beban (LBS/CB), serta grounding sementara.",
+      sopSummary:
+        "Jaga jarak aman tegangan menengah, pastikan interlock kubikel bekerja, dan pasang grounding switch sebelum menyentuh kompartemen kabel.",
+      hazards: [
+        {
+          hazard: "Busur api (arc flash) dan sengatan tegangan menengah",
+          risk: "Tinggi",
+          control: "Patuhi jarak aman, verifikasi indikator tegangan kapasitif, dan aktifkan earthing switch.",
+        },
+        {
+          hazard: "Muatan kapasitif sisa pada kabel tegangan menengah",
+          risk: "Tinggi",
+          control: "Lakukan pentanahan (discharge) menggunakan grounding stick sebelum pekerjaan.",
+        },
+      ],
+      components: [
+        "Kubikel Tegangan Menengah (Incoming / Outgoing)",
+        "Load Break Switch (LBS) & Earthing Switch",
+        "Voltage Detector & Grounding Stick",
+        "APD Tegangan Menengah (Sarung Tangan Isolasi, Face Shield, Sepatu Isolasi)",
+      ],
+      instructions: [
+        "Gunakan APD lengkap khusus area tegangan menengah sesuai instruksi dosen.",
+        "Periksa status indikator tegangan dan posisi interlock mekanik kubikel.",
+        "Pastikan sakelar pembumian (earthing switch) pada posisi ON sebelum inspeksi kompartemen.",
+        "Dilarang melewati garis batas aman kuning-hitam selama simulasi bertegangan.",
+      ],
+      questions: [
+        {
+          question: "Apa fungsi utama Earthing Switch pada kubikel tegangan menengah sebelum perawatan dilakukan?",
+          optionA: "Menaikkan tegangan distribusi",
+          optionB: "Membuang muatan sisa dan menghubungkan konduktor ke tanah agar aman disentuh",
+          optionC: "Mengukur faktor daya",
+          optionD: "Menyalakan transformator secara otomatis",
+          correctOption: "B",
+          explanation: "Earthing switch membumikan bagian aktif dan membuang muatan kapasitif sisa.",
+        },
+        {
+          question: "Urutan yang benar sebelum membuka pintu kompartemen kabel pada kubikel TM adalah...",
+          optionA: "Buka LBS/CB, verifikasi tanpa tegangan, tutup Earthing Switch, baru buka pintu",
+          optionB: "Langsung buka pintu kompartemen lalu matikan LBS",
+          optionC: "Tutup Earthing Switch saat beban masih tersambung",
+          optionD: "Lepas grounding agar pintu mudah dibuka",
+          correctOption: "A",
+          explanation: "Interlock kubikel mensyaratkan pemutusan beban dan pembumian sebelum pintu dibuka.",
+        },
+        {
+          question: "Bahaya utama saat melakukan manuver switching pada peralatan tegangan menengah adalah...",
+          optionA: "Arc flash (busur api) dan ledakan energi listrik",
+          optionB: "Kebisingan ringan",
+          optionC: "Penurunan suhu ruangan",
+          optionD: "Kabel menjadi lebih ringan",
+          correctOption: "A",
+          explanation: "Manuver switching berisiko arc flash sehingga wajib memakai APD dan menjaga posisi aman.",
+        },
+        {
+          question: "Alat yang digunakan untuk memastikan tidak ada tegangan sisa pada konduktor TM sebelum disentuh adalah...",
+          optionA: "High Voltage Detector dan Grounding Stick",
+          optionB: "Obeng tespen tegangan rendah",
+          optionC: "Termometer inframerah",
+          optionD: "Tang kombinasi biasa",
+          correctOption: "A",
+          explanation: "Tespen biasa tidak aman untuk TM; gunakan HV detector dan grounding stick terkalibrasi.",
+        },
+        {
+          question: "Garis batas aman kuning-hitam di sekitar kubikel TM berfungsi untuk...",
+          optionA: "Menandai zona bebas yang hanya boleh dimasuki personel berwenang dengan APD",
+          optionB: "Tempat meletakkan tas mahasiswa",
+          optionC: "Jalur kabel ekstensi",
+          optionD: "Hiasan lantai laboratorium",
+          correctOption: "A",
+          explanation: "Zona batas aman mencegah personel tanpa APD mendekati area berisiko arc flash.",
+        },
+      ],
+    },
+    {
+      code: "PRAC-PTR-04",
+      courseId: courseInstalasi.id,
+      title: "Praktikum Proteksi Tegangan Rendah",
+      description:
+        "Pengujian koordinasi proteksi MCB, MCCB, sekering (fuse), ELCB/RCCB, dan sistem pentanahan pada jaringan tegangan rendah.",
+      sopSummary:
+        "Pastikan batas arus uji injeksi sesuai rating gawai proteksi dan seluruh koneksi pembumian terpasang kuat.",
+      hazards: [
+        {
+          hazard: "Arus uji hubung singkat atau arus bocor saat pengujian trip",
+          risk: "Tinggi",
+          control: "Gunakan alat uji terkalibrasi dan batasi durasi injeksi sesuai SOP.",
+        },
+        {
+          hazard: "Pemanasan berlebih pada komponen proteksi",
+          risk: "Sedang",
+          control: "Berikan jeda pendinginan antar pengujian karakteristik trip.",
+        },
+      ],
+      components: [
+        "MCB Kurva B, C, D & MCCB",
+        "ELCB / RCCB 30 mA & 300 mA",
+        "Surge Protection Device (SPD)",
+        "ELCB Tester & Earth Ground Tester",
+      ],
+      instructions: [
+        "Periksa spesifikasi arus nominal dan kurva trip setiap gawai proteksi.",
+        "Uji waktu trip ELCB pada arus bocor 15 mA, 30 mA, dan 150 mA.",
+        "Catat hasil pengukuran tahanan pembumian dan bandingkan dengan standar PUIL.",
+        "Pastikan sumber utama OFF setelah selesai mencatat data.",
+      ],
+      questions: [
+        {
+          question: "Gawai proteksi yang dirancang khusus memutus sirkit saat terjadi arus bocor ke tanah adalah...",
+          optionA: "ELCB / RCCB",
+          optionB: "Kontaktor magnetik",
+          optionC: "Kapasitor bank",
+          optionD: "Transformator arus",
+          correctOption: "A",
+          explanation: "ELCB/RCCB mendeteksi selisih arus fasa dan netral akibat arus bocor ke tanah.",
+        },
+        {
+          question: "Nilai batas arus bocor ELCB untuk proteksi langsung terhadap bahaya sengatan listrik pada manusia adalah...",
+          optionA: "30 mA",
+          optionB: "300 mA",
+          optionC: "500 mA",
+          optionD: "1000 mA",
+          correctOption: "A",
+          explanation: "ELCB 30 mA melindungi manusia dari risiko fibrilasi ventrikel akibat sengatan listrik.",
+        },
+        {
+          question: "Fungsi Surge Protection Device (SPD) pada panel tegangan rendah adalah...",
+          optionA: "Melindungi peralatan dari tegangan lebih transien akibat petir atau switching",
+          optionB: "Menambah arus hubung singkat",
+          optionC: "Mengubah arus AC menjadi DC",
+          optionD: "Mengukur konsumsi energi kWh",
+          correctOption: "A",
+          explanation: "SPD menyalurkan lonjakan tegangan transien ke sistem pembumian.",
+        },
+        {
+          question: "Sebelum melakukan pengukuran tahanan pentanahan dengan Earth Tester, pastikan...",
+          optionA: "Elektroda bantu terpasang sesuai jarak standar dan koneksi terminal kencang",
+          optionB: "Panel dalam kondisi korsleting",
+          optionC: "Kabel uji terendam air di lantai kerja",
+          optionD: "MCB utama dinaikkan secara paksa saat trip",
+          correctOption: "A",
+          explanation: "Pemasangan elektroda bantu yang benar menjamin akurasi dan keselamatan pengukuran.",
+        },
+        {
+          question: "Jika MCB sering trip sesaat setelah dinyalakan meskipun beban belum terpasang, kemungkinan terbesarnya adalah...",
+          optionA: "Terjadi hubung singkat pada pengawatan instalasi",
+          optionB: "Tegangan PLN terlalu rendah",
+          optionC: "Lampu indikator terlalu redup",
+          optionD: "Nilai tahanan isolasi terlalu tinggi",
+          correctOption: "A",
+          explanation: "Trip seketika tanpa beban menandakan adanya short circuit pada instalasi.",
+        },
+      ],
+    },
+    {
+      code: "PRAC-ILP-05",
+      courseId: courseInstalasi.id,
+      title: "Praktikum Instalasi Listrik Penerangan",
+      description:
+        "Perancangan dan perakitan sirkit penerangan satu fasa (sakelar tunggal, seri, tukar/hotel, kotak kontak, dan pengukuran intensitas cahaya).",
+      sopSummary:
+        "Selalu pasang sakelar pada penghantar fasa (bukan netral) dan pastikan seluruh sambungan di dalam kotak sambung terisolasi rapi.",
+      hazards: [
+        {
+          hazard: "Kesalahan penyambungan fasa pada ulir fitting lampu",
+          risk: "Sedang",
+          control: "Pastikan fasa masuk ke kontak tengah fitting dan netral ke ulir luar.",
+        },
+        {
+          hazard: "Sengatan listrik 220V AC saat merangkai sakelar atau kotak kontak",
+          risk: "Tinggi",
+          control: "Matikan MCB 1 fasa sebelum merangkai dan gunakan obeng berisolasi.",
+        },
+      ],
+      components: [
+        "MCB 1 Fasa 6A & 10A",
+        "Sakelar Tunggal, Sakelar Seri, & Sakelar Tukar",
+        "Kotak Kontak Berpembumian (PE)",
+        "Fitting Lampu & Luxmeter",
+      ],
+      instructions: [
+        "Gunakan sepatu isolasi dan pastikan meja kerja kering sebelum praktikum.",
+        "Rangkai sirkit penerangan dan kotak kontak sesuai diagram garis ganda.",
+        "Periksa polaritas fasa pada sakelar dan kontak tengah fitting sebelum sumber dinyalakan.",
+        "Ukur tingkat pencahayaan (lux) menggunakan luxmeter setelah rangkaian diverifikasi dosen.",
+      ],
+      questions: [
+        {
+          question: "Pada instalasi penerangan 1 fasa, sakelar wajib dipasang pada penghantar...",
+          optionA: "Fasa (L)",
+          optionB: "Netral (N)",
+          optionC: "Pembumian (PE)",
+          optionD: "Bebas antara netral atau PE",
+          correctOption: "A",
+          explanation: "Memutus penghantar fasa memastikan fitting lampu tidak bertegangan saat sakelar OFF.",
+        },
+        {
+          question: "Pada fitting lampu ulir Edison (E27), penghantar fasa sebaiknya dihubungkan ke...",
+          optionA: "Kontak lidah bagian tengah (dasar) fitting",
+          optionB: "Bagian ulir luar fitting",
+          optionC: "Bodi logam lampu",
+          optionD: "Terminal pembumian",
+          correctOption: "A",
+          explanation: "Menghubungkan fasa ke kontak tengah mengurangi risiko tersentuh saat mengganti lampu.",
+        },
+        {
+          question: "Peralatan perkakas tangan yang wajib digunakan saat mengencangkan terminal sakelar atau MCB adalah...",
+          optionA: "Obeng berisolasi standar kelistrikan (1000V)",
+          optionB: "Obeng logam tanpa pelindung gagang",
+          optionC: "Pisau lipat",
+          optionD: "Tang tanpa isolasi",
+          correctOption: "A",
+          explanation: "Obeng berisolasi melindungi tangan dari kontak tidak sengaja dengan bagian bertegangan.",
+        },
+        {
+          question: "Alat yang digunakan untuk mengukur tingkat pencahayaan ruangan atau meja kerja adalah...",
+          optionA: "Luxmeter",
+          optionB: "Megger",
+          optionC: "Tachometer",
+          optionD: "Oscilloscope",
+          correctOption: "A",
+          explanation: "Luxmeter mengukur intensitas iluminasi dalam satuan lux.",
+        },
+        {
+          question: "Sebelum menaikkan MCB 1 fasa setelah selesai merangkai sirkit penerangan, langkah wajib adalah...",
+          optionA: "Menguji kontinuitas dan memastikan tidak ada hubung singkat fasa-netral",
+          optionB: "Langsung menyalakan lampu sambil memegang kabel",
+          optionC: "Melepas kabel pembumian",
+          optionD: "Menutup mata saat menaikkan MCB",
+          correctOption: "A",
+          explanation: "Uji kontinuitas tanpa tegangan mencegah percikan hubung singkat saat energize.",
+        },
+      ],
+    },
+    {
+      code: "PRAC-ILI-06",
+      courseId: courseInstalasi.id,
+      title: "Praktikum Instalasi Listrik Industri",
+      description:
+        "Perakitan panel kontrol dan instalasi daya industri menggunakan kontaktor, timer, relay, star-delta starter, serta sistem interlock keselamatan.",
+      sopSummary:
+        "Pisahkan jalur pengawatan sirkit kontrol dan sirkit daya, verifikasi interlock mekanik/elektrik, dan pastikan tombol Emergency Stop berfungsi.",
+      hazards: [
+        {
+          hazard: "Sengatan listrik 380V AC dan kesalahan pengawatan star-delta",
+          risk: "Tinggi",
+          control: "Uji sirkit kontrol terlebih dahulu tanpa daya 3 fasa, lalu minta verifikasi dosen.",
+        },
+        {
+          hazard: "Motor berputar mendadak saat reset atau gangguan kontrol",
+          risk: "Sedang",
+          control: "Pastikan fungsi no-volt release pada kontaktor dan jaga jarak dari poros motor.",
+        },
+      ],
+      components: [
+        "Panel Kontrol Industri 3 Fasa",
+        "Kontaktor Magnetik, Time Delay Relay (TDR), & TOR",
+        "Push Button Start, Stop, & Emergency Stop",
+        "Motor Induksi 3 Fasa & Lampu Indikator",
+      ],
+      instructions: [
+        "Kenakan APD lengkap dan pastikan area sekitar motor bebas dari benda lepas.",
+        "Rangkai sirkit kontrol 220V AC dan uji logika kerja kontaktor serta timer sebelum menyambung daya motor.",
+        "Verifikasi tombol Emergency Stop memutus seluruh sirkit kontrol saat ditekan.",
+        "Catat arus start dan arus steady-state pada pengasutan Star-Delta.",
+      ],
+      questions: [
+        {
+          question: "Tujuan utama penggunaan pengasutan Star-Delta pada motor induksi industri adalah...",
+          optionA: "Menurunkan lonjakan arus start saat motor mulai berputar",
+          optionB: "Menaikkan arus start hingga 10 kali lipat",
+          optionC: "Menghilangkan kebutuhan proteksi TOR",
+          optionD: "Mengubah frekuensi PLN",
+          correctOption: "A",
+          explanation: "Hubungan Star menurunkan tegangan fasa belitan sehingga arus start lebih kecil.",
+        },
+        {
+          question: "Pada sistem kontrol industri, tombol Emergency Stop harus menggunakan kontak jenis...",
+          optionA: "Normally Closed (NC) dengan mekanisme pengunci (latching)",
+          optionB: "Normally Open (NO) tanpa pengunci",
+          optionC: "Sakelar tukar penerangan",
+          optionD: "Timer tunda mati",
+          correctOption: "A",
+          explanation: "Kontak NC latching memutus sirkit kontrol segera dan tetap terkunci hingga di-reset.",
+        },
+        {
+          question: "Mengapa sirkit kontrol diuji terlebih dahulu sebelum sirkit daya motor 3 fasa dinyalakan?",
+          optionA: "Memastikan urutan kerja kontaktor dan interlock aman tanpa risiko kerusakan motor",
+          optionB: "Agar motor langsung berputar kencang",
+          optionC: "Untuk menghemat kabel penghantar",
+          optionD: "Agar MCB utama tidak perlu dipasang",
+          correctOption: "A",
+          explanation: "Uji sirkit kontrol memverifikasi logika interlock sebelum daya 3 fasa dialirkan.",
+        },
+        {
+          question: "Jika Thermal Overload Relay (TOR) trip saat praktikum industri berlangsung, tindakan pertama adalah...",
+          optionA: "Memutus sumber daya dan memeriksa penyebab beban lebih sebelum melakukan reset",
+          optionB: "Menahan tombol reset dengan selotip",
+          optionC: "Menaikkan setting arus TOR ke nilai maksimal",
+          optionD: "Melepas TOR dari panel",
+          correctOption: "A",
+          explanation: "Reset paksa tanpa memeriksa penyebab overload dapat merusak belitan motor.",
+        },
+        {
+          question: "Interlock antara kontaktor Star dan kontaktor Delta wajib dipasang untuk mencegah...",
+          optionA: "Kedua kontaktor aktif bersamaan yang menyebabkan hubung singkat 3 fasa",
+          optionB: "Lampu indikator menyala hijau",
+          optionC: "Timer bekerja terlalu akurat",
+          optionD: "Tegangan turun ke 0V saat berhenti",
+          correctOption: "A",
+          explanation: "Kontaktor Star dan Delta aktif bersamaan akan menimbulkan hubung singkat langsung.",
+        },
+      ],
+    },
+  ];
+
+  for (const item of extraPracticums) {
+    const upserted = await prisma.practicum.upsert({
+      where: { code: item.code },
+      update: {
+        courseId: item.courseId,
+        title: item.title,
+        description: item.description,
+        sopSummary: item.sopSummary,
+        hazards: item.hazards,
+        components: item.components,
+        instructions: item.instructions,
+        isActive: true,
+      },
+      create: {
+        code: item.code,
+        courseId: item.courseId,
+        title: item.title,
+        description: item.description,
+        sopSummary: item.sopSummary,
+        hazards: item.hazards,
+        components: item.components,
+        instructions: item.instructions,
+        isActive: true,
+      },
+    });
+
+    const existingQCount = await prisma.pretestQuestion.count({
+      where: { practicumId: upserted.id },
+    });
+    if (existingQCount === 0) {
+      await prisma.pretestQuestion.createMany({
+        data: item.questions.map((q) => ({
+          practicumId: upserted.id,
+          question: q.question,
+          optionA: q.optionA,
+          optionB: q.optionB,
+          optionC: q.optionC,
+          optionD: q.optionD,
+          correctOption: q.correctOption,
+          explanation: q.explanation,
+        })),
+      });
+    }
+  }
 
   // 5. Schedules (Include TODAY so Alert Jadwal Hari Ini shows immediately)
   const today = new Date();
