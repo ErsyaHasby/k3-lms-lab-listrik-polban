@@ -89,9 +89,9 @@ export function StudentDashboardClient({
               type="button"
               aria-label="Tutup pengingat"
               onClick={() => setAlertVisible(false)}
-              className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 
@@ -118,10 +118,10 @@ export function StudentDashboardClient({
 
                 <Link
                   href={`/praktikum/${sch.practicumId}`}
-                  className="mt-3 inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-red-600 px-4 text-xs font-semibold text-white hover:bg-red-700"
+                  className="mt-3 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-red-600 px-4 text-xs font-semibold text-white hover:bg-red-700"
                 >
                   Isi Pre-Test &amp; Masuk
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
             ))}
@@ -159,9 +159,9 @@ export function StudentDashboardClient({
           </h2>
           <Link
             href="/kelas-pembelajaran"
-            className="text-xs font-semibold text-red-600 hover:text-red-700"
+            className="inline-flex min-h-[44px] items-center text-xs font-semibold text-red-600 hover:text-red-700"
           >
-            Materi Pembelajaran →
+            Materi Pembelajaran
           </Link>
         </div>
 
@@ -223,10 +223,10 @@ export function StudentDashboardClient({
                 <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-200/70 pt-3">
                   <Link
                     href={`/praktikum/${prac.id}`}
-                    className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-red-600 px-3 text-xs font-semibold text-white hover:bg-red-700"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-red-600 px-3 text-xs font-semibold text-white hover:bg-red-700"
                   >
                     Buka Ruang Praktikum
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                   {prac.passedPretest && (
                     <button
@@ -244,9 +244,9 @@ export function StudentDashboardClient({
                             : formatShortDateId(new Date()),
                         })
                       }
-                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:border-red-200 hover:text-red-700"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:border-red-200 hover:text-red-700"
                     >
-                      <Download className="h-3.5 w-3.5 text-red-600" />
+                      <Download className="h-3.5 w-3.5 text-red-600" aria-hidden="true" />
                       Card
                     </button>
                   )}
@@ -275,9 +275,9 @@ export function StudentDashboardClient({
           </div>
           <Link
             href="/kalender"
-            className="text-xs font-semibold text-red-600 hover:text-red-700"
+            className="inline-flex min-h-[44px] items-center text-xs font-semibold text-red-600 hover:text-red-700"
           >
-            Semua Jadwal →
+            Semua Jadwal
           </Link>
         </div>
 
@@ -298,9 +298,9 @@ export function StudentDashboardClient({
               </div>
               <Link
                 href={`/praktikum/${sch.practicumId}`}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:border-red-200 hover:bg-red-50 hover:text-red-700"
               >
-                <ShieldCheck className="h-3.5 w-3.5 text-red-600" />
+                <ShieldCheck className="h-3.5 w-3.5 text-red-600" aria-hidden="true" />
                 Siapkan K3
               </Link>
             </div>

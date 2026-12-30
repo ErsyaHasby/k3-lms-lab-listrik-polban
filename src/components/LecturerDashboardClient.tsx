@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, ClipboardCheck, Search, X } from "lucide-react";
 
@@ -49,6 +49,17 @@ export function LecturerDashboardClient({
   const submittedLogbooks = rows.filter(
     (r) => r.logbookStatus === "SUBMITTED" || r.logbookStatus === "GRADED"
   ).length;
+
+  useEffect(() => {
+    if (!selectedRow) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setSelectedRow(null);
+      }
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [selectedRow]);
 
   function openGradeModal(row: GradebookRow) {
     setSelectedRow(row);
@@ -119,13 +130,17 @@ export function LecturerDashboardClient({
             </p>
           </div>
           <div className="relative w-full sm:w-64">
-            <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+            <label htmlFor="gradebook-search" className="sr-only">
+              Cari mahasiswa atau praktikum
+            </label>
+            <Search className="absolute left-3 top-3.5 h-4 w-4 text-slate-500" aria-hidden="true" />
             <input
+              id="gradebook-search"
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari nama, NIM, praktikum..."
-              className="h-10 w-full rounded-xl border border-slate-200 pl-9 pr-3 text-xs focus:border-red-500 focus:outline-none"
+              className="h-11 w-full rounded-xl border border-slate-200 pl-9 pr-3 text-xs focus:border-red-500"
             />
           </div>
         </div>
@@ -203,13 +218,13 @@ export function LecturerDashboardClient({
                       <button
                         type="button"
                         onClick={() => openGradeModal(row)}
-                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-red-600 px-3 text-xs font-semibold text-white hover:bg-red-700"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-red-600 px-3.5 text-xs font-semibold text-white hover:bg-red-700"
                       >
-                        <ClipboardCheck className="h-3.5 w-3.5" />
+                        <ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />
                         {row.logbookStatus === "GRADED" ? "Edit Nilai" : "Nilai"}
                       </button>
                     ) : (
-                      <span className="text-[11px] text-slate-400">-</span>
+                      <span className="text-[11px] text-slate-600">-</span>
                     )}
                   </td>
                 </tr>
@@ -228,23 +243,32 @@ export function LecturerDashboardClient({
 
       {/* Grading Modal */}
       {selectedRow && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="grade-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm"
+        >
           <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <h3 className="font-heading text-base font-bold text-slate-900">
+                <h3
+                  id="grade-modal-title"
+                  className="font-heading text-base font-bold text-slate-900"
+                >
                   Penilaian Logbook Praktikum
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-600">
                   {selectedRow.studentName} ({selectedRow.nimNip})
                 </p>
               </div>
               <button
                 type="button"
+                aria-label="Tutup modal penilaian"
                 onClick={() => setSelectedRow(null)}
-                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 
@@ -261,30 +285,38 @@ export function LecturerDashboardClient({
 
             <form onSubmit={handleSaveGrade} className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700">
+                <label
+                  htmlFor="grade-score-input"
+                  className="block text-xs font-semibold text-slate-700"
+                >
                   Nilai Logbook (0 - 100)
                 </label>
                 <input
+                  id="grade-score-input"
                   type="number"
                   min={0}
                   max={100}
                   required
                   value={score}
                   onChange={(e) => setScore(e.target.value)}
-                  className="mt-1 h-11 w-full rounded-xl border border-slate-200 px-3.5 font-mono text-sm focus:border-red-500 focus:outline-none"
+                  className="mt-1 h-11 w-full rounded-xl border border-slate-200 px-3.5 font-mono text-sm focus:border-red-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700">
+                <label
+                  htmlFor="grade-notes-input"
+                  className="block text-xs font-semibold text-slate-700"
+                >
                   Catatan / Feedback Dosen
                 </label>
                 <textarea
+                  id="grade-notes-input"
                   rows={3}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Catatan evaluasi praktikum atau K3..."
-                  className="mt-1 w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-red-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-red-500"
                 />
               </div>
 
@@ -292,14 +324,14 @@ export function LecturerDashboardClient({
                 <button
                   type="button"
                   onClick={() => setSelectedRow(null)}
-                  className="min-h-[42px] rounded-xl border border-slate-200 px-4 text-xs font-semibold text-slate-700"
+                  className="min-h-[44px] rounded-xl border border-slate-200 px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="min-h-[42px] rounded-xl bg-red-600 px-5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+                  className="min-h-[44px] rounded-xl bg-red-600 px-5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-60"
                 >
                   {saving ? "Menyimpan..." : "Simpan Nilai"}
                 </button>

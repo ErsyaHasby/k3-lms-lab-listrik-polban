@@ -453,7 +453,7 @@ export function PracticumWorkspaceClient({
                   onClick={() => setActiveStep(3)}
                   className="inline-flex min-h-[44px] items-center rounded-xl border border-slate-200 px-5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
                 >
-                  Lanjut ke JSA →
+                  Lanjut ke JSA
                 </button>
               </div>
             </div>
@@ -520,7 +520,7 @@ export function PracticumWorkspaceClient({
                 onClick={() => setActiveStep(4)}
                 className="inline-flex min-h-[44px] items-center rounded-xl bg-red-600 px-5 text-xs font-semibold text-white hover:bg-red-700"
               >
-                Lanjut ke Work Permit & Ceklis →
+                Lanjut ke Work Permit &amp; Ceklis
               </button>
             </div>
           )}

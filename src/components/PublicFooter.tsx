@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ShieldCheck } from "lucide-react";
 
 export function PublicFooter() {
   return (
@@ -9,35 +8,55 @@ export function PublicFooter() {
           <img
             src="/images/LOGO_JTE.png"
             alt="Logo JTE Polban"
+            width={36}
+            height={36}
             className="h-9 w-9 shrink-0 rounded-lg border border-slate-200 bg-white object-contain p-1"
           />
           <div>
             <p className="font-heading text-sm font-semibold text-slate-900">
               K3 LMS Laboratorium Listrik Polban
             </p>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-slate-600">
               Jurusan Teknik Elektro, Politeknik Negeri Bandung. Jl. Gegerkalong Hilir, Bandung Barat.
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-5 text-xs font-medium text-slate-600">
-          <Link href="/video-safety" className="hover:text-red-600">
+        <nav
+          aria-label="Navigasi Footer"
+          className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-slate-700"
+        >
+          <Link
+            href="/video-safety"
+            className="inline-flex min-h-[44px] items-center px-1 hover:text-red-600"
+          >
             Video Safety
           </Link>
-          <Link href="/dokumentasi" className="hover:text-red-600">
+          <Link
+            href="/dokumentasi"
+            className="inline-flex min-h-[44px] items-center px-1 hover:text-red-600"
+          >
             Dokumentasi SOP
           </Link>
-          <Link href="/pusat-bantuan" className="hover:text-red-600">
+          <Link
+            href="/pusat-bantuan"
+            className="inline-flex min-h-[44px] items-center px-1 hover:text-red-600"
+          >
             Pusat Bantuan
           </Link>
-          <Link href="/tentang" className="hover:text-red-600">
+          <Link
+            href="/tentang"
+            className="inline-flex min-h-[44px] items-center px-1 hover:text-red-600"
+          >
             Tentang
           </Link>
-          <Link href="/login" className="text-red-600 hover:text-red-700">
+          <Link
+            href="/login"
+            className="inline-flex min-h-[44px] items-center px-1 font-semibold text-red-600 hover:text-red-700"
+          >
             Masuk Portal
           </Link>
-        </div>
+        </nav>
       </div>
     </footer>
   );

@@ -54,66 +54,88 @@ export function ContactHelpForm() {
       </p>
 
       {success && (
-        <div className="mt-4 flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 p-3 text-xs font-medium text-green-800">
-          <CheckCircle2 className="h-4 w-4 shrink-0" />
+        <div
+          role="status"
+          className="mt-4 flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 p-3 text-xs font-medium text-green-800"
+        >
+          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
           Pesan Anda berhasil dikirim ke pengelola laboratorium.
         </div>
       )}
 
       {error && (
-        <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700">
+        <div
+          role="alert"
+          className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700"
+        >
           {error}
         </div>
       )}
 
       <div className="mt-4 space-y-3.5">
         <div>
-          <label className="block text-xs font-semibold text-slate-700">
+          <label
+            htmlFor="contact-name"
+            className="block text-xs font-semibold text-slate-700"
+          >
             Nama Lengkap
           </label>
           <input
+            id="contact-name"
             type="text"
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Contoh: Andi Pratama"
-            className="mt-1 h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm text-slate-900 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-100"
+            className="mt-1 h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm text-slate-900 focus:border-red-500 focus:ring-2 focus:ring-red-100"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700">
+          <label
+            htmlFor="contact-email"
+            className="block text-xs font-semibold text-slate-700"
+          >
             Email Polban
           </label>
           <input
+            id="contact-email"
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="nama@polban.ac.id"
-            className="mt-1 h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm text-slate-900 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-100"
+            className="mt-1 h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm text-slate-900 focus:border-red-500 focus:ring-2 focus:ring-red-100"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700">
+          <label
+            htmlFor="contact-subject"
+            className="block text-xs font-semibold text-slate-700"
+          >
             Subjek
           </label>
           <input
+            id="contact-subject"
             type="text"
             required
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
             placeholder="Kendala Pre-Test / Jadwal Lab"
-            className="mt-1 h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm text-slate-900 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-100"
+            className="mt-1 h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm text-slate-900 focus:border-red-500 focus:ring-2 focus:ring-red-100"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700">
+          <label
+            htmlFor="contact-message"
+            className="block text-xs font-semibold text-slate-700"
+          >
             Detail Pertanyaan
           </label>
           <textarea
+            id="contact-message"
             rows={4}
             required
             value={message}
