@@ -1,9 +1,6 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { LmsShell } from "@/components/LmsShell";
 import { PracticumWorkspaceClient } from "@/components/PracticumWorkspaceClient";
 
 export const dynamic = "force-dynamic";
@@ -51,21 +48,7 @@ export default async function PracticumDetailPage({
   const logbook = practicum.logbooks[0] ?? null;
 
   return (
-    <LmsShell
-      user={session}
-      title={practicum.title}
-      subtitle={`${practicum.course.title} · ${practicum.course.lab.name}`}
-    >
-      <div className="mb-4">
-        <Link
-          href="/dashboard"
-          className="inline-flex min-h-[38px] items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-red-600"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Kembali ke Beranda LMS
-        </Link>
-      </div>
-
+    <div className="min-h-screen bg-white text-slate-900">
       <PracticumWorkspaceClient
         studentName={session.name}
         nimNip={session.nimNip}
@@ -117,7 +100,7 @@ export default async function PracticumDetailPage({
               }
             : null
         }
-        logbook={
+          logbook={
           logbook
             ? {
                 status: logbook.status,
@@ -130,6 +113,6 @@ export default async function PracticumDetailPage({
             : null
         }
       />
-    </LmsShell>
+    </div>
   );
 }

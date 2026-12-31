@@ -1,13 +1,18 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
+  ChevronLeft,
   ClipboardCheck,
+  Clock,
   Download,
   FileText,
+  ListChecks,
   Lock,
+  Play,
   ShieldAlert,
   ShieldCheck,
 } from "lucide-react";
@@ -17,6 +22,7 @@ import {
   downloadLogbookPdf,
   downloadWorkPermitPdf,
 } from "@/lib/pdf-export";
+import { PretestFullscreenModal } from "./PretestFullscreenModal";
 
 interface HazardItem {
   hazard: string;
@@ -99,7 +105,7 @@ export function PracticumWorkspaceClient({
   );
 
   // Pretest state
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [pretestModalOpen, setPretestModalOpen] = useState(false);
   const [pretestSubmitting, setPretestSubmitting] = useState(false);
   const [pretestFeedback, setPretestFeedback] = useState<string | null>(null);
 
@@ -157,18 +163,21 @@ export function PracticumWorkspaceClient({
     },
   ];
 
-  async function handleSubmitPretest(e: React.FormEvent) {
-    e.preventDefault();
+  async function handleSubmitPretest(submittedAnswers: Record<string, string>) {
     setPretestSubmitting(true);
     setPretestFeedback(null);
     try {
       const res = await fetch("/api/pretest", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ practicumId: practicum.id, answers }),
+        body: JSON.stringify({
+          practicumId: practicum.id,
+          answers: submittedAnswers,
+        }),
       });
       const data = await res.json();
       if (res.ok && data.attempt) {
+        setPretestModalOpen(false);
         if (data.attempt.passed) {
           setPretestFeedback(
             `Selamat! Skor Anda ${data.attempt.score}/100. Access Card K3 otomatis diterbitkan.`
@@ -242,21 +251,22 @@ export function PracticumWorkspaceClient({
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-12">
-      {/* Left LMS Step Sidebar */}
-      <aside className="lg:col-span-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <span className="rounded-md bg-red-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-red-700">
-            {practicum.code}
-          </span>
-          <h2 className="mt-2 font-heading text-base font-bold text-slate-900">
-            {practicum.title}
-          </h2>
-          <p className="mt-1 text-xs leading-relaxed text-slate-500">
-            {practicum.description}
-          </p>
+    <div className="min-h-screen bg-white">
+      {/* Full-Screen Minimal Top Bar (No Sidebar) */}
+      <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+          <Link
+            href="/lab-praktikum"
+            aria-label="Kembali ke Lab Praktikum"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900"
+          >
+            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+          </Link>
 
-          <div className="mt-5 space-y-2 border-t border-slate-100 pt-4">
+          <nav
+            aria-label="Tahapan Praktikum"
+            className="flex flex-1 items-center gap-1.5 overflow-x-auto py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
             {steps.map((st) => {
               const Icon = st.locked ? Lock : st.icon;
               const isActive = activeStep === st.num;
@@ -267,7 +277,7 @@ export function PracticumWorkspaceClient({
                   disabled={st.locked}
                   onClick={() => setActiveStep(st.num)}
                   className={cn(
-                    "flex min-h-[46px] w-full items-center justify-between rounded-xl border px-3.5 text-left text-xs font-semibold transition-colors",
+                    "inline-flex min-h-[38px] shrink-0 items-center gap-2 rounded-full border px-3.5 text-xs font-semibold transition-colors",
                     isActive
                       ? "border-red-200 bg-red-50 text-red-700"
                       : st.locked
@@ -275,28 +285,41 @@ export function PracticumWorkspaceClient({
                         : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                   )}
                 >
-                  <span className="flex items-center gap-2.5">
-                    <Icon className="h-4 w-4 shrink-0" />
+                  <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>
                     {st.num}. {st.title}
                   </span>
                   {st.done && (
-                    <span className="rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-bold text-green-700">
+                    <span className="rounded-full bg-green-100 px-1.5 py-0.5 text-[10px] font-bold text-green-700">
                       OK
                     </span>
                   )}
                 </button>
               );
             })}
-          </div>
+          </nav>
         </div>
-      </aside>
+      </header>
 
-      {/* Right LMS Content Workspace */}
-      <section className="lg:col-span-8">
-        <div
-          key={activeStep}
-          className="animate-page-enter rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
-        >
+      {/* Full-Screen Workspace Content */}
+      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+        <div className="mb-6">
+          <span className="rounded-md bg-red-50 px-2.5 py-1 font-mono text-xs font-semibold text-red-700">
+            {practicum.code}
+          </span>
+          <h1 className="mt-2.5 font-heading text-2xl font-bold text-slate-900 sm:text-3xl">
+            {practicum.title}
+          </h1>
+          <p className="mt-1.5 max-w-2xl text-sm text-slate-500">
+            {practicum.description}
+          </p>
+        </div>
+
+        <section>
+          <div
+            key={activeStep}
+            className="animate-page-enter rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+          >
           {/* STEP 1: PRE-TEST */}
           {activeStep === 1 && (
             <div>
@@ -337,59 +360,77 @@ export function PracticumWorkspaceClient({
                 </div>
               )}
 
-              <form onSubmit={handleSubmitPretest} className="mt-5 space-y-5">
-                {questions.map((q, idx) => (
-                  <div
-                    key={q.id}
-                    className="rounded-xl border border-slate-200 bg-slate-50/50 p-4"
-                  >
-                    <p className="text-sm font-semibold text-slate-900">
-                      {idx + 1}. {q.question}
-                    </p>
-                    <div className="mt-3 space-y-2">
-                      {(["A", "B", "C", "D"] as const).map((opt) => {
-                        const label =
-                          opt === "A"
-                            ? q.optionA
-                            : opt === "B"
-                              ? q.optionB
-                              : opt === "C"
-                                ? q.optionC
-                                : q.optionD;
-                        return (
-                          <label
-                            key={opt}
-                            className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-slate-200 bg-white p-2.5 text-xs text-slate-700 hover:border-red-200"
-                          >
-                            <input
-                              type="radio"
-                              name={`q-${q.id}`}
-                              value={opt}
-                              required
-                              checked={answers[q.id] === opt}
-                              onChange={() =>
-                                setAnswers((prev) => ({ ...prev, [q.id]: opt }))
-                              }
-                              className="mt-0.5 text-red-600 focus:ring-red-500"
-                            />
-                            <span>
-                              <strong>{opt}.</strong> {label}
-                            </span>
-                          </label>
-                        );
-                      })}
+              <div className="mt-5 grid gap-5 lg:grid-cols-12 lg:items-center">
+                <div className="space-y-4 lg:col-span-7">
+                  <div className="grid grid-cols-3 gap-3">
+                    <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3 text-center">
+                      <ShieldCheck
+                        className="mx-auto h-4 w-4 text-red-600"
+                        aria-hidden="true"
+                      />
+                      <p className="mt-1.5 text-xs font-semibold text-slate-700">
+                        Pre-Test K3
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3 text-center">
+                      <ListChecks
+                        className="mx-auto h-4 w-4 text-red-600"
+                        aria-hidden="true"
+                      />
+                      <p className="mt-1.5 text-xs font-semibold text-slate-700">
+                        {questions.length} Soal
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3 text-center">
+                      <Clock
+                        className="mx-auto h-4 w-4 text-red-600"
+                        aria-hidden="true"
+                      />
+                      <p className="mt-1.5 text-xs font-semibold text-slate-700">
+                        15 Menit
+                      </p>
                     </div>
                   </div>
-                ))}
 
-                <button
-                  type="submit"
-                  disabled={pretestSubmitting || questions.length === 0}
-                  className="inline-flex min-h-[46px] w-full items-center justify-center rounded-xl bg-red-600 px-5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
-                >
-                  {pretestSubmitting ? "Menilai Jawaban..." : "Kirim Jawaban Pre-Test"}
-                </button>
-              </form>
+                  <p className="text-xs leading-relaxed text-slate-600">
+                    Kerjakan Pre-Test K3 dalam mode layar penuh tanpa gangguan.
+                    Jika nilai belum mencapai di atas 90, Anda dapat mengulang
+                    kembali sebelum memulai praktikum.
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-red-100 bg-gradient-to-br from-red-50/80 via-white to-rose-50/70 p-5 text-center lg:col-span-5">
+                  <p className="text-xs font-bold uppercase tracking-wider text-red-700">
+                    Siap Mengerjakan?
+                  </p>
+                  <p className="mt-1 text-sm font-bold text-slate-900">
+                    {practicum.title}
+                  </p>
+                  <p className="mt-1.5 text-xs text-slate-500">
+                    Dengan menekan tombol di bawah, Anda akan masuk ke mode
+                    layar penuh Pre-Test K3.
+                  </p>
+                  <button
+                    type="button"
+                    disabled={questions.length === 0}
+                    onClick={() => setPretestModalOpen(true)}
+                    className="mt-4 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 px-5 text-sm font-semibold text-white shadow-sm transition-all hover:from-red-700 hover:to-rose-700 disabled:opacity-60"
+                  >
+                    <Play className="h-4 w-4" aria-hidden="true" />
+                    {bestAttempt ? "Ulangi Pre-Test" : "Mulai Pre-Test"}
+                  </button>
+                </div>
+              </div>
+
+              <PretestFullscreenModal
+                isOpen={pretestModalOpen}
+                practicumTitle={practicum.title}
+                practicumCode={practicum.code}
+                questions={questions}
+                submitting={pretestSubmitting}
+                onClose={() => setPretestModalOpen(false)}
+                onSubmit={handleSubmitPretest}
+              />
             </div>
           )}
 
@@ -758,7 +799,8 @@ export function PracticumWorkspaceClient({
             </div>
           )}
         </div>
-      </section>
+        </section>
+      </main>
     </div>
   );
 }

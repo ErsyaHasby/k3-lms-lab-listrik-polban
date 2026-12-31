@@ -9,6 +9,7 @@ import {
   ChevronDown,
   ClipboardList,
   FileSpreadsheet,
+  FlaskConical,
   HelpCircle,
   Home,
   LogOut,
@@ -44,6 +45,12 @@ const primaryItems: NavItem[] = [
 
 const learningItems: NavItem[] = [
   {
+    href: "/lab-praktikum",
+    label: "Lab Praktikum",
+    icon: FlaskConical,
+    matchPrefix: "/praktikum",
+  },
+  {
     href: "/kelas-pembelajaran",
     label: "Kelas Pembelajaran",
     icon: BookOpen,
@@ -52,7 +59,6 @@ const learningItems: NavItem[] = [
     href: "/tugas",
     label: "Tugas",
     icon: ClipboardList,
-    matchPrefix: "/praktikum",
   },
   { href: "/kalender", label: "Kalender Praktikum", icon: CalendarDays },
   { href: "/dashboard/video-safety", label: "Video Safety", icon: PlayCircle },
@@ -187,9 +193,13 @@ export function LmsShell({ user, title, subtitle, children }: LmsShellProps) {
           <span className="font-heading text-xl font-extrabold tracking-tight text-slate-900">
             K3 Lab
           </span>
-          <span className="rounded-md bg-gradient-to-r from-red-600 to-rose-600 px-2 py-0.5 text-[11px] font-bold text-white shadow-sm">
-            Polban
-          </span>
+          <img
+            src="/images/MASTER-LOGO-POLBAN.png"
+            alt="Logo Polban"
+            width={28}
+            height={28}
+            className="h-7 w-7 shrink-0 object-contain"
+          />
         </Link>
         <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
           {roleLabel}
