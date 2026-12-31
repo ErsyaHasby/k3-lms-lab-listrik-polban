@@ -810,16 +810,16 @@ async function main() {
           "Prosedur dasar keselamatan kerja sebelum memasuki laboratorium listrik.",
         videoUrl: "https://www.youtube.com/embed/ccSNDVam8YU",
         durationLabel: "05:30",
-        category: "Safety Induction",
+        category: "PDML · Safety Induction",
         orderIndex: 1,
       },
       {
         title: "Safety Induction Laboratorium",
         description:
-          "Pengenalan prosedur keselamatan di laboratorium mesin dan instalasi listrik.",
+          "Pengenalan prosedur keselamatan di laboratorium sistem distribusi tenaga listrik.",
         videoUrl: "https://www.youtube.com/embed/K7SSCLHwiqQ",
         durationLabel: "06:15",
-        category: "Safety Induction",
+        category: "SDTL · Safety Induction",
         orderIndex: 2,
       },
       {
@@ -828,7 +828,7 @@ async function main() {
           "Cara menggunakan alat pelindung diri sesuai standar K3 kelistrikan.",
         videoUrl: "https://www.youtube.com/embed/18-Ykh-Z6Zk",
         durationLabel: "04:45",
-        category: "APD Wajib",
+        category: "Instalasi · APD Wajib",
         orderIndex: 3,
       },
       {
@@ -837,7 +837,7 @@ async function main() {
           "Prosedur evakuasi dan titik kumpul keselamatan saat terjadi gempa bumi.",
         videoUrl: "https://www.youtube.com/embed/HbjvYaLVQgw",
         durationLabel: "04:10",
-        category: "Tanggap Darurat",
+        category: "PSTL · Tanggap Darurat",
         orderIndex: 4,
       },
       {
@@ -846,7 +846,7 @@ async function main() {
           "Langkah antisipasi bahaya listrik dan mekanik di area kerja.",
         videoUrl: "https://www.youtube.com/embed/GFkkfO1Xi7s",
         durationLabel: "05:20",
-        category: "Pencegahan Risiko",
+        category: "OSTL · Pencegahan Risiko",
         orderIndex: 5,
       },
     ],

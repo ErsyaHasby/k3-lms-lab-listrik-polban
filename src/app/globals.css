@@ -59,6 +59,37 @@
   animation: k3PageEnter 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+@keyframes circuitFlow {
+  0% {
+    stroke-dashoffset: 1200;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes circuitFlowReverse {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: 1200;
+  }
+}
+
+.circuit-pulse {
+  stroke: #b91c1c;
+  stroke-width: 1.75;
+  fill: none;
+  stroke-dasharray: 84 1116;
+  stroke-dashoffset: 1200;
+  animation: circuitFlow 5.4s linear infinite;
+}
+
+.circuit-pulse--reverse {
+  animation: circuitFlowReverse 5.8s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
